@@ -4,9 +4,9 @@
         ['Jelajahi', 'search', 'investor.explore'],
         ['Portofolio', 'briefcase', null],
         ['Tawaran', 'file-text', 'investor.offers'],
-        ['Notifikasi', 'bell', null],
-        ['Profil', 'user', null],
-        ['KYC', 'shield', null],
+        ['Notifikasi', 'bell', 'investor.notifications'],
+        ['Profil', 'user', 'investor.profile'],
+        ['KYC', 'shield', 'investor.kyc'],
         ['Bantuan', 'help-circle', 'investor.help'],
     ])
     @foreach ($items as [$label, $icon, $route])

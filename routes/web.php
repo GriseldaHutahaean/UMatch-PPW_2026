@@ -4,6 +4,9 @@ use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\InvestorDashboardController;
+use App\Http\Controllers\InvestorKycController;
+use App\Http\Controllers\InvestorNotificationController;
+use App\Http\Controllers\InvestorProfileController;
 use App\Http\Controllers\SocialAuthController;
 use App\Http\Controllers\UmkmDashboardController;
 use Illuminate\Support\Facades\Route;
@@ -74,6 +77,13 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/explore', [InvestorDashboardController::class, 'explore'])->name('explore');
         Route::get('/offers', [InvestorDashboardController::class, 'offers'])->name('offers');
         Route::get('/help', [InvestorDashboardController::class, 'help'])->name('help');
+        Route::get('/notifications', [InvestorNotificationController::class, 'index'])->name('notifications');
+        Route::patch('/notifications/read-all', [InvestorNotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
+        Route::patch('/notifications/{notification}/read', [InvestorNotificationController::class, 'markAsRead'])->name('notifications.read');
+        Route::get('/kyc', [InvestorKycController::class, 'show'])->name('kyc');
+        Route::post('/kyc', [InvestorKycController::class, 'store'])->name('kyc.store');
+        Route::get('/profile', [InvestorProfileController::class, 'edit'])->name('profile');
+        Route::put('/profile', [InvestorProfileController::class, 'update'])->name('profile.update');
     });
 
     Route::middleware('role:umkm')->prefix('umkm')->name('umkm.')->group(function (): void {

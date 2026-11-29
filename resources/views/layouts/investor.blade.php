@@ -18,7 +18,7 @@
             <a href="{{ route('investor.dashboard') }}" class="flex shrink-0 items-center gap-2"><x-logo size="28" /><span class="text-base font-extrabold tracking-tight text-gray-900">UMatch</span><span class="rounded-full bg-[#1E4E8C] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Investor</span></a>
             <form method="GET" action="{{ route('investor.explore') }}" role="search" class="relative ml-2 hidden w-80 md:block lg:w-96"><x-icon name="search" size="17" class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" /><input type="search" name="q" value="{{ request()->query('q') }}" placeholder="Cari UMKM atau lokasi..." aria-label="Cari UMKM" class="w-full rounded-full border border-gray-200 bg-[#F8FAFC] py-2 pl-11 pr-4 text-xs text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-[#93C5FD] focus:ring-2 focus:ring-blue-100"></form>
             <div class="ml-auto flex items-center gap-2 sm:gap-3">
-                <button type="button" class="relative flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 text-gray-500 transition hover:bg-gray-50" data-toast="Tidak ada notifikasi baru" aria-label="Notifikasi"><x-icon name="bell" size="18" /><span class="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#1E4E8C]"></span></button>
+                <a href="{{ route('investor.notifications') }}" class="relative flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 text-gray-500 transition hover:bg-gray-50" aria-label="Notifikasi, {{ $unreadNotificationCount }} belum dibaca"><x-icon name="bell" size="18" />@if ($unreadNotificationCount > 0)<span class="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#1E4E8C]" data-unread-indicator></span>@endif</a>
                 <div class="relative">
                     <button type="button" class="flex items-center gap-2 rounded-full border border-[#93C5FD] bg-[#EAF1FA] px-3 py-1.5 text-xs font-bold text-[#1E4E8C] transition hover:bg-blue-100" data-role-menu-toggle aria-expanded="false">Investor<x-icon name="chevron-down" size="14" /></button>
                     <div class="absolute right-0 top-12 hidden w-52 rounded-xl border border-gray-100 bg-white p-1.5 shadow-xl" data-role-menu>
@@ -32,7 +32,7 @@
                     <button type="button" class="flex h-9 w-9 items-center justify-center rounded-full bg-[#1E4E8C] text-sm font-semibold text-white transition hover:ring-4 hover:ring-blue-100" data-profile-menu-toggle aria-expanded="false" aria-label="Buka profil">{{ mb_strtoupper(mb_substr($user->nama, 0, 1)) }}</button>
                     <div class="absolute right-0 top-12 hidden w-60 rounded-xl border border-gray-100 bg-white p-2 shadow-xl" data-profile-menu>
                         <div class="rounded-lg bg-blue-50 px-3 py-3"><p class="text-sm font-bold text-gray-900">{{ $user->nama }}</p><p class="mt-0.5 truncate text-xs text-gray-500">{{ $user->email }}</p><p class="mt-2 text-[10px] font-bold uppercase tracking-wider text-[#1E4E8C]">Profil Investor</p></div>
-                        <button type="button" data-toast="Profil kamu sedang aktif" class="mt-1.5 block w-full rounded-lg px-3 py-2 text-left text-xs font-medium text-gray-700 hover:bg-gray-50">Profil Saya</button>
+                        <a href="{{ route('investor.profile') }}" class="mt-1.5 block w-full rounded-lg px-3 py-2 text-left text-xs font-medium text-gray-700 hover:bg-gray-50">Profil Saya</a>
                         <form action="{{ route('logout') }}" method="POST" class="mt-1.5 border-t border-gray-100 pt-1.5">@csrf<button type="submit" class="block w-full rounded-lg px-3 py-2 text-left text-xs font-medium text-red-600 hover:bg-red-50">Keluar</button></form>
                     </div>
                 </div>
@@ -46,6 +46,9 @@
         <aside class="fixed bottom-0 left-0 top-16 z-20 hidden w-60 border-r border-gray-100 bg-white lg:hidden" data-mobile-sidebar><x-investor-navigation /></aside>
 
         <main class="w-full px-4 py-6 sm:px-6 md:p-8 lg:ml-60">
+            @if (session('status'))
+                <div role="status" class="mx-auto mb-5 max-w-4xl rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] px-4 py-3 text-sm font-medium text-[#047857]">{{ session('status') }}</div>
+            @endif
             @yield('content')
         </main>
     </div>
