@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\InvalidStateException;
 
 class SocialAuthController extends Controller
 {
@@ -26,7 +28,13 @@ class SocialAuthController extends Controller
 
     public function handleGoogleCallback(): RedirectResponse
     {
-        $googleUser = Socialite::driver('google')->user();
+        try {
+            $googleUser = Socialite::driver('google')->user();
+        } catch (GuzzleException $exception) {
+            return redirect()->route('login')->with('google_error', 'Tidak dapat terhubung ke Google. Silakan coba masuk kembali atau gunakan email dan password.');
+        } catch (InvalidStateException $exception) {
+            return redirect()->route('login')->with('google_error', 'Sesi login Google tidak valid atau sudah berakhir. Silakan mulai kembali dari tombol Google.');
+        }
         $user = User::query()->where('google_id', $googleUser->getId())
             ->orWhere('email', $googleUser->getEmail())
             ->first();

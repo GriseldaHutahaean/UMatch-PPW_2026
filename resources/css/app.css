@@ -1,7 +1,29 @@
 @import 'tailwindcss';
 
+@source '../../resources/views/**/*.blade.php';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+
+:root {
+    --umatch-primary: #047857;
+    --umatch-primary-dark: #064E3B;
+    --umatch-primary-hover: #065F46;
+    --umatch-accent: #10B981;
+    --umatch-soft-mint: #D1FAE5;
+    --umatch-background: #F5F9F7;
+    --umatch-surface: #FFFFFF;
+    --umatch-primary-text: #0F172A;
+    --umatch-secondary-text: #64748B;
+    --umatch-border: #E2E8F0;
+    --umatch-success: #059669;
+    --umatch-warning: #D97706;
+    --umatch-danger: #DC2626;
+    --umatch-glass-surface: rgba(255, 255, 255, 0.80);
+    --umatch-glass-surface-strong: rgba(255, 255, 255, 0.92);
+    --umatch-glass-border: rgba(255, 255, 255, 0.86);
+    --umatch-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 8px 28px rgba(6, 78, 59, 0.08);
+    --umatch-glass-shadow-hover: 0 8px 28px rgba(6, 78, 59, 0.10);
+}
 
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
@@ -14,13 +36,16 @@
     --color-primary-light: #D1FAE5;
     --color-primary-soft: #ECFDF5;
     --color-chart-accent: #34D399;
-    --color-background: #F8FAFC;
+    --color-background: #F5F9F7;
     --color-surface: #FFFFFF;
     --color-surface-secondary: #F1F5F9;
     --color-heading: #0F172A;
     --color-body-text: #334155;
     --color-text-secondary: #64748B;
     --color-border: #E2E8F0;
+    --color-success: #059669;
+    --color-warning: #D97706;
+    --color-danger: #DC2626;
 }
 
 @utility umatch-gradient {
@@ -300,4 +325,405 @@
 
 [data-role-card]:has(input:checked) p[class*="text-sm"] {
     color: #334155 !important;
+}
+
+/* Emerald Glass brand normalization for legacy role palettes. */
+[class*="bg-[#062D68]"],
+[class*="bg-[#0D4D96]"],
+[class*="bg-[#095B8C]"],
+[class*="bg-[#0B5E59]"],
+[class*="bg-[#1E4E8C]"],
+[class*="bg-[#EAF1FA]"],
+[class*="bg-[#BFD3EC]"],
+[class*="bg-[#1d4e88]"],
+[class*="bg-[#1F4E9C]"],
+[class*="bg-[#1E9B5F]"],
+[class*="bg-[#00A88F]"],
+[class*="bg-[#00a99d]"],
+[class*="bg-[#008F7A]"],
+[class*="bg-[#087D73]"],
+[class*="bg-[#F96332]"],
+[class*="bg-[#FF7043]"],
+[class*="bg-[#FF750F]"],
+[class*="bg-[#F53003]"],
+[class*="bg-[#F61500]"] {
+    background-color: var(--umatch-primary) !important;
+}
+
+[class*="bg-[#F9B21B]"],
+[class*="bg-[#f9b21b]"],
+[class*="bg-[#FFD978]"],
+[class*="bg-[#FF704B]"],
+[class*="bg-[#66D5CA]"] {
+    background-color: var(--umatch-accent) !important;
+}
+
+[class*="text-[#1E4E8C]"],
+[class*="text-[#EAF1FA]"],
+[class*="text-[#BFD3EC]"],
+[class*="text-[#1d4e88]"],
+[class*="text-[#1F4E9C]"],
+[class*="text-[#1E9B5F]"],
+[class*="text-[#00A88F]"],
+[class*="text-[#00a99d]"],
+[class*="text-[#008F7A]"],
+[class*="text-[#087D73]"],
+[class*="text-[#4F46E5]"],
+[class*="text-[#6366F1]"],
+[class*="text-[#F96332]"],
+[class*="text-[#FF7043]"],
+[class*="text-[#FF750F]"],
+[class*="text-[#F53003]"],
+[class*="text-[#F61500]"] {
+    color: var(--umatch-primary) !important;
+}
+
+[class*="text-[#F9B21B]"],
+[class*="text-[#f9b21b]"],
+[class*="text-[#FFD978]"],
+[class*="text-[#FF704B]"],
+[class*="text-[#66D5CA]"] {
+    color: var(--umatch-accent) !important;
+}
+
+[class*="border-[#1E4E8C]"],
+[class*="border-[#1d4e88]"],
+[class*="border-[#FDBA74]"],
+[class*="border-[#F96332]"],
+[class*="border-[#FF7043]"] {
+    border-color: var(--umatch-soft-mint) !important;
+}
+
+[class*="hover:bg-[#EA580C]"]:hover,
+[class*="hover:bg-[#008F7A]"]:hover,
+[class*="group-hover:bg-[#008F7A]"]:hover,
+[class*="hover:bg-orange-600"]:hover,
+[class*="hover:bg-orange-500"]:hover {
+    background-color: var(--umatch-primary-hover) !important;
+}
+
+[class*="focus:border-[#FDBA74]"]:focus,
+[class*="focus:border-[#F96332]"]:focus,
+[class*="focus:border-[#FF7043]"]:focus,
+[class*="focus:border-orange-300"]:focus {
+    border-color: var(--umatch-primary) !important;
+}
+
+/* Decorative landing gradients use the same brand family without touching status colors. */
+[class*="bg-[radial-gradient"],
+[class*="bg-[linear-gradient"] {
+    background-image: linear-gradient(135deg, var(--umatch-primary-dark), var(--umatch-primary)) !important;
+}
+
+[class*="bg-[#062D68]"],
+[class*="bg-[#0D4D96]"],
+[class*="bg-[#095B8C]"],
+[class*="bg-[#0B5E59]"] {
+    background-color: var(--umatch-primary-dark) !important;
+}
+
+body {
+    background-color: var(--umatch-background);
+    color: var(--umatch-primary-text);
+    position: relative;
+    isolation: isolate;
+}
+
+/*
+ * Soft Emerald Glass surfaces.
+ * The selectors below enhance existing components in place so layout, markup,
+ * dimensions, and interaction behavior remain unchanged.
+ */
+body::before {
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    content: '';
+    background:
+        radial-gradient(circle at 8% 0%, rgba(16, 185, 129, 0.07), transparent 28rem),
+        radial-gradient(circle at 92% 12%, rgba(209, 250, 229, 0.42), transparent 26rem);
+}
+
+header[class~="sticky"][class~="top-0"] {
+    background-color: var(--umatch-glass-surface) !important;
+    border-color: rgba(226, 232, 240, 0.76) !important;
+    box-shadow: 0 2px 18px rgba(6, 78, 59, 0.045);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+}
+
+aside[class~="fixed"] {
+    background-color: var(--umatch-glass-surface-strong) !important;
+    border-color: rgba(226, 232, 240, 0.76) !important;
+    box-shadow: 2px 0 20px rgba(6, 78, 59, 0.035);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+}
+
+[data-role-menu],
+[data-profile-menu] {
+    background-color: var(--umatch-glass-surface-strong) !important;
+    border-color: var(--umatch-glass-border) !important;
+    box-shadow: var(--umatch-glass-shadow-hover) !important;
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+}
+
+[data-role-card],
+[data-role-card]:not(:has(input:checked)):hover {
+    background-color: var(--umatch-glass-surface) !important;
+    border-color: rgba(226, 232, 240, 0.86) !important;
+    box-shadow: var(--umatch-glass-shadow);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+section[aria-label="Ringkasan performa"] > article,
+section[aria-label="Ringkasan investasi"] > article {
+    background-color: var(--umatch-glass-surface) !important;
+    border-color: rgba(226, 232, 240, 0.82) !important;
+    box-shadow: var(--umatch-glass-shadow) !important;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    transition: box-shadow 200ms ease, border-color 200ms ease;
+}
+
+section[aria-label="Ringkasan performa"] > article:hover,
+section[aria-label="Ringkasan investasi"] > article:hover {
+    border-color: rgba(16, 185, 129, 0.22) !important;
+    box-shadow: var(--umatch-glass-shadow-hover) !important;
+}
+
+/* Auth cards receive a stronger, readable glass surface; form fields stay solid. */
+[class*="rounded-3xl"][class*="bg-white"][class*="shadow"],
+[class*="rounded-[2rem]"][class*="bg-white"][class*="shadow"] {
+    background-color: var(--umatch-glass-surface-strong) !important;
+    border-color: rgba(226, 232, 240, 0.82) !important;
+    box-shadow: var(--umatch-glass-shadow-hover) !important;
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+}
+
+[data-product-modal] > div,
+[data-finance-modal] > div,
+[role="dialog"] {
+    background-color: var(--umatch-surface) !important;
+    border: 1px solid var(--umatch-glass-border);
+    box-shadow: 0 16px 42px rgba(6, 78, 59, 0.14);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+[data-sidebar-backdrop] {
+    background-color: rgba(6, 78, 59, 0.18) !important;
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+}
+
+button,
+a {
+    transition-duration: 200ms;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid rgba(16, 185, 129, 0.65);
+    outline-offset: 2px;
+}
+
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    header[class~="sticky"][class~="top-0"],
+    aside[class~="fixed"],
+    [data-role-menu],
+    [data-profile-menu],
+    [data-role-card],
+    article[class*="rounded-2xl"][class*="bg-white"][class*="shadow-[0_2px_10px"],
+    section[class*="rounded-2xl"][class*="bg-white"][class*="shadow-[0_2px_10px"],
+    [class*="rounded-3xl"][class*="bg-white"][class*="shadow"],
+    [class*="rounded-[2rem]"][class*="bg-white"][class*="shadow"],
+    [data-product-modal] > div,
+    [data-finance-modal] > div,
+    [role="dialog"] {
+        background-color: #FFFFFF !important;
+    }
+}
+
+/* Final visual audit: remove the remaining Customer/UMKM/Investor brand drift. */
+[class*="bg-[#1E4E8C]"],
+[class*="bg-[#1d4e88]"],
+[class*="bg-[#1F4E9C]"],
+[class*="bg-[#0D4D96]"],
+[class*="bg-[#095B8C]"],
+[class*="bg-[#0B5E59]"],
+[class*="bg-[#062D68]"] {
+    background-color: var(--umatch-primary) !important;
+}
+
+[class*="bg-[#EAF1FA]"],
+[class*="bg-[#BFD3EC]"],
+[class*="bg-blue-50"],
+[class*="bg-blue-100"] {
+    background-color: var(--umatch-soft-mint) !important;
+}
+
+[class*="text-[#1E4E8C]"],
+[class*="text-[#1d4e88]"],
+[class*="text-[#1F4E9C]"],
+[class*="text-[#0D4D96]"],
+[class*="text-[#095B8C]"],
+[class*="text-[#0B5E59]"],
+[class*="text-[#062D68]"],
+[class*="text-blue-500"],
+[class*="text-blue-600"],
+[class*="text-blue-700"] {
+    color: var(--umatch-primary) !important;
+}
+
+[class*="border-[#1E4E8C]"],
+[class*="border-[#1d4e88]"],
+[class*="border-[#1F4E9C]"],
+[class*="border-[#93C5FD]"],
+[class*="border-blue-200"],
+[class*="border-blue-300"],
+[class*="border-blue-700"],
+[class*="border-blue-800"] {
+    border-color: var(--umatch-soft-mint) !important;
+}
+
+[class*="hover:bg-blue-50"]:hover,
+[class*="hover:bg-blue-100"]:hover {
+    background-color: var(--umatch-soft-mint) !important;
+}
+
+[class*="hover:bg-[#173F73]"]:hover,
+[class*="hover:bg-[#1E4E8C]"]:hover {
+    background-color: var(--umatch-primary-hover) !important;
+}
+
+[class*="from-orange-200"],
+[class*="from-[#FF7043]"],
+[class*="from-[#F96332]"] {
+    --tw-gradient-from: var(--umatch-soft-mint) !important;
+    --tw-gradient-to: var(--umatch-accent) !important;
+    --tw-gradient-stops: var(--umatch-soft-mint), var(--umatch-accent) !important;
+}
+
+[class*="to-emerald-600"],
+[class*="to-emerald-700"] {
+    --tw-gradient-to: var(--umatch-accent) !important;
+}
+
+html,
+body {
+    overflow-x: clip;
+}
+
+/* Reference-inspired mint canvas: keep the existing page geometry intact. */
+:root {
+    --umatch-ambient: radial-gradient(ellipse at 0% 0%, rgba(16, 185, 129, 0.16), transparent 55%),
+        radial-gradient(ellipse at 100% 35%, rgba(209, 250, 229, 0.70), transparent 60%),
+        linear-gradient(150deg, #F5F9F7, #ECF8F3);
+}
+
+body,
+body > .min-h-screen,
+body > main.min-h-screen,
+#onboarding,
+[data-onboarding-shell] {
+    background-color: var(--umatch-background) !important;
+    background-image: var(--umatch-ambient) !important;
+}
+
+body::before {
+    content: none;
+}
+
+/* Pale promotional panels complement the solid emerald primary actions. */
+main > section.bg-emerald-800 {
+    background: var(--umatch-ambient) !important;
+    color: var(--umatch-primary-dark);
+    box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.85);
+}
+
+main > section.bg-emerald-800 :is(a, p, ul, svg)[class*="text-white"] {
+    color: var(--umatch-primary-dark) !important;
+}
+
+#splash {
+    background: var(--umatch-ambient) !important;
+    color: var(--umatch-primary-dark);
+}
+
+#splash > .absolute.inset-0 {
+    background: var(--umatch-ambient) !important;
+}
+
+#splash [class*="text-white"],
+#splash [class*="text-[#ffd978]"] {
+    color: var(--umatch-primary-dark) !important;
+}
+
+#splash > .blur-3xl {
+    opacity: 0.2;
+}
+
+#splash a {
+    background: var(--umatch-glass-surface) !important;
+    border-color: var(--umatch-glass-border);
+    box-shadow: var(--umatch-glass-shadow);
+}
+
+[data-role-card],
+[data-role-card]:not(:has(input:checked)):hover {
+    background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.45), rgba(209, 250, 229, 0.18));
+    border-color: var(--umatch-glass-border) !important;
+    box-shadow: var(--umatch-glass-shadow);
+}
+
+[data-role-card]:has(input:checked),
+[data-role-card]:focus-within {
+    border-color: var(--umatch-primary) !important;
+}
+
+header.sticky,
+[data-onboarding-shell] > header,
+aside.fixed {
+    background-color: var(--umatch-glass-surface) !important;
+    border-color: var(--umatch-glass-border) !important;
+    box-shadow: var(--umatch-glass-shadow);
+}
+
+aside nav a.text-white {
+    background-color: var(--umatch-primary) !important;
+    background-image: none;
+    color: white !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 12px rgba(4, 120, 87, 0.16);
+}
+
+aside nav a.text-white:hover {
+    background-color: var(--umatch-primary-hover) !important;
+}
+
+@media (max-width: 640px), (prefers-reduced-transparency: reduce) {
+    :root {
+        --umatch-glass-surface: rgba(255, 255, 255, 0.96);
+    }
+
+    header.sticky, aside.fixed, [data-role-card], [data-role-menu], [data-profile-menu],
+    section[aria-label="Ringkasan performa"] > article,
+    section[aria-label="Ringkasan investasi"] > article {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :root {
+        --umatch-glass-surface: #FFFFFF;
+        --umatch-glass-surface-strong: #FFFFFF;
+    }
 }
