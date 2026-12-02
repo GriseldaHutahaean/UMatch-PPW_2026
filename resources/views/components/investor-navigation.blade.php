@@ -2,7 +2,6 @@
     @php($items = [
         ['Dashboard', 'layout-grid', 'investor.dashboard'],
         ['Jelajahi', 'search', 'investor.explore'],
-        ['Portofolio', 'briefcase', null],
         ['Tawaran', 'file-text', 'investor.offers'],
         ['Notifikasi', 'bell', 'investor.notifications'],
         ['Profil', 'user', 'investor.profile'],

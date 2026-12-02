@@ -14,7 +14,7 @@ class InvestorDashboardController extends Controller
 {
     /**
      * Dashboard Investor. Status KYC dan profil risiko diambil dari profil investor,
-     * sedangkan angka ringkasan masih berupa data contoh seperti dashboard UMKM.
+     * sedangkan daftar tawaran masih berupa data contoh seperti dashboard UMKM.
      */
     public function index(Request $request): View
     {
@@ -26,22 +26,6 @@ class InvestorDashboardController extends Controller
             'kycStatus' => $profile?->status_verifikasi ?? 'pending',
             'riskProfile' => $profile?->tingkat_risiko,
             'today' => now()->locale('id')->translatedFormat('l, d M Y'),
-            'kpis' => [
-                ['label' => 'Total Investasi', 'value' => 'Rp 125 juta', 'change' => '+8%', 'iconClass' => 'bg-[#EAF1FA] text-[#1E4E8C]'],
-                ['label' => 'UMKM Didanai', 'value' => '3', 'change' => '+1', 'iconClass' => 'bg-[#E6F7F4] text-[#00A88F]'],
-                ['label' => 'Return Investasi', 'value' => '14,2%', 'change' => '+2,1', 'iconClass' => 'bg-[#E6F7F4] text-[#00A88F]'],
-                ['label' => 'Portofolio Aktif', 'value' => '3', 'change' => 'Aktif', 'iconClass' => 'bg-[#FFF1EB] text-[#FF7043]'],
-            ],
-            'allocations' => [
-                ['name' => 'Dapur Batak', 'amount' => 'Rp 50.000.000', 'percentage' => 40, 'barClass' => 'bg-[#00A88F]', 'textClass' => 'text-[#00A88F]'],
-                ['name' => 'Batik Toba', 'amount' => 'Rp 30.000.000', 'percentage' => 24, 'barClass' => 'bg-[#FF7043]', 'textClass' => 'text-[#FF7043]'],
-                ['name' => 'Kerajinan Nusantara', 'amount' => 'Rp 45.000.000', 'percentage' => 36, 'barClass' => 'bg-[#1E4E8C]', 'textClass' => 'text-[#1E4E8C]'],
-            ],
-            'umkms' => [
-                ['name' => 'Dapur Batak', 'detail' => 'Kuliner • Rp 45jt/bln'],
-                ['name' => 'Batik Toba', 'detail' => 'Fashion • Rp 32jt/bln'],
-                ['name' => 'Kerajinan Nusantara', 'detail' => 'Kerajinan • Rp 28jt/bln'],
-            ],
             'offers' => [
                 ['name' => 'Dapur Batak', 'detail' => 'Rp 50 juta • 15% ekuitas • 20 Nov 2026', 'status' => 'Menunggu', 'statusClass' => 'bg-[#FFFBEB] text-[#D97706]'],
                 ['name' => 'Batik Toba', 'detail' => 'Rp 30 juta • 10% ekuitas • 10 Nov 2026', 'status' => 'Diterima', 'statusClass' => 'bg-[#ECFDF5] text-[#10B981]'],
@@ -49,7 +33,6 @@ class InvestorDashboardController extends Controller
             ],
             'menus' => [
                 ['label' => 'Jelajahi UMKM', 'icon' => 'search', 'iconClass' => 'bg-[#EAF1FA] text-[#1E4E8C]', 'route' => 'investor.explore'],
-                ['label' => 'Portofolio', 'icon' => 'briefcase', 'iconClass' => 'bg-[#E6F7F4] text-[#00A88F]'],
                 ['label' => 'Tawaran Saya', 'icon' => 'file-text', 'iconClass' => 'bg-[#FFFBEB] text-[#F59E0B]', 'route' => 'investor.offers'],
                 ['label' => 'Verifikasi KYC', 'icon' => 'shield', 'iconClass' => 'bg-[#E6F7F4] text-[#00A88F]', 'route' => 'investor.kyc'],
                 ['label' => 'Bantuan', 'icon' => 'help-circle', 'iconClass' => 'bg-[#FFF1EB] text-[#FF7043]', 'route' => 'investor.help'],
