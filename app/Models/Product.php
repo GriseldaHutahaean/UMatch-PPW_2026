@@ -17,7 +17,7 @@ class Product extends Model
     protected $fillable = [
         'category_id', 'umkm_profile_id', 'nama_produk', 'deskripsi', 'harga',
         'biaya_produksi_per_unit', 'target_margin', 'foto', 'status_produk',
-        'jumlah_stok', 'batas_minimum', 'status_moderasi',
+        'jumlah_stok', 'batas_minimum', 'satuan', 'metode_harga', 'jumlah_produksi', 'status_moderasi',
     ];
 
     protected function casts(): array
@@ -26,6 +26,8 @@ class Product extends Model
             'harga' => 'decimal:2',
             'biaya_produksi_per_unit' => 'decimal:2',
             'target_margin' => 'decimal:2',
+            'jumlah_stok' => 'integer',
+            'jumlah_produksi' => 'integer',
         ];
     }
 
@@ -34,6 +36,12 @@ class Product extends Model
         return $query->whereRaw('LOWER(status_produk) IN (?, ?)', ['aktif', 'active'])
             ->whereRaw('LOWER(status_moderasi) IN (?, ?)', ['disetujui', 'approved'])
             ->where('jumlah_stok', '>', 0);
+    }
+
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->whereRaw('LOWER(status_produk) IN (?, ?)', ['aktif', 'active'])
+            ->whereRaw('LOWER(status_moderasi) IN (?, ?)', ['disetujui', 'approved']);
     }
 
     public function category(): BelongsTo
@@ -60,5 +68,10 @@ class Product extends Model
     public function orderItems(): HasMany
     {
         return $this->hasMany(OrderItem::class, 'product_id', 'product_id');
+    }
+
+    public function costItems(): HasMany
+    {
+        return $this->hasMany(ProductCostItem::class, 'product_id', 'product_id');
     }
 }

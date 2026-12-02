@@ -78,6 +78,20 @@ class InvestorDashboardController extends Controller
         ]);
     }
 
+    public function showUmkm(UmkmProfile $umkm): View
+    {
+        abort_unless(in_array(mb_strtolower($umkm->status_verifikasi), ['verified', 'disetujui'], true), 404);
+
+        return view('investor.umkms.show', [
+            'umkm' => $umkm->load('user'),
+            'products' => $umkm->products()
+                ->published()
+                ->with('category')
+                ->orderByDesc('product_id')
+                ->get(),
+        ]);
+    }
+
     /**
      * Daftar tawaran investasi milik investor yang sedang login, dengan filter status.
      */

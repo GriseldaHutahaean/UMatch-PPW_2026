@@ -8,6 +8,8 @@
         @case('trend')<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>@break
         @case('check')<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.4 2.4 4.6-5"/>@break
         @case('mail')<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>@break
+        @case('message-circle')<path d="M20 11.5a8 8 0 0 1-8 8 8.8 8.8 0 0 1-3.7-.8L4 20l1.3-3.7A8 8 0 1 1 20 11.5z"/>@break
+        @case('send')<path d="m21 3-7.5 18-3.5-7-7-3.5z"/><path d="M10 14 21 3"/>@break
         @case('lock')<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>@break
         @case('user')<circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/>@break
         @case('phone')<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>@break
@@ -25,10 +27,14 @@
         @case('bell')<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>@break
         @case('search')<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>@break
         @case('chevron-down')<path d="m6 9 6 6 6-6"/>@break
+        @case('chevron-right')<path d="m9 6 6 6-6 6"/>@break
         @case('plus')<path d="M12 5v14M5 12h14"/>@break
         @case('alert-triangle')<path d="m12 3 9 17H3z"/><path d="M12 9v4M12 17h.01"/>@break
         @case('shopping-bag')<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>@break
         @case('box')<path d="m4 7 8-4 8 4-8 4zM4 7v10l8 4 8-4V7M12 11v10"/>@break
+        @case('image')<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-4.5-4.5L7 20"/>@break
+        @case('upload')<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>@break
+        @case('trash')<path d="M4 7h16M10 11v5M14 11v5M6 7l1 14h10l1-14M9 7V4h6v3"/>@break
         @case('menu')<path d="M4 6h16M4 12h16M4 18h16"/>@break
         @case('x')<path d="m6 6 12 12M18 6 6 18"/>@break
         @case('heart')<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/>@break

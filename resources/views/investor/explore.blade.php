@@ -47,7 +47,12 @@
                         @else
                             <span class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-500">Pendanaan tertutup</span>
                         @endif
-                        <button type="button" data-toast="Detail {{ $umkm->nama_usaha }} akan segera tersedia" class="text-xs font-semibold text-[#1E4E8C] hover:underline">Lihat Detail</button>
+                        <div class="flex items-center gap-3">
+                            @if ($umkm->user)
+                                <a href="{{ route('chat.start', $umkm->user) }}" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-emerald-800"><x-icon name="message-circle" size="14"/>Chat</a>
+                            @endif
+                            <a href="{{ route('investor.umkms.show', $umkm) }}" class="text-xs font-semibold text-emerald-800 hover:underline">Lihat Detail</a>
+                        </div>
                     </div>
                 </article>
             @endforeach

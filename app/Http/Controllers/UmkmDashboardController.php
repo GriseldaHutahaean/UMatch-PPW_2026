@@ -3,15 +3,21 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreProductRequest;
+use App\Http\Requests\UpdateProductRequest;
 use App\Models\FinancialCategory;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\UmkmProfile;
+use App\Services\ProductPricingCalculator;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 class UmkmDashboardController extends Controller
 {
@@ -22,53 +28,194 @@ class UmkmDashboardController extends Controller
         $to = now()->endOfMonth();
         $financeSummary = $profile ? $this->financialTotals($profile, $from, $to) : ['income' => 0, 'expense' => 0, 'balance' => 0, 'count' => 0];
 
-        return view('dashboard', ['role' => 'umkm', 'financeSummary' => $financeSummary]);
+        $products = $profile?->products()->with('category')->latest('product_id')->take(5)->get()->map(fn (Product $product): array => [
+            'name' => $product->nama_produk,
+            'detail' => 'Rp '.number_format((float) $product->harga, 0, ',', '.').' · '.$product->jumlah_stok.' '.$product->satuan,
+            'progress' => $product->jumlah_stok > 0 ? min(100, max(12, $product->jumlah_stok)) : 0,
+            'bar' => $product->jumlah_stok <= $product->batas_minimum ? 'bg-amber-500' : 'bg-emerald-500',
+            'thumbnail' => 'from-emerald-100 via-teal-200 to-emerald-700',
+            'foto' => $product->foto,
+        ])->all() ?? [];
+
+        return view('dashboard', [
+            'role' => 'umkm',
+            'financeSummary' => $financeSummary,
+            'categories' => ProductCategory::query()->orderBy('nama_kategori')->get(),
+            'products' => $products,
+        ]);
     }
 
     public function createProduct(): View
     {
-        foreach (['Makanan', 'Snack', 'Minuman'] as $categoryName) {
-            ProductCategory::firstOrCreate(['nama_kategori' => $categoryName]);
-        }
-
         return view('umkm.products.create', ['categories' => ProductCategory::query()->orderBy('nama_kategori')->get()]);
     }
 
-    public function storeProduct(StoreProductRequest $request): RedirectResponse
+    public function storeProduct(StoreProductRequest $request, ProductPricingCalculator $calculator): RedirectResponse
     {
         $profile = Auth::user()->umkmProfile;
         abort_unless($profile, 403, 'Profil UMKM belum tersedia.');
 
-        $cost = (float) $request->validated('biaya_produksi_per_unit');
-        $margin = (float) $request->validated('target_margin');
-        $suggestedPrice = ceil(($cost * (1 + ($margin / 100))) / 1000) * 1000;
-        $salePrice = (float) ($request->validated('harga') ?: $suggestedPrice);
+        $validated = $request->validated();
+        $pricing = $calculator->calculate($validated);
+        $suggestedPrice = $pricing['recommended_price'];
+        $salePrice = (float) ($validated['harga'] ?? $suggestedPrice);
+        $storedPhoto = null;
 
-        Product::create([
-            ...$request->safe()->except('harga'),
-            'umkm_profile_id' => $profile->umkm_profile_id,
-            'harga' => $salePrice,
-            'status_produk' => 'aktif',
-            'status_moderasi' => 'menunggu',
+        try {
+            $storedPhoto = $request->file('foto')?->store('products', 'public');
+            $product = DB::transaction(function () use ($profile, $validated, $pricing, $salePrice, $storedPhoto): Product {
+                $product = Product::create([
+                    'category_id' => $validated['category_id'],
+                    'umkm_profile_id' => $profile->umkm_profile_id,
+                    'nama_produk' => $validated['nama_produk'],
+                    'deskripsi' => $validated['deskripsi'] ?? null,
+                    'harga' => $salePrice,
+                    'biaya_produksi_per_unit' => $pricing['hpp'],
+                    'target_margin' => $pricing['margin'],
+                    'foto' => $storedPhoto,
+                    'status_produk' => 'aktif',
+                    'jumlah_stok' => $validated['jumlah_stok'],
+                    'batas_minimum' => $validated['batas_minimum'],
+                    'satuan' => $validated['satuan'],
+                    'metode_harga' => $validated['metode_harga'],
+                    'jumlah_produksi' => $pricing['production_quantity'],
+                    'status_produk' => $validated['status_produk'],
+                    'status_moderasi' => $validated['status_produk'] === 'aktif' ? 'disetujui' : 'menunggu',
+                ]);
+
+                $costItems = $this->costItemsFrom($validated);
+                if ($costItems !== []) {
+                    $product->costItems()->createMany($costItems);
+                }
+
+                return $product;
+            });
+        } catch (Throwable $exception) {
+            if ($storedPhoto !== null) {
+                Storage::disk('public')->delete($storedPhoto);
+            }
+
+            throw $exception;
+        }
+
+        return redirect()->route('umkm.products')->with('success', 'Produk '.$product->nama_produk.' berhasil disimpan.');
+    }
+
+    public function editProduct(Product $product): View
+    {
+        Gate::authorize('update', $product);
+
+        return view('umkm.products.edit', [
+            'product' => $product->load('costItems'),
+            'categories' => ProductCategory::query()->orderBy('nama_kategori')->get(),
         ]);
+    }
 
-        return redirect()->route('umkm.products')->with('success', 'Produk berhasil disimpan. Rekomendasi harga: Rp '.number_format($suggestedPrice, 0, ',', '.').'.');
+    public function updateProduct(UpdateProductRequest $request, Product $product, ProductPricingCalculator $calculator): RedirectResponse
+    {
+        Gate::authorize('update', $product);
+        $validated = $request->validated();
+        $existingCostItems = $product->costItems()->get();
+        $pricingInput = $validated;
+        if ($validated['metode_harga'] === 'otomatis' && empty($validated['bahan']) && collect(['biaya_kemasan', 'biaya_tenaga_kerja', 'biaya_tambahan'])->every(fn (string $field): bool => (float) ($validated[$field] ?? 0) === 0.0)) {
+            $pricingInput['bahan'] = $existingCostItems
+                ->where('jenis_biaya', 'bahan_baku')
+                ->map(fn ($item): array => ['nama' => $item->nama_biaya, 'biaya' => $item->nominal])
+                ->values()
+                ->all();
+            $pricingInput['biaya_kemasan'] = $existingCostItems->firstWhere('jenis_biaya', 'kemasan')?->nominal ?? 0;
+            $pricingInput['biaya_tenaga_kerja'] = $existingCostItems->firstWhere('jenis_biaya', 'tenaga_kerja')?->nominal ?? 0;
+            $pricingInput['biaya_tambahan'] = $existingCostItems->firstWhere('jenis_biaya', 'tambahan')?->nominal ?? 0;
+        }
+        $pricing = $calculator->calculate($pricingInput);
+        if ($validated['metode_harga'] === 'manual') {
+            $pricing['hpp'] = (float) $product->biaya_produksi_per_unit;
+            $pricing['margin'] = (float) ($validated['target_margin'] ?? $product->target_margin);
+            $pricing['production_quantity'] = (int) ($validated['jumlah_produksi'] ?? $product->jumlah_produksi);
+        }
+        $salePrice = (float) ($validated['harga'] ?? $product->harga);
+        $oldPhoto = $product->foto;
+        $storedPhoto = null;
+
+        try {
+            $storedPhoto = $request->file('foto')?->store('products', 'public');
+            DB::transaction(function () use ($product, $validated, $pricing, $pricingInput, $salePrice, $storedPhoto, $request): void {
+                $photo = $storedPhoto;
+                if ($photo === null && ! $request->boolean('hapus_foto')) {
+                    $photo = $product->foto;
+                }
+
+                $product->update([
+                    'category_id' => $validated['category_id'],
+                    'nama_produk' => $validated['nama_produk'],
+                    'deskripsi' => $validated['deskripsi'] ?? null,
+                    'harga' => $salePrice,
+                    'biaya_produksi_per_unit' => $pricing['hpp'],
+                    'target_margin' => $pricing['margin'],
+                    'foto' => $photo,
+                    'status_produk' => $validated['status_produk'],
+                    'jumlah_stok' => $validated['jumlah_stok'],
+                    'batas_minimum' => $validated['batas_minimum'],
+                    'satuan' => $validated['satuan'],
+                    'metode_harga' => $validated['metode_harga'],
+                    'jumlah_produksi' => $pricing['production_quantity'],
+                    'status_moderasi' => $validated['status_produk'] === 'aktif' ? 'disetujui' : 'menunggu',
+                ]);
+
+                $product->costItems()->delete();
+                $costItems = $this->costItemsFrom($pricingInput);
+                if ($costItems !== []) {
+                    $product->costItems()->createMany($costItems);
+                }
+            });
+
+            if ($storedPhoto !== null && $oldPhoto !== null) {
+                Storage::disk('public')->delete($oldPhoto);
+            } elseif ($request->boolean('hapus_foto') && $oldPhoto !== null) {
+                Storage::disk('public')->delete($oldPhoto);
+            }
+        } catch (Throwable $exception) {
+            if ($storedPhoto !== null) {
+                Storage::disk('public')->delete($storedPhoto);
+            }
+
+            throw $exception;
+        }
+
+        return redirect()->route('umkm.products')->with('success', 'Produk '.$product->nama_produk.' berhasil diperbarui.');
+    }
+
+    public function destroyProduct(Product $product): RedirectResponse
+    {
+        Gate::authorize('delete', $product);
+        $photo = $product->foto;
+        $product->delete();
+
+        if ($photo !== null) {
+            Storage::disk('public')->delete($photo);
+        }
+
+        return redirect()->route('umkm.products')->with('success', 'Produk berhasil dihapus.');
     }
 
     public function products(): View
     {
         $profile = Auth::user()->umkmProfile;
-        if ($profile && $profile->products()->exists()) {
-            $products = $profile->products()->with('category')->get()->map(fn (Product $product): array => [
+        if ($profile) {
+            $products = $profile->products()->with('category')->latest('product_id')->get()->map(fn (Product $product): array => [
+                'id' => $product->getKey(),
                 'name' => $product->nama_produk,
                 'category' => $product->category?->nama_kategori ?? 'Lainnya',
                 'price' => 'Rp '.number_format((float) $product->harga, 0, ',', '.'),
                 'stock' => $product->jumlah_stok,
+                'unit' => $product->satuan,
                 'max' => max($product->jumlah_stok, 1),
                 'status' => $product->jumlah_stok === 0 ? 'Stok Habis' : ($product->jumlah_stok <= $product->batas_minimum ? 'Stok Menipis' : 'Stok Tersedia'),
+                'publication_status' => $product->status_produk,
+                'photo' => $product->foto,
             ])->all();
 
-            return view('umkm.management', ['page' => 'products', 'title' => 'Kelola Produk', 'subtitle' => count($products).' produk terdaftar • stok diperbarui secara real-time', 'products' => $products]);
+            return view('umkm.products.index', ['products' => $products]);
         }
 
         return view('umkm.management', ['page' => 'products', 'title' => 'Kelola Produk', 'subtitle' => '20 produk terdaftar • stok diperbarui secara real-time', 'products' => [
@@ -85,6 +232,25 @@ class UmkmDashboardController extends Controller
 
     public function stock(): View
     {
+        $profile = Auth::user()->umkmProfile;
+        abort_unless($profile, 403, 'Profil UMKM belum tersedia.');
+
+        $stockItems = $profile->products()->orderBy('jumlah_stok')->get()->map(fn (Product $product): array => [
+            'name' => $product->nama_produk,
+            'stock' => $product->jumlah_stok,
+            'max' => max($product->jumlah_stok, 1),
+            'state' => $product->jumlah_stok === 0 ? 'empty' : ($product->jumlah_stok <= $product->batas_minimum ? 'low' : 'safe'),
+        ])->all();
+        $emptyCount = collect($stockItems)->where('state', 'empty')->count();
+        $lowCount = collect($stockItems)->where('state', 'low')->count();
+
+        return view('umkm.management', [
+            'page' => 'stock',
+            'title' => 'Monitor Stok',
+            'subtitle' => $emptyCount.' habis • '.$lowCount.' menipis',
+            'stockItems' => $stockItems,
+        ]);
+
         return view('umkm.management', ['page' => 'stock', 'title' => 'Monitor Stok', 'subtitle' => '1 habis • 2 menipis', 'stockItems' => [
             ['name' => 'Ayam Napinadar Rempah', 'stock' => 0, 'max' => 30, 'state' => 'empty'], ['name' => 'Lappet', 'stock' => 3, 'max' => 50, 'state' => 'low'], ['name' => 'Ukiran Kayu', 'stock' => 5, 'max' => 15, 'state' => 'low'], ['name' => 'Naniura Khas Toba', 'stock' => 32, 'max' => 50, 'state' => 'safe'], ['name' => 'Mie Gomak Medan', 'stock' => 8, 'max' => 50, 'state' => 'safe'], ['name' => 'Sambal Andaliman Asli', 'stock' => 20, 'max' => 60, 'state' => 'safe'], ['name' => 'Ombus Ombus', 'stock' => 40, 'max' => 80, 'state' => 'safe'], ['name' => 'Stik Keju Andaliman', 'stock' => 24, 'max' => 60, 'state' => 'safe'],
         ]]);
@@ -198,6 +364,34 @@ class UmkmDashboardController extends Controller
     public function store(): View
     {
         return view('umkm.management', ['page' => 'store', 'title' => 'Profil Toko', 'subtitle' => 'Kelola identitas dan informasi toko kamu']);
+    }
+
+    /** @param array<string, mixed> $validated @return list<array{jenis_biaya: string, nama_biaya: string, nominal: float}> */
+    private function costItemsFrom(array $validated): array
+    {
+        $items = collect($validated['bahan'] ?? [])
+            ->filter(fn (array $material): bool => filled($material['nama'] ?? null) && (float) ($material['biaya'] ?? 0) > 0)
+            ->map(fn (array $material): array => [
+                'jenis_biaya' => 'bahan_baku',
+                'nama_biaya' => trim($material['nama']),
+                'nominal' => (float) $material['biaya'],
+            ]);
+
+        foreach ([
+            'biaya_kemasan' => ['jenis' => 'kemasan', 'nama' => 'Biaya kemasan'],
+            'biaya_tenaga_kerja' => ['jenis' => 'tenaga_kerja', 'nama' => 'Biaya tenaga kerja'],
+            'biaya_tambahan' => ['jenis' => 'tambahan', 'nama' => 'Biaya tambahan'],
+        ] as $field => $definition) {
+            if ((float) ($validated[$field] ?? 0) > 0) {
+                $items->push([
+                    'jenis_biaya' => $definition['jenis'],
+                    'nama_biaya' => $definition['nama'],
+                    'nominal' => (float) $validated[$field],
+                ]);
+            }
+        }
+
+        return $items->values()->all();
     }
 
     /**

@@ -49,6 +49,11 @@ class User extends Authenticatable
         return $this->hasMany(UserNotification::class, 'user_id', 'user_id');
     }
 
+    public function sentConversationMessages(): HasMany
+    {
+        return $this->hasMany(ConversationMessage::class, 'sender_id', 'user_id');
+    }
+
     public function hasRole(string $role): bool
     {
         return $this->roles()->where('nama_role', $role)->exists();

@@ -727,3 +727,42 @@ aside nav a.text-white:hover {
         --umatch-glass-surface-strong: #FFFFFF;
     }
 }
+
+/* Shared role shell: one readable visual language for Customer, UMKM, and Investor. */
+body {
+    font-family: 'Plus Jakarta Sans', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    color: #0f172a;
+}
+
+main {
+    min-width: 0;
+}
+
+main h1,
+main h2,
+main h3,
+main p,
+main label,
+main a,
+main button,
+main input,
+main textarea,
+main select {
+    text-rendering: optimizeLegibility;
+}
+
+main input,
+main textarea,
+main select {
+    color: #0f172a;
+}
+
+main input::placeholder,
+main textarea::placeholder {
+    color: #64748b;
+    opacity: 1;
+}
+
+[data-toast-message] {
+    color: #ffffff !important;
+}

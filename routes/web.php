@@ -11,6 +11,8 @@ use App\Http\Controllers\CustomerNotificationController;
 use App\Http\Controllers\CustomerOrderController;
 use App\Http\Controllers\CustomerProductController;
 use App\Http\Controllers\CustomerProfileController;
+use App\Http\Controllers\CustomerStoreController;
+use App\Http\Controllers\DirectChatController;
 use App\Http\Controllers\InvestorDashboardController;
 use App\Http\Controllers\InvestorKycController;
 use App\Http\Controllers\InvestorNotificationController;
@@ -74,10 +76,20 @@ Route::middleware('auth')->group(function (): void {
         return $role ? redirect()->route($role.'.dashboard') : redirect()->route('roles.choose');
     })->name('dashboard');
 
+    Route::middleware('role:customer,umkm,investor')->group(function (): void {
+        Route::get('/chat', [DirectChatController::class, 'index'])->name('chat.index');
+        Route::get('/chat/new', [DirectChatController::class, 'create'])->name('chat.create');
+        Route::get('/chat/with/{user}', [DirectChatController::class, 'start'])->name('chat.start');
+        Route::get('/chat/{conversation}/messages', [DirectChatController::class, 'messages'])->name('chat.messages');
+        Route::get('/chat/{conversation}', [DirectChatController::class, 'show'])->name('chat.show');
+        Route::post('/chat/{conversation}', [DirectChatController::class, 'store'])->middleware('throttle:30,1')->name('chat.store');
+    });
+
     Route::middleware('role:customer')->prefix('customer')->name('customer.')->group(function (): void {
         Route::get('/dashboard', [CustomerDashboardController::class, 'index'])->name('dashboard');
         Route::get('/products', [CustomerProductController::class, 'index'])->name('products.index');
         Route::get('/products/{product}', [CustomerProductController::class, 'show'])->name('products.show');
+        Route::get('/stores/{umkm}', [CustomerStoreController::class, 'show'])->name('stores.show');
         Route::get('/favorites', [CustomerFavoriteController::class, 'index'])->name('favorites.index');
         Route::post('/favorites/{product}/toggle', [CustomerFavoriteController::class, 'toggle'])->name('favorites.toggle');
         Route::get('/cart', [CustomerCartController::class, 'index'])->name('cart.index');
@@ -104,6 +116,7 @@ Route::middleware('auth')->group(function (): void {
     Route::middleware('role:investor')->prefix('investor')->name('investor.')->group(function (): void {
         Route::get('/dashboard', [InvestorDashboardController::class, 'index'])->name('dashboard');
         Route::get('/explore', [InvestorDashboardController::class, 'explore'])->name('explore');
+        Route::get('/umkms/{umkm}', [InvestorDashboardController::class, 'showUmkm'])->name('umkms.show');
         Route::get('/offers', [InvestorDashboardController::class, 'offers'])->name('offers');
         Route::get('/help', [InvestorDashboardController::class, 'help'])->name('help');
         Route::get('/notifications', [InvestorNotificationController::class, 'index'])->name('notifications');
@@ -122,6 +135,9 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/products', [UmkmDashboardController::class, 'products'])->name('products');
         Route::get('/products/create', [UmkmDashboardController::class, 'createProduct'])->name('products.create');
         Route::post('/products', [UmkmDashboardController::class, 'storeProduct'])->name('products.store');
+        Route::get('/products/{product}/edit', [UmkmDashboardController::class, 'editProduct'])->name('products.edit');
+        Route::put('/products/{product}', [UmkmDashboardController::class, 'updateProduct'])->name('products.update');
+        Route::delete('/products/{product}', [UmkmDashboardController::class, 'destroyProduct'])->name('products.destroy');
         Route::get('/orders', [UmkmDashboardController::class, 'orders'])->name('orders');
         Route::get('/stock', [UmkmDashboardController::class, 'stock'])->name('stock');
         Route::get('/finance', [UmkmDashboardController::class, 'finance'])->name('finance');

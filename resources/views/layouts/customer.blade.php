@@ -13,6 +13,8 @@
             <div class="ml-auto flex items-center gap-2 sm:gap-3">
                 <a href="{{ route('customer.notifications.index') }}" class="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50" aria-label="Notifikasi"><x-icon name="bell" size="18"/>@if ($unreadNotifications > 0)<span class="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#f9b21b]"></span>@endif</a>
                 <a href="{{ route('customer.cart.index') }}" class="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50" aria-label="Keranjang"><x-icon name="shopping-bag" size="18"/>@if (isset($cartCount) && $cartCount > 0)<span class="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#f9b21b] px-1 text-[10px] font-bold text-slate-900">{{ $cartCount }}</span>@endif</a>
+                <x-profile-menu role="customer" profile-route="customer.profile.edit" />
+                {{--
                 <details class="relative">
                     <summary class="flex cursor-pointer list-none items-center gap-2 rounded-full border border-slate-200 py-1 pl-1 pr-3 transition hover:bg-slate-50">
                         <span class="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-teal-100 text-sm font-bold text-[#087d83]">@if ($user->foto_profil)<img src="{{ asset('storage/'.$user->foto_profil) }}" alt="Foto profil {{ $user->nama }}" class="h-full w-full object-cover">@else{{ mb_substr($user->nama, 0, 1) }}@endif</span>
@@ -29,7 +31,7 @@
                         @endforeach
                         <form action="{{ route('logout') }}" method="POST" class="mt-1 border-t border-slate-100 pt-1">@csrf<button type="submit" class="w-full rounded-lg px-3 py-2 text-left text-sm text-slate-500 hover:bg-slate-50">Keluar</button></form>
                     </div>
-                </details>
+                </details>--}}
             </div>
         </div>
         <div class="mx-auto max-w-[1600px] px-4 pb-2 md:hidden">
@@ -43,8 +45,8 @@
         <aside class="sticky top-[70px] hidden h-[calc(100vh-70px)] w-60 shrink-0 flex-col border-r border-slate-100 bg-white px-4 py-6 lg:flex">
             <p class="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.18em] text-slate-400">Menu customer</p>
             <nav class="flex flex-col gap-1 text-sm">
-                @foreach ([['Beranda','layout-grid','customer.dashboard'],['Jelajahi','search','customer.products.index'],['Favorit','heart','customer.favorites.index'],['Keranjang','shopping-bag','customer.cart.index'],['Pesanan','clipboard','customer.orders.index'],['Profil','user','customer.profile.edit']] as [$label,$icon,$routeName])
-                    <a href="{{ route($routeName) }}" @class(['flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold transition', 'bg-teal-50 text-[#087d83]' => request()->routeIs($routeName), 'text-slate-500 hover:bg-slate-50 hover:text-slate-800' => !request()->routeIs($routeName)])><x-icon :name="$icon" size="18"/><span>{{ $label }}</span>@if ($label === 'Keranjang' && isset($cartCount) && $cartCount > 0)<span class="ml-auto rounded-full bg-[#f9b21b] px-2 py-0.5 text-[10px] font-bold text-slate-900">{{ $cartCount }}</span>@endif</a>
+                @foreach ([['Beranda','layout-grid','customer.dashboard'],['Jelajahi','search','customer.products.index'],['Favorit','heart','customer.favorites.index'],['Keranjang','shopping-bag','customer.cart.index'],['Pesanan','clipboard','customer.orders.index'],['Pesan','message-circle','chat.index'],['Profil','user','customer.profile.edit']] as [$label,$icon,$routeName])
+                    <a href="{{ route($routeName) }}" @class(['flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold transition', 'bg-emerald-700 text-white shadow-sm' => request()->routeIs($routeName), 'text-slate-700 hover:bg-emerald-50 hover:text-emerald-800' => !request()->routeIs($routeName)])><x-icon :name="$icon" size="18"/><span>{{ $label }}</span>@if ($label === 'Keranjang' && isset($cartCount) && $cartCount > 0)<span class="ml-auto rounded-full bg-[#f9b21b] px-2 py-0.5 text-[10px] font-bold text-slate-900">{{ $cartCount }}</span>@endif</a>
                 @endforeach
             </nav>
             <div class="mt-auto rounded-2xl bg-gradient-to-br from-[#0d4d96] to-[#0aa995] p-4 text-white"><p class="text-xs font-bold">Belanja lokal,</p><p class="mt-1 text-xs leading-5 text-white/80">dukung UMKM bertumbuh bersama.</p></div>

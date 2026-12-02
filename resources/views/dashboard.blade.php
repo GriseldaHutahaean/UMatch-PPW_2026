@@ -32,13 +32,14 @@
         ['day' => 'Min', 'short' => '1.6jt', 'amount' => 'Rp 1.600.000', 'height' => '76%'],
     ];
 
-    $products = [
+    $fallbackProducts = [
         ['name' => 'Arsik Ikan Mas Andaliman', 'detail' => 'Rp 85.000 • 234 terjual', 'progress' => 68, 'bar' => 'bg-[#00A88F]', 'thumbnail' => 'from-amber-200 via-orange-300 to-emerald-700'],
         ['name' => 'Saksang Babi / Ayam Khas Batak', 'detail' => 'Rp 35.000 • 189 terjual', 'progress' => 18, 'bar' => 'bg-[#F59E0B]', 'thumbnail' => 'from-stone-800 via-red-900 to-amber-700'],
         ['name' => 'Naniura Ikan Mas Segar', 'detail' => 'Rp 32.000 • 412 terjual', 'progress' => 35, 'bar' => 'bg-[#00A88F]', 'thumbnail' => 'from-yellow-200 via-orange-300 to-red-500'],
         ['name' => 'Ayam Pinadar Panggang', 'detail' => 'Rp 28.000 • 178 terjual', 'progress' => 40, 'bar' => 'bg-[#F59E0B]', 'thumbnail' => 'from-yellow-200 via-orange-500 to-red-800'],
         ['name' => 'Sambal Tuk-tuk Andaliman', 'detail' => 'Rp 75.000 • 95 terjual', 'progress' => 15, 'bar' => 'bg-[#CBD5E1]', 'thumbnail' => 'from-slate-700 via-red-900 to-stone-950'],
     ];
+    $products = $products ?? [];
 
     $quickActions = [
         ['label' => 'Kelola Produk', 'icon' => 'box', 'iconClass' => 'bg-[#FFF1EB] text-[#F96332]'],
@@ -49,6 +50,12 @@
 @endphp
 
 @section('content')
+<div class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm" data-product-modal>
+    <div class="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-emerald-100 bg-white p-5 shadow-2xl sm:p-7" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
+        <div class="mb-5 flex items-start justify-between gap-4"><div><p class="text-xs font-bold uppercase tracking-[.16em] text-emerald-700">Katalog UMKM</p><h2 id="product-modal-title" class="mt-1 text-xl font-extrabold text-slate-900">Tambah Produk</h2><p class="mt-1 text-sm text-slate-500">Simpan produk langsung ke katalog dan stok usaha.</p></div><button type="button" data-product-modal-close class="rounded-xl p-2 text-slate-400 hover:bg-slate-50 hover:text-slate-700" aria-label="Tutup"><x-icon name="x" size="19" /></button></div>
+        @include('components.umkm-product-form')
+    </div>
+</div>
 <div class="min-h-screen bg-white font-[Plus_Jakarta_Sans,ui-sans-serif,sans-serif] text-gray-900">
     <header class="sticky top-0 z-30 h-16 border-b border-gray-100 bg-white">
         <div class="mx-auto flex h-full max-w-[1440px] items-center gap-4 px-4 sm:px-6">

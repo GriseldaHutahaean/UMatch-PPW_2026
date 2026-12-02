@@ -19,23 +19,7 @@
             <form method="GET" action="{{ route('investor.explore') }}" role="search" class="relative ml-2 hidden w-80 md:block lg:w-96"><x-icon name="search" size="17" class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" /><input type="search" name="q" value="{{ request()->query('q') }}" placeholder="Cari UMKM atau lokasi..." aria-label="Cari UMKM" class="w-full rounded-full border border-gray-200 bg-[#F8FAFC] py-2 pl-11 pr-4 text-xs text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-[#93C5FD] focus:ring-2 focus:ring-blue-100"></form>
             <div class="ml-auto flex items-center gap-2 sm:gap-3">
                 <a href="{{ route('investor.notifications') }}" class="relative flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 text-gray-500 transition hover:bg-gray-50" aria-label="Notifikasi, {{ $unreadNotificationCount }} belum dibaca"><x-icon name="bell" size="18" />@if ($unreadNotificationCount > 0)<span class="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#1E4E8C]" data-unread-indicator></span>@endif</a>
-                <div class="relative">
-                    <button type="button" class="flex items-center gap-2 rounded-full border border-[#93C5FD] bg-[#EAF1FA] px-3 py-1.5 text-xs font-bold text-[#1E4E8C] transition hover:bg-blue-100" data-role-menu-toggle aria-expanded="false">Investor<x-icon name="chevron-down" size="14" /></button>
-                    <div class="absolute right-0 top-12 hidden w-52 rounded-xl border border-gray-100 bg-white p-1.5 shadow-xl" data-role-menu>
-                        <p class="px-3 pb-1.5 pt-2 text-[10px] font-bold uppercase tracking-wider text-gray-400">Ganti Role</p>
-                        @foreach (config('umatch.roles') as $roleKey => $availableRole)
-                            <form action="{{ route('roles.select') }}" method="POST">@csrf<input type="hidden" name="role" value="{{ $roleKey }}"><button type="submit" class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium text-gray-700 hover:bg-blue-50 hover:text-[#1E4E8C]"><span>{{ $availableRole['label'] }}</span>@if ($roleKey === 'investor')<span class="text-[10px] font-bold text-[#1E4E8C]">Aktif</span>@endif</button></form>
-                        @endforeach
-                    </div>
-                </div>
-                <div class="relative">
-                    <button type="button" class="flex h-9 w-9 items-center justify-center rounded-full bg-[#1E4E8C] text-sm font-semibold text-white transition hover:ring-4 hover:ring-blue-100" data-profile-menu-toggle aria-expanded="false" aria-label="Buka profil">{{ mb_strtoupper(mb_substr($user->nama, 0, 1)) }}</button>
-                    <div class="absolute right-0 top-12 hidden w-60 rounded-xl border border-gray-100 bg-white p-2 shadow-xl" data-profile-menu>
-                        <div class="rounded-lg bg-blue-50 px-3 py-3"><p class="text-sm font-bold text-gray-900">{{ $user->nama }}</p><p class="mt-0.5 truncate text-xs text-gray-500">{{ $user->email }}</p><p class="mt-2 text-[10px] font-bold uppercase tracking-wider text-[#1E4E8C]">Profil Investor</p></div>
-                        <a href="{{ route('investor.profile') }}" class="mt-1.5 block w-full rounded-lg px-3 py-2 text-left text-xs font-medium text-gray-700 hover:bg-gray-50">Profil Saya</a>
-                        <form action="{{ route('logout') }}" method="POST" class="mt-1.5 border-t border-gray-100 pt-1.5">@csrf<button type="submit" class="block w-full rounded-lg px-3 py-2 text-left text-xs font-medium text-red-600 hover:bg-red-50">Keluar</button></form>
-                    </div>
-                </div>
+                <x-profile-menu role="investor" profile-route="investor.profile" />
             </div>
         </div>
     </header>
@@ -67,14 +51,14 @@ const roleMenuToggle = document.querySelector('[data-role-menu-toggle]');
 const roleMenu = document.querySelector('[data-role-menu]');
 const profileMenuToggle = document.querySelector('[data-profile-menu-toggle]');
 const profileMenu = document.querySelector('[data-profile-menu]');
-roleMenuToggle.addEventListener('click', () => {
+roleMenuToggle?.addEventListener('click', () => {
     const isOpen = !roleMenu.classList.contains('hidden');
     roleMenu.classList.toggle('hidden', isOpen);
     roleMenuToggle.setAttribute('aria-expanded', String(!isOpen));
     profileMenu.classList.add('hidden');
     profileMenuToggle.setAttribute('aria-expanded', 'false');
 });
-profileMenuToggle.addEventListener('click', () => {
+profileMenuToggle?.addEventListener('click', () => {
     const isOpen = !profileMenu.classList.contains('hidden');
     profileMenu.classList.toggle('hidden', isOpen);
     profileMenuToggle.setAttribute('aria-expanded', String(!isOpen));
@@ -82,11 +66,11 @@ profileMenuToggle.addEventListener('click', () => {
     roleMenuToggle.setAttribute('aria-expanded', 'false');
 });
 document.addEventListener('click', (event) => {
-    if (!roleMenu.contains(event.target) && !roleMenuToggle.contains(event.target)) {
+    if (roleMenu && roleMenuToggle && !roleMenu.contains(event.target) && !roleMenuToggle.contains(event.target)) {
         roleMenu.classList.add('hidden');
         roleMenuToggle.setAttribute('aria-expanded', 'false');
     }
-    if (!profileMenu.contains(event.target) && !profileMenuToggle.contains(event.target)) {
+    if (profileMenu && profileMenuToggle && !profileMenu.contains(event.target) && !profileMenuToggle.contains(event.target)) {
         profileMenu.classList.add('hidden');
         profileMenuToggle.setAttribute('aria-expanded', 'false');
     }
