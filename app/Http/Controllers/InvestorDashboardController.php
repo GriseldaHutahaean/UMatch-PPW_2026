@@ -33,6 +33,7 @@ class InvestorDashboardController extends Controller
             ],
             'menus' => [
                 ['label' => 'Jelajahi UMKM', 'icon' => 'search', 'iconClass' => 'bg-[#EAF1FA] text-[#1E4E8C]', 'route' => 'investor.explore'],
+                ['label' => 'Portofolio', 'icon' => 'briefcase', 'iconClass' => 'bg-[#E6F7F4] text-[#00A88F]', 'route' => 'investor.portfolio'],
                 ['label' => 'Tawaran Saya', 'icon' => 'file-text', 'iconClass' => 'bg-[#FFFBEB] text-[#F59E0B]', 'route' => 'investor.offers'],
                 ['label' => 'Verifikasi KYC', 'icon' => 'shield', 'iconClass' => 'bg-[#E6F7F4] text-[#00A88F]', 'route' => 'investor.kyc'],
                 ['label' => 'Bantuan', 'icon' => 'help-circle', 'iconClass' => 'bg-[#FFF1EB] text-[#FF7043]', 'route' => 'investor.help'],
@@ -104,7 +105,7 @@ class InvestorDashboardController extends Controller
         $status = $validated['status'] ?? null;
 
         $allOffers = InvestmentOffer::query()
-            ->with('umkmProfile')
+            ->with('umkmProfile', 'investment')
             ->whereRelation('investorProfile', 'user_id', $request->user()->getKey())
             ->latest('tanggal_pengajuan')
             ->get();

@@ -48,9 +48,9 @@
         <div class="grid grid-cols-2 gap-3">
             @foreach ($menus as $menu)
                 @if (isset($menu['route']))
-                    <a href="{{ route($menu['route']) }}" class="{{ $menuClass }}"><span class="flex h-10 w-10 items-center justify-center rounded-xl {{ $menu['iconClass'] }}"><x-icon name="{{ $menu['icon'] }}" size="18" /></span><span class="text-xs font-medium text-gray-700">{{ $menu['label'] }}</span></a>
+                    <a href="{{ route($menu['route']) }}" class="{{ $menuClass }} {{ $loop->last && $loop->count % 2 === 1 ? 'col-span-2' : '' }}"><span class="flex h-10 w-10 items-center justify-center rounded-xl {{ $menu['iconClass'] }}"><x-icon name="{{ $menu['icon'] }}" size="18" /></span><span class="text-xs font-medium text-gray-700">{{ $menu['label'] }}</span></a>
                 @else
-                    <button type="button" data-toast="{{ $menu['label'] }} akan segera tersedia" class="{{ $menuClass }}"><span class="flex h-10 w-10 items-center justify-center rounded-xl {{ $menu['iconClass'] }}"><x-icon name="{{ $menu['icon'] }}" size="18" /></span><span class="text-xs font-medium text-gray-700">{{ $menu['label'] }}</span></button>
+                    <button type="button" data-toast="{{ $menu['label'] }} akan segera tersedia" class="{{ $menuClass }} {{ $loop->last && $loop->count % 2 === 1 ? 'col-span-2' : '' }}"><span class="flex h-10 w-10 items-center justify-center rounded-xl {{ $menu['iconClass'] }}"><x-icon name="{{ $menu['icon'] }}" size="18" /></span><span class="text-xs font-medium text-gray-700">{{ $menu['label'] }}</span></button>
                 @endif
             @endforeach
         </div>

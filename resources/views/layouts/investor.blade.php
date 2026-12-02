@@ -25,13 +25,16 @@
     </header>
 
     <div class="mx-auto flex max-w-[1440px]">
-        <aside class="fixed bottom-0 left-0 top-16 z-20 hidden w-60 border-r border-gray-100 bg-white lg:block"><x-investor-navigation /></aside>
+        <aside class="fixed bottom-0 left-0 top-16 z-20 hidden w-60 border-r border-gray-100 bg-white lg:block"><x-investor-navigation :unread-messages="$unreadMessageCount" /></aside>
         <div class="fixed inset-0 z-10 hidden bg-gray-900/20 lg:hidden" data-sidebar-backdrop></div>
-        <aside class="fixed bottom-0 left-0 top-16 z-20 hidden w-60 border-r border-gray-100 bg-white lg:hidden" data-mobile-sidebar><x-investor-navigation /></aside>
+        <aside class="fixed bottom-0 left-0 top-16 z-20 hidden w-60 border-r border-gray-100 bg-white lg:hidden" data-mobile-sidebar><x-investor-navigation :unread-messages="$unreadMessageCount" /></aside>
 
         <main class="w-full px-4 py-6 sm:px-6 md:p-8 lg:ml-60">
             @if (session('status'))
                 <div role="status" class="mx-auto mb-5 max-w-4xl rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] px-4 py-3 text-sm font-medium text-[#047857]">{{ session('status') }}</div>
+            @endif
+            @if (session('error'))
+                <div role="alert" class="mx-auto mb-5 max-w-4xl rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-sm font-medium text-[#B91C1C]">{{ session('error') }}</div>
             @endif
             @yield('content')
         </main>

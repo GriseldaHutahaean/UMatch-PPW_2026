@@ -55,9 +55,8 @@ it('shows the investor dashboard with the KYC status and risk profile of the inv
         ->assertSee('Profil Risiko: Moderat')
         ->assertDontSee('Total Investasi')
         ->assertDontSee('Alokasi Investasi')
-        ->assertDontSee('Portofolio')
         ->assertSeeInOrder(['Tawaran Investasi Terbaru', 'Menu'])
-        ->assertSeeInOrder(['Jelajahi UMKM', 'Tawaran Saya', 'Verifikasi KYC', 'Bantuan']);
+        ->assertSeeInOrder(['Jelajahi UMKM', 'Portofolio', 'Tawaran Saya', 'Verifikasi KYC', 'Bantuan']);
 });
 
 it('searches UMKM from the header search box', function (): void {
