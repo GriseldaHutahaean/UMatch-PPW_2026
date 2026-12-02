@@ -34,9 +34,9 @@ it('renders a separate investor register view and role-specific registration cop
         ->assertSee($buttonLabel)
         ->assertSee($panelClass, false);
 })->with([
-    'customer' => ['customer', 'Daftar & Masuk sebagai Customer', 'from-[#00a98f]'],
-    'umkm' => ['umkm', 'Daftar & Masuk sebagai UMKM', 'from-[#ff6b3d]'],
-    'investor' => ['investor', 'Daftar & Masuk sebagai Investor', 'from-[#1d4e88]'],
+    'customer' => ['customer', 'Daftar & Masuk sebagai Customer', 'bg-emerald-800'],
+    'umkm' => ['umkm', 'Daftar & Masuk sebagai UMKM', 'bg-emerald-800'],
+    'investor' => ['investor', 'Daftar & Masuk sebagai Investor', 'bg-emerald-800'],
 ]);
 
 it('renders the matching profile and verification fields for each public role', function (string $role, array $fields): void {
