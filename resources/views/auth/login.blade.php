@@ -46,6 +46,9 @@
             <div class="my-4 flex items-center gap-4 text-xs font-bold tracking-widest text-slate-400"><div class="h-px flex-1 bg-slate-200"></div>ATAU<div class="h-px flex-1 bg-slate-200"></div></div>
 
             <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+                @if (session('google_error'))
+                    <p role="alert" class="mb-5 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{{ session('google_error') }}</p>
+                @endif
                 <form id="login-form" action="{{ route('login.store') }}" method="POST" class="space-y-5">
                     @csrf
                     <div>

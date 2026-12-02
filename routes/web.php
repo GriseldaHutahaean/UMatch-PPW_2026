@@ -66,11 +66,12 @@ Route::middleware('auth')->group(function (): void {
     })->name('dashboard');
 
     // Public role dashboards (admin excluded — admin uses its own /admin/dashboard)
-    foreach (['customer', 'umkm'] as $role) {
-        Route::view("/{$role}/dashboard", 'dashboard', ['role' => $role])
-            ->middleware("role:{$role}")
-            ->name("{$role}.dashboard");
-    }
+    Route::view('/customer/dashboard', 'dashboard', ['role' => 'customer'])
+        ->middleware('role:customer')
+        ->name('customer.dashboard');
+    Route::get('/umkm/dashboard', [UmkmDashboardController::class, 'dashboard'])
+        ->middleware('role:umkm')
+        ->name('umkm.dashboard');
 
     Route::middleware('role:investor')->prefix('investor')->name('investor.')->group(function (): void {
         Route::get('/dashboard', [InvestorDashboardController::class, 'index'])->name('dashboard');
@@ -93,6 +94,7 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/orders', [UmkmDashboardController::class, 'orders'])->name('orders');
         Route::get('/stock', [UmkmDashboardController::class, 'stock'])->name('stock');
         Route::get('/finance', [UmkmDashboardController::class, 'finance'])->name('finance');
+        Route::post('/finance/transactions', [UmkmDashboardController::class, 'storeTransaction'])->name('finance.transactions.store');
         Route::get('/investors', [UmkmDashboardController::class, 'investors'])->name('investors');
         Route::get('/reports', [UmkmDashboardController::class, 'reports'])->name('reports');
         Route::get('/store', [UmkmDashboardController::class, 'store'])->name('store');
