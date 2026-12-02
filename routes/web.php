@@ -15,6 +15,7 @@ use App\Http\Controllers\InvestorDashboardController;
 use App\Http\Controllers\InvestorKycController;
 use App\Http\Controllers\InvestorNotificationController;
 use App\Http\Controllers\InvestorProfileController;
+use App\Http\Controllers\OrderChatController;
 use App\Http\Controllers\SocialAuthController;
 use App\Http\Controllers\UmkmDashboardController;
 use Illuminate\Support\Facades\Route;
@@ -89,6 +90,8 @@ Route::middleware('auth')->group(function (): void {
         Route::patch('/notifications/{notificationId}/read', [CustomerNotificationController::class, 'markRead'])->name('notifications.read');
         Route::get('/orders', [CustomerOrderController::class, 'index'])->name('orders.index');
         Route::get('/orders/{order}', [CustomerOrderController::class, 'show'])->name('orders.show');
+        Route::get('/orders/{order}/chat', [OrderChatController::class, 'customerShow'])->name('orders.chat');
+        Route::post('/orders/{order}/chat', [OrderChatController::class, 'customerStore'])->name('orders.chat.store');
         Route::get('/profile', [CustomerProfileController::class, 'edit'])->name('profile.edit');
         Route::put('/profile', [CustomerProfileController::class, 'update'])->name('profile.update');
     });
@@ -113,6 +116,9 @@ Route::middleware('auth')->group(function (): void {
     });
 
     Route::middleware('role:umkm')->prefix('umkm')->name('umkm.')->group(function (): void {
+        Route::get('/order-chats', [OrderChatController::class, 'umkmIndex'])->name('order-chats.index');
+        Route::get('/orders/{order}/chat', [OrderChatController::class, 'umkmShow'])->name('orders.chat');
+        Route::post('/orders/{order}/chat', [OrderChatController::class, 'umkmStore'])->name('orders.chat.store');
         Route::get('/products', [UmkmDashboardController::class, 'products'])->name('products');
         Route::get('/products/create', [UmkmDashboardController::class, 'createProduct'])->name('products.create');
         Route::post('/products', [UmkmDashboardController::class, 'storeProduct'])->name('products.store');

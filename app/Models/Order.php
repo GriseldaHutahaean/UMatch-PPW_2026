@@ -32,4 +32,14 @@ class Order extends Model
     {
         return $this->hasOne(Payment::class, 'order_id', 'order_id');
     }
+
+    public function messages(): HasMany
+    {
+        return $this->hasMany(OrderMessage::class, 'order_id', 'order_id')->orderBy('sent_at');
+    }
+
+    public function latestMessage(): HasOne
+    {
+        return $this->hasOne(OrderMessage::class, 'order_id', 'order_id')->latestOfMany('message_id');
+    }
 }

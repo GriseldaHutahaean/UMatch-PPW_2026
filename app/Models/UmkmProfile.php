@@ -43,6 +43,11 @@ class UmkmProfile extends Model
         return $this->hasMany(Product::class, 'umkm_profile_id', 'umkm_profile_id');
     }
 
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class, 'umkm_profile_id', 'umkm_profile_id');
+    }
+
     public function financialTransactions(): HasMany
     {
         return $this->hasMany(FinancialTransaction::class, 'umkm_profile_id', 'umkm_profile_id');
