@@ -11,6 +11,8 @@ class ProductCategory extends Model
 
     public $timestamps = false;
 
+    protected $fillable = ['nama_kategori'];
+
     public function products(): HasMany
     {
         return $this->hasMany(Product::class, 'category_id', 'category_id');

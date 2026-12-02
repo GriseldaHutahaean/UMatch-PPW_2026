@@ -2,11 +2,19 @@
 
 namespace App\Models;
 
+use Database\Factories\UserNotificationFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * UMatch notifications, separate from Laravel's notification channel records.
+ */
 class UserNotification extends Model
 {
+    /** @use HasFactory<UserNotificationFactory> */
+    use HasFactory;
+
     protected $table = 'notifications';
 
     protected $primaryKey = 'notification_id';
@@ -14,6 +22,14 @@ class UserNotification extends Model
     public $timestamps = false;
 
     protected $fillable = ['user_id', 'jenis', 'judul', 'isi', 'status_baca', 'waktu'];
+
+    protected function casts(): array
+    {
+        return [
+            'status_baca' => 'boolean',
+            'waktu' => 'datetime',
+        ];
+    }
 
     public function user(): BelongsTo
     {

@@ -3,20 +3,38 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\InvalidStateException;
 
 class SocialAuthController extends Controller
 {
     public function redirectToGoogle(): RedirectResponse
     {
+        abort_unless(
+            filled(config('services.google.client_id'))
+            && filled(config('services.google.client_secret'))
+            && filled(config('services.google.redirect')),
+            503,
+            'Login Google belum dikonfigurasi. Isi GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, dan GOOGLE_REDIRECT_URI di file .env.'
+        );
+
         return Socialite::driver('google')->redirect();
     }
 
     public function handleGoogleCallback(): RedirectResponse
     {
-        $googleUser = Socialite::driver('google')->user();
+        try {
+            $googleUser = Socialite::driver('google')->user();
+        } catch (GuzzleException $exception) {
+            return redirect()->route('login')->with('google_error', 'Tidak dapat terhubung ke Google. Silakan coba masuk kembali atau gunakan email dan password.');
+        } catch (InvalidStateException $exception) {
+            return redirect()->route('login')->with('google_error', 'Sesi login Google tidak valid atau sudah berakhir. Silakan mulai kembali dari tombol Google.');
+        }
         $user = User::query()->where('google_id', $googleUser->getId())
             ->orWhere('email', $googleUser->getEmail())
             ->first();
@@ -28,6 +46,7 @@ class SocialAuthController extends Controller
             $user = User::query()->create([
                 'nama' => $googleUser->getName() ?: 'Pengguna Google',
                 'email' => $googleUser->getEmail(),
+                'password' => Hash::make(Str::random(64)),
                 'google_id' => $googleUser->getId(),
                 'foto_profil' => $googleUser->getAvatar(),
                 'status_akun' => 'aktif',

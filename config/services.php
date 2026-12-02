@@ -36,6 +36,7 @@ return [
     ],
 
     'google' => [
+        'guzzle' => ['connect_timeout' => 5, 'timeout' => 10],
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect' => env('GOOGLE_REDIRECT_URI'),

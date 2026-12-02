@@ -14,6 +14,21 @@ class Product extends Model
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'category_id', 'umkm_profile_id', 'nama_produk', 'deskripsi', 'harga',
+        'biaya_produksi_per_unit', 'target_margin', 'foto', 'status_produk',
+        'jumlah_stok', 'batas_minimum', 'status_moderasi',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'harga' => 'decimal:2',
+            'biaya_produksi_per_unit' => 'decimal:2',
+            'target_margin' => 'decimal:2',
+        ];
+    }
+
     public function scopeAvailableForCustomers(Builder $query): Builder
     {
         return $query->whereRaw('LOWER(status_produk) IN (?, ?)', ['aktif', 'active'])

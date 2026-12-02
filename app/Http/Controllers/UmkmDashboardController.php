@@ -1,0 +1,214 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreProductRequest;
+use App\Models\FinancialCategory;
+use App\Models\Product;
+use App\Models\ProductCategory;
+use App\Models\UmkmProfile;
+use Carbon\Carbon;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class UmkmDashboardController extends Controller
+{
+    public function dashboard(): View
+    {
+        $profile = Auth::user()->umkmProfile;
+        $from = now()->startOfMonth();
+        $to = now()->endOfMonth();
+        $financeSummary = $profile ? $this->financialTotals($profile, $from, $to) : ['income' => 0, 'expense' => 0, 'balance' => 0, 'count' => 0];
+
+        return view('dashboard', ['role' => 'umkm', 'financeSummary' => $financeSummary]);
+    }
+
+    public function createProduct(): View
+    {
+        foreach (['Makanan', 'Snack', 'Minuman'] as $categoryName) {
+            ProductCategory::firstOrCreate(['nama_kategori' => $categoryName]);
+        }
+
+        return view('umkm.products.create', ['categories' => ProductCategory::query()->orderBy('nama_kategori')->get()]);
+    }
+
+    public function storeProduct(StoreProductRequest $request): RedirectResponse
+    {
+        $profile = Auth::user()->umkmProfile;
+        abort_unless($profile, 403, 'Profil UMKM belum tersedia.');
+
+        $cost = (float) $request->validated('biaya_produksi_per_unit');
+        $margin = (float) $request->validated('target_margin');
+        $suggestedPrice = ceil(($cost * (1 + ($margin / 100))) / 1000) * 1000;
+        $salePrice = (float) ($request->validated('harga') ?: $suggestedPrice);
+
+        Product::create([
+            ...$request->safe()->except('harga'),
+            'umkm_profile_id' => $profile->umkm_profile_id,
+            'harga' => $salePrice,
+            'status_produk' => 'aktif',
+            'status_moderasi' => 'menunggu',
+        ]);
+
+        return redirect()->route('umkm.products')->with('success', 'Produk berhasil disimpan. Rekomendasi harga: Rp '.number_format($suggestedPrice, 0, ',', '.').'.');
+    }
+
+    public function products(): View
+    {
+        $profile = Auth::user()->umkmProfile;
+        if ($profile && $profile->products()->exists()) {
+            $products = $profile->products()->with('category')->get()->map(fn (Product $product): array => [
+                'name' => $product->nama_produk,
+                'category' => $product->category?->nama_kategori ?? 'Lainnya',
+                'price' => 'Rp '.number_format((float) $product->harga, 0, ',', '.'),
+                'stock' => $product->jumlah_stok,
+                'max' => max($product->jumlah_stok, 1),
+                'status' => $product->jumlah_stok === 0 ? 'Stok Habis' : ($product->jumlah_stok <= $product->batas_minimum ? 'Stok Menipis' : 'Stok Tersedia'),
+            ])->all();
+
+            return view('umkm.management', ['page' => 'products', 'title' => 'Kelola Produk', 'subtitle' => count($products).' produk terdaftar • stok diperbarui secara real-time', 'products' => $products]);
+        }
+
+        return view('umkm.management', ['page' => 'products', 'title' => 'Kelola Produk', 'subtitle' => '20 produk terdaftar • stok diperbarui secara real-time', 'products' => [
+            ['name' => 'Naniura Khas Toba', 'category' => 'Makanan', 'price' => 'Rp 85.000', 'stock' => 32, 'max' => 50, 'status' => 'Stok Tersedia'], ['name' => 'Mie Gomak Medan', 'category' => 'Makanan', 'price' => 'Rp 35.000', 'stock' => 8, 'max' => 50, 'status' => 'Stok Tersedia'], ['name' => 'Sambal Andaliman Asli', 'category' => 'Makanan', 'price' => 'Rp 32.000', 'stock' => 20, 'max' => 60, 'status' => 'Stok Tersedia'], ['name' => 'Teri Sambal Balado', 'category' => 'Makanan', 'price' => 'Rp 28.000', 'stock' => 15, 'max' => 40, 'status' => 'Stok Tersedia'], ['name' => 'Ayam Napinadar Rempah', 'category' => 'Makanan', 'price' => 'Rp 75.000', 'stock' => 0, 'max' => 30, 'status' => 'Stok Habis'], ['name' => 'Ombus Ombus', 'category' => 'Snack', 'price' => 'Rp 15.000', 'stock' => 40, 'max' => 80, 'status' => 'Stok Tersedia'], ['name' => 'Lappet', 'category' => 'Snack', 'price' => 'Rp 18.000', 'stock' => 3, 'max' => 50, 'status' => 'Stok Menipis'],
+        ]]);
+    }
+
+    public function orders(): View
+    {
+        return view('umkm.management', ['page' => 'orders', 'title' => 'Pesanan Masuk', 'subtitle' => '5 pesanan perlu dipantau', 'orders' => [
+            ['product' => 'Naniura Khas Toba', 'customer' => 'Siti Rahayu', 'qty' => 2, 'date' => '26 Sep 2026', 'total' => 'Rp 170.000', 'status' => 'Dikirim'], ['product' => 'Sambal Andaliman Asli', 'customer' => 'Budi Santoso', 'qty' => 3, 'date' => '25 Sep 2026', 'total' => 'Rp 96.000', 'status' => 'Diproses'], ['product' => 'Mie Gomak Medan', 'customer' => 'Dewi Lestari', 'qty' => 1, 'date' => '25 Sep 2026', 'total' => 'Rp 35.000', 'status' => 'Menunggu'], ['product' => 'Ombus Ombus', 'customer' => 'Ahmad Susilo', 'qty' => 5, 'date' => '24 Sep 2026', 'total' => 'Rp 75.000', 'status' => 'Selesai'], ['product' => 'Ayam Napinadar', 'customer' => 'Rizal Fauzi', 'qty' => 2, 'date' => '23 Sep 2026', 'total' => 'Rp 150.000', 'status' => 'Dibatalkan'],
+        ]]);
+    }
+
+    public function stock(): View
+    {
+        return view('umkm.management', ['page' => 'stock', 'title' => 'Monitor Stok', 'subtitle' => '1 habis • 2 menipis', 'stockItems' => [
+            ['name' => 'Ayam Napinadar Rempah', 'stock' => 0, 'max' => 30, 'state' => 'empty'], ['name' => 'Lappet', 'stock' => 3, 'max' => 50, 'state' => 'low'], ['name' => 'Ukiran Kayu', 'stock' => 5, 'max' => 15, 'state' => 'low'], ['name' => 'Naniura Khas Toba', 'stock' => 32, 'max' => 50, 'state' => 'safe'], ['name' => 'Mie Gomak Medan', 'stock' => 8, 'max' => 50, 'state' => 'safe'], ['name' => 'Sambal Andaliman Asli', 'stock' => 20, 'max' => 60, 'state' => 'safe'], ['name' => 'Ombus Ombus', 'stock' => 40, 'max' => 80, 'state' => 'safe'], ['name' => 'Stik Keju Andaliman', 'stock' => 24, 'max' => 60, 'state' => 'safe'],
+        ]]);
+    }
+
+    public function finance(Request $request): View
+    {
+        $profile = Auth::user()->umkmProfile;
+        abort_unless($profile, 403, 'Profil UMKM belum tersedia.');
+
+        $validated = $request->validate([
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'q' => ['nullable', 'string', 'max:100'],
+            'jenis' => ['nullable', 'in:pemasukan,pengeluaran'],
+            'fin_category_id' => ['nullable', 'integer', 'exists:financial_categories,fin_category_id'],
+        ]);
+
+        $from = Carbon::parse($validated['from'] ?? now()->startOfMonth()->toDateString())->startOfDay();
+        $to = Carbon::parse($validated['to'] ?? now()->endOfMonth()->toDateString())->endOfDay();
+        $baseQuery = $profile->financialTransactions()->whereBetween('tanggal', [$from->toDateString(), $to->toDateString()]);
+        $filteredQuery = clone $baseQuery;
+
+        if (! empty($validated['q'])) {
+            $keyword = $validated['q'];
+            $filteredQuery->where(function ($query) use ($keyword): void {
+                $query->where('deskripsi', 'like', "%{$keyword}%")
+                    ->orWhereHas('category', fn ($categoryQuery) => $categoryQuery->where('nama_kategori', 'like', "%{$keyword}%"));
+            });
+        }
+
+        if (! empty($validated['jenis'])) {
+            $filteredQuery->where('jenis', $validated['jenis']);
+        }
+
+        if (! empty($validated['fin_category_id'])) {
+            $filteredQuery->where('fin_category_id', $validated['fin_category_id']);
+        }
+
+        $summary = (clone $baseQuery)->selectRaw("SUM(CASE WHEN jenis = 'pemasukan' THEN nominal ELSE 0 END) as income, SUM(CASE WHEN jenis = 'pengeluaran' THEN nominal ELSE 0 END) as expense")->first();
+        $income = (float) ($summary->income ?? 0);
+        $expense = (float) ($summary->expense ?? 0);
+        $cashFlow = (clone $baseQuery)->selectRaw('tanggal, jenis, SUM(nominal) as total')->groupBy('tanggal', 'jenis')->orderBy('tanggal')->get();
+        $expenseDistribution = (clone $baseQuery)->where('jenis', 'pengeluaran')->with('category')->get()->groupBy('fin_category_id')->map(fn ($items): array => ['label' => $items->first()->category?->nama_kategori ?? 'Tanpa kategori', 'total' => (float) $items->sum('nominal')])->values();
+        $categories = FinancialCategory::query()->orderBy('jenis')->orderBy('nama_kategori')->get();
+        $transactions = $filteredQuery->with('category')->latest('tanggal')->latest('transaction_id')->paginate(10)->withQueryString();
+
+        $insights = [];
+        if ($income === 0 && $expense === 0) {
+            $insights[] = ['tone' => 'slate', 'title' => 'Mulai catat arus kas', 'body' => 'Belum ada transaksi pada periode ini. Catat pemasukan dan pengeluaran agar kesehatan kas terlihat.'];
+        } elseif ($expense > $income) {
+            $insights[] = ['tone' => 'red', 'title' => 'Pengeluaran melampaui pemasukan', 'body' => 'Tinjau pos pengeluaran terbesar dan pertimbangkan menunda biaya yang tidak mendesak.'];
+        } elseif ($income > 0 && ($expense / $income) >= 0.7) {
+            $insights[] = ['tone' => 'amber', 'title' => 'Rasio pengeluaran cukup tinggi', 'body' => 'Pengeluaran sudah mencapai '.number_format(($expense / $income) * 100, 0, ',', '.').'%. Tetapkan batas biaya agar kas tetap sehat.'];
+        } else {
+            $insights[] = ['tone' => 'emerald', 'title' => 'Arus kas positif', 'body' => 'Pemasukan masih lebih besar dari pengeluaran pada periode yang dipilih. Pertahankan disiplin pencatatan.'];
+        }
+        if ($expenseDistribution->isNotEmpty()) {
+            $largestExpense = $expenseDistribution->sortByDesc('total')->first();
+            $insights[] = ['tone' => 'blue', 'title' => 'Pos terbesar: '.$largestExpense['label'], 'body' => 'Pos ini menyumbang Rp '.number_format($largestExpense['total'], 0, ',', '.').' dari total pengeluaran periode ini.'];
+        }
+
+        return view('umkm.management', compact('income', 'expense', 'cashFlow', 'expenseDistribution', 'transactions', 'categories', 'insights') + ['page' => 'finance', 'title' => 'Keuangan', 'subtitle' => 'Catatan kas usaha kamu', 'balance' => $income - $expense, 'from' => $from->toDateString(), 'to' => $to->toDateString()]);
+    }
+
+    public function storeTransaction(Request $request): RedirectResponse
+    {
+        $profile = Auth::user()->umkmProfile;
+        abort_unless($profile, 403, 'Profil UMKM belum tersedia.');
+
+        $validated = $request->validate([
+            'jenis' => ['required', 'in:pemasukan,pengeluaran'],
+            'fin_category_id' => ['required', 'integer', 'exists:financial_categories,fin_category_id'],
+            'nominal' => ['required', 'numeric', 'min:1', 'max:9999999999999.99'],
+            'tanggal' => ['required', 'date_format:Y-m-d'],
+            'deskripsi' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        abort_unless(FinancialCategory::query()->whereKey($validated['fin_category_id'])->where('jenis', $validated['jenis'])->exists(), 422, 'Kategori tidak sesuai dengan jenis transaksi.');
+        $profile->financialTransactions()->create($validated);
+
+        return redirect()->route('umkm.finance')->with('success', 'Transaksi berhasil dicatat.');
+    }
+
+    public function investors(): View
+    {
+        return view('umkm.management', ['page' => 'investors', 'title' => 'Investor Hub', 'subtitle' => '2 penawaran masuk', 'investors' => [
+            ['name' => 'Pak Ahmad Susilo', 'location' => 'Jakarta', 'date' => '20 Sep 2026', 'amount' => 'Rp 50 juta', 'equity' => '15% ekuitas'], ['name' => 'Ibu Dewi Hartono', 'location' => 'Surabaya', 'date' => '22 Sep 2026', 'amount' => 'Rp 30 juta', 'equity' => '10% ekuitas'],
+        ]]);
+    }
+
+    public function reports(): View
+    {
+        $profile = Auth::user()->umkmProfile;
+        $now = Carbon::now();
+        $periods = [
+            ['label' => 'Harian', 'date' => $now->format('d M Y'), 'from' => $now->copy()->startOfDay(), 'to' => $now->copy()->endOfDay()],
+            ['label' => 'Mingguan', 'date' => $now->copy()->startOfWeek()->format('d M').'–'.$now->copy()->endOfWeek()->format('d M Y'), 'from' => $now->copy()->startOfWeek(), 'to' => $now->copy()->endOfWeek()],
+            ['label' => 'Bulanan', 'date' => $now->format('F Y'), 'from' => $now->copy()->startOfMonth(), 'to' => $now->copy()->endOfMonth()],
+            ['label' => 'Tahunan', 'date' => $now->format('Y'), 'from' => $now->copy()->startOfYear(), 'to' => $now->copy()->endOfYear()],
+        ];
+        $reports = collect($periods)->map(function (array $period) use ($profile): array {
+            $summary = $profile ? $this->financialTotals($profile, $period['from'], $period['to']) : ['income' => 0, 'expense' => 0, 'balance' => 0, 'count' => 0];
+
+            return ['label' => $period['label'], 'date' => $period['date'], ...$summary];
+        })->all();
+
+        return view('umkm.reports', ['reports' => $reports]);
+    }
+
+    public function store(): View
+    {
+        return view('umkm.management', ['page' => 'store', 'title' => 'Profil Toko', 'subtitle' => 'Kelola identitas dan informasi toko kamu']);
+    }
+
+    /**
+     * @return array{income: float, expense: float, balance: float, count: int}
+     */
+    private function financialTotals(UmkmProfile $profile, Carbon $from, Carbon $to): array
+    {
+        $transactions = $profile->financialTransactions()->whereBetween('tanggal', [$from->toDateString(), $to->toDateString()]);
+        $income = (float) (clone $transactions)->where('jenis', 'pemasukan')->sum('nominal');
+        $expense = (float) (clone $transactions)->where('jenis', 'pengeluaran')->sum('nominal');
+
+        return ['income' => $income, 'expense' => $expense, 'balance' => $income - $expense, 'count' => (clone $transactions)->count()];
+    }
+}
