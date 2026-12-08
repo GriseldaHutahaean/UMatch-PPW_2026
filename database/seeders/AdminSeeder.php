@@ -30,6 +30,7 @@ class AdminSeeder extends Seeder
         ['name' => 'Nicolas',  'username' => 'nicolas',   'password' => 'admin123'],
     ];
 
+    
     public function run(): void
     {
         $adminRole = Role::query()->firstOrCreate(['nama_role' => 'admin']);
