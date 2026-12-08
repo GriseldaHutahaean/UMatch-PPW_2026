@@ -38,12 +38,13 @@ Route::prefix('admin')->name('admin.')->middleware('admin.guest')->group(functio
 Route::prefix('admin')->name('admin.')->middleware('admin.auth')->group(function (): void {
     Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/metrics', [AdminDashboardController::class, 'metrics'])->name('dashboard.metrics');
 
     // Reserved admin sub-sections (protected, placeholder for future implementation)
-    Route::get('/users', fn () => view('admin.dashboard', ['admin' => auth()->user()]))->name('users');
-    Route::get('/umkm-verification', fn () => view('admin.dashboard', ['admin' => auth()->user()]))->name('umkm-verification');
-    Route::get('/investor-kyc', fn () => view('admin.dashboard', ['admin' => auth()->user()]))->name('investor-kyc');
-    Route::get('/content-moderation', fn () => view('admin.dashboard', ['admin' => auth()->user()]))->name('content-moderation');
+    Route::get('/users', [AdminDashboardController::class, 'index'])->name('users');
+    Route::get('/umkm-verification', [AdminDashboardController::class, 'index'])->name('umkm-verification');
+    Route::get('/investor-kyc', [AdminDashboardController::class, 'index'])->name('investor-kyc');
+    Route::get('/content-moderation', [AdminDashboardController::class, 'index'])->name('content-moderation');
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

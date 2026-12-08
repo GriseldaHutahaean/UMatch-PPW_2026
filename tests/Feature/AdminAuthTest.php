@@ -296,3 +296,34 @@ it('locks out the client after too many failed login attempts', function (): voi
         'password' => 'wrongpassword',
     ])->assertSessionHasErrors(['username']);
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Real-time dashboard metrics
+// ─────────────────────────────────────────────────────────────────────────────
+
+it('blocks unauthenticated requests to the admin dashboard metrics endpoint', function (): void {
+    $this->getJson(route('admin.dashboard.metrics'))->assertUnauthorized();
+});
+
+it('returns real-time platform metrics from the database for an authenticated admin', function (): void {
+    $admin = createAdminAccount('nicolas');
+
+    $customerRole = Role::query()->firstOrCreate(['nama_role' => 'customer']);
+    $customer = User::query()->create([
+        'nama' => 'Customer Live',
+        'email' => 'customer-live@example.test',
+        'password' => 'password123',
+        'status_akun' => 'aktif',
+    ]);
+    $customer->roles()->attach($customerRole->getKey(), ['tanggal_aktif' => now()]);
+
+    $this->actingAs($admin)
+        ->getJson(route('admin.dashboard.metrics'))
+        ->assertOk()
+        ->assertJsonFragment([
+            'total_users' => 1,
+            'total_customers' => 1,
+            'total_umkm' => 0,
+            'total_investor' => 0,
+        ]);
+});

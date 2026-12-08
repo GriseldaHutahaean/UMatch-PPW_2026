@@ -433,7 +433,7 @@
                                 autocomplete="username"
                                 required
                                 class="adm-input @error('username') adm-input-invalid @enderror"
-                                placeholder="griselda"
+                                placeholder="Username"
                             >
                         </div>
                         @error('username')
