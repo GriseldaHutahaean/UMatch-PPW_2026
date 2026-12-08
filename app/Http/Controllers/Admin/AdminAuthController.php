@@ -15,18 +15,6 @@ use Illuminate\View\View;
 
 class AdminAuthController extends Controller
 {
-    /**
-     * The list of authorized admin usernames (case-insensitive) and their display names.
-     *
-     * @var array<string, string>
-     */
-    private const AUTHORIZED_ADMINS = [
-        'griselda' => 'Griselda',
-        'swasti' => 'Swasti',
-        'laura' => 'Laura',
-        'nicolas' => 'Nicolas',
-    ];
-
     /** Maximum failed attempts before temporary lockout. */
     private const MAX_ATTEMPTS = 5;
 
@@ -67,7 +55,7 @@ class AdminAuthController extends Controller
 
         $username = strtolower(trim($credentials['username']));
 
-        if (! array_key_exists($username, self::AUTHORIZED_ADMINS)) {
+        if (! array_key_exists($username, config('umatch.admin_accounts', []))) {
             RateLimiter::hit($throttleKey, self::LOCKOUT_SECONDS);
 
             $errorMessage = 'Access Denied. You are not authorized to access the UMatch Admin Portal.';
@@ -79,6 +67,7 @@ class AdminAuthController extends Controller
 
         $admin = User::query()
             ->where('username_admin', $username)
+            ->where('status_akun', 'aktif')
             ->whereHas('roles', fn ($query) => $query->where('nama_role', 'admin'))
             ->first();
 

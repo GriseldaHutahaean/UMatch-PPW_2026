@@ -11,6 +11,7 @@ uses(TestCase::class, RefreshDatabase::class);
 
 beforeEach(function (): void {
     config(['app.key' => 'base64:'.base64_encode(str_repeat('a', 32))]);
+    config(['umatch.admin_seed_password' => 'Test-Only-Admin-Seed-Password-123']);
     $this->withoutVite();
 });
 
@@ -18,7 +19,7 @@ beforeEach(function (): void {
 // Helpers
 // ─────────────────────────────────────────────────────────────────────────────
 
-function createAdminAccount(string $username, string $password = 'admin123'): User
+function createAdminAccount(string $username, string $password = 'Test-Only-Admin-Password-123'): User
 {
     $adminRole = Role::query()->firstOrCreate(['nama_role' => 'admin']);
 
@@ -52,7 +53,7 @@ it('allows griselda to log in with correct credentials', function (): void {
 
     $this->post(route('admin.login.store'), [
         'username' => 'griselda',
-        'password' => 'admin123',
+        'password' => 'Test-Only-Admin-Password-123',
     ])->assertRedirect(route('admin.dashboard'));
 
     $this->assertAuthenticated();
@@ -63,7 +64,7 @@ it('allows swasti to log in with correct credentials', function (): void {
 
     $this->post(route('admin.login.store'), [
         'username' => 'swasti',
-        'password' => 'admin123',
+        'password' => 'Test-Only-Admin-Password-123',
     ])->assertRedirect(route('admin.dashboard'));
 
     $this->assertAuthenticated();
@@ -74,7 +75,7 @@ it('allows laura to log in with correct credentials', function (): void {
 
     $this->post(route('admin.login.store'), [
         'username' => 'laura',
-        'password' => 'admin123',
+        'password' => 'Test-Only-Admin-Password-123',
     ])->assertRedirect(route('admin.dashboard'));
 
     $this->assertAuthenticated();
@@ -85,7 +86,7 @@ it('allows nicolas to log in with correct credentials', function (): void {
 
     $this->post(route('admin.login.store'), [
         'username' => 'nicolas',
-        'password' => 'admin123',
+        'password' => 'Test-Only-Admin-Password-123',
     ])->assertRedirect(route('admin.dashboard'));
 
     $this->assertAuthenticated();
@@ -100,7 +101,7 @@ it('treats the username comparison as case-insensitive', function (): void {
 
     $this->post(route('admin.login.store'), [
         'username' => 'GRISELDA',
-        'password' => 'admin123',
+        'password' => 'Test-Only-Admin-Password-123',
     ])->assertRedirect(route('admin.dashboard'));
 });
 
@@ -111,7 +112,7 @@ it('treats the username comparison as case-insensitive', function (): void {
 it('denies access when the username is not in the authorized allowlist', function (): void {
     $this->post(route('admin.login.store'), [
         'username' => 'unknownuser',
-        'password' => 'admin123',
+        'password' => 'Test-Only-Admin-Password-123',
     ])->assertSessionHasErrors(['username']);
 
     $this->assertGuest();
@@ -120,7 +121,7 @@ it('denies access when the username is not in the authorized allowlist', functio
 it('returns a 403 JSON response for an unauthorized username via AJAX', function (): void {
     $this->postJson(route('admin.login.store'), [
         'username' => 'hacker',
-        'password' => 'admin123',
+        'password' => 'Test-Only-Admin-Password-123',
     ])->assertStatus(403)->assertJsonFragment(['message' => 'Access Denied. You are not authorized to access the UMatch Admin Portal.']);
 });
 
@@ -144,8 +145,31 @@ it('password comparison is case-sensitive', function (): void {
 
     $this->post(route('admin.login.store'), [
         'username' => 'griselda',
-        'password' => 'Admin123',
+        'password' => 'test-only-admin-password-123',
     ])->assertSessionHasErrors(['password']);
+
+    $this->assertGuest();
+});
+
+it('rejects an inactive admin account', function (): void {
+    $admin = createAdminAccount('griselda');
+    $admin->update(['status_akun' => 'nonaktif']);
+
+    $this->post(route('admin.login.store'), [
+        'username' => 'griselda',
+        'password' => 'Test-Only-Admin-Password-123',
+    ])->assertSessionHasErrors(['password']);
+
+    $this->assertGuest();
+});
+
+it('ends an inactive admin session before granting access to protected routes', function (): void {
+    $admin = createAdminAccount('griselda');
+    $admin->update(['status_akun' => 'nonaktif']);
+
+    $this->actingAs($admin)
+        ->get(route('admin.dashboard'))
+        ->assertRedirect(route('admin.login'));
 
     $this->assertGuest();
 });
@@ -219,9 +243,7 @@ it('redirects to admin login after logout when accessing a protected admin route
 // Admin seeder creates exactly four admin accounts (Test 10)
 // ─────────────────────────────────────────────────────────────────────────────
 
-it('seeds exactly the four authorized admin accounts', function (): void {
-    Role::query()->firstOrCreate(['nama_role' => 'admin']);
-
+it('seeds the four authorized admin accounts with the configured password', function (): void {
     $this->seed(AdminSeeder::class);
 
     foreach (['griselda', 'swasti', 'laura', 'nicolas'] as $username) {
@@ -229,18 +251,20 @@ it('seeds exactly the four authorized admin accounts', function (): void {
 
         expect($user)->not->toBeNull()
             ->and($user->hasRole('admin'))->toBeTrue()
-            ->and(Hash::check('admin123', $user->password))->toBeTrue();
+            ->and(Hash::check('Test-Only-Admin-Seed-Password-123', $user->password))->toBeTrue();
     }
 });
 
-it('does not create more than four admin accounts via the seeder', function (): void {
-    Role::query()->firstOrCreate(['nama_role' => 'admin']);
-
+it('does not duplicate or overwrite existing admin accounts when seeding repeatedly', function (): void {
+    createAdminAccount('griselda', 'Preexisting-Admin-Password-123');
+    $this->seed(AdminSeeder::class);
     $this->seed(AdminSeeder::class);
 
     $adminCount = User::query()->whereNotNull('username_admin')->count();
+    $existingAdmin = User::query()->where('username_admin', 'griselda')->firstOrFail();
 
-    expect($adminCount)->toBe(4);
+    expect($adminCount)->toBe(4)
+        ->and(Hash::check('Preexisting-Admin-Password-123', $existingAdmin->password))->toBeTrue();
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

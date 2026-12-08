@@ -45,6 +45,52 @@ Boost provides your agent 15+ tools and skills that help agents build Laravel ap
 
 Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
 
+## Admin local setup
+
+Admin users are stored in the configured database, not in Git. With the default SQLite configuration, each contributor has an independent local database, so an Admin account created on one device is not automatically available on another. Each contributor must seed their own local database.
+
+Known repository blocker: two existing migrations both create the `conversations` table (`2026_12_02_082106_create_conversations_table.php` and `2026_12_02_085900_create_conversations_table.php`). A fresh `php artisan migrate` and the feature-test database setup can stop at that conflict. This is outside the Admin scope and was left unchanged. Do not reset the database; use `php artisan migrate:status` to confirm the `users`, `roles`, `user_roles`, and `add_username_admin_to_users_table` migrations have run before seeding Admin accounts. Full migration/test setup still requires that unrelated conflict to be resolved.
+
+1. Inspect and sync the shared `main` source. If `resources/views/admin/login.blade.php` has local edits, compare them before pulling and preserve any needed work; do not discard it blindly:
+
+   ```bash
+   git status --short
+   git diff -- resources/views/admin/login.blade.php
+   git show origin/main:resources/views/admin/login.blade.php
+   git pull --ff-only origin main
+   ```
+
+   The committed view is the canonical Admin login UI.
+2. Copy `.env.example` to `.env` if needed and set a shared development-only `ADMIN_SEED_PASSWORD` locally. Coordinate that secret with the team through a secure channel; do not commit it. The Admin seeder requires at least 12 characters.
+3. Run the non-destructive database setup and Admin seeder:
+
+   ```bash
+   php artisan config:clear
+   php artisan migrate
+   php artisan db:seed --class=AdminSeeder
+   ```
+
+   The seeder creates missing authorized Admin accounts and does not update or delete existing accounts or passwords. Re-running it will not duplicate accounts. It is intentionally not called by the general `DatabaseSeeder`.
+4. Install the exact frontend dependencies and build the local Vite assets:
+
+   ```bash
+   npm ci
+   npm run build
+   ```
+
+5. Clear only local compiled view/config/route caches when the page is stale, then hard-refresh the browser:
+
+   ```bash
+   php artisan view:clear
+   php artisan config:clear
+   php artisan route:clear
+   ```
+
+   `public/build` and Laravel's compiled views are generated locally and are not source-of-truth files. Do not use a destructive database reset to sync environments.
+6. Visit `/admin/login`. The default seeded username is `griselda`; use the shared local `ADMIN_SEED_PASSWORD`. The same setup must be completed separately on all four contributor devices.
+
+The interactive `php artisan umatch:admin:create` command also requires an authorized Admin username. Passwords are hashed by Laravel and are never stored in repository configuration.
+
 ## Code of Conduct
 
 In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).

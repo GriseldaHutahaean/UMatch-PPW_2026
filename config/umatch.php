@@ -4,6 +4,13 @@
 return [
     // Kontak resmi yang tampil di Pusat Bantuan. Isi UMATCH_SUPPORT_EMAIL dengan alamat asli.
     'support_email' => env('UMATCH_SUPPORT_EMAIL', 'bantuan@umatch.test'),
+    'admin_accounts' => [
+        'griselda' => ['name' => 'Griselda', 'email' => 'griselda@admin.umatch.internal'],
+        'swasti' => ['name' => 'Swasti', 'email' => 'swasti@admin.umatch.internal'],
+        'laura' => ['name' => 'Laura', 'email' => 'laura@admin.umatch.internal'],
+        'nicolas' => ['name' => 'Nicolas', 'email' => 'nicolas@admin.umatch.internal'],
+    ],
+    'admin_seed_password' => env('ADMIN_SEED_PASSWORD'),
     'roles' => [
         'customer' => [
             'label' => 'Customer',

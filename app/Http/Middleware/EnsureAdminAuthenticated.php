@@ -23,7 +23,7 @@ class EnsureAdminAuthenticated
 
         $user = Auth::user();
 
-        if (! $user->hasRole('admin')) {
+        if (! $user->hasRole('admin') || $user->status_akun !== 'aktif') {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
