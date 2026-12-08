@@ -15,29 +15,14 @@ use RuntimeException;
  */
 class AdminSeeder extends Seeder
 {
-<<<<<<< Updated upstream
-    /**
-     * The four authorized admin accounts.
-     *
-     * @var array<int, array{name: string, username: string, password: string}>
-     */
-    private const ADMIN_ACCOUNTS = [
-        ['name' => 'Griselda', 'username' => 'griselda', 'password' => 'admin123'],
-        ['name' => 'Swasti',   'username' => 'swasti',   'password' => 'admin123'],
-        ['name' => 'Laura',    'username' => 'laura',     'password' => 'admin123'],
-        ['name' => 'Nicolas',  'username' => 'nicolas',   'password' => 'admin123'],
-    ];
-
-    
-=======
->>>>>>> Stashed changes
     public function run(): void
     {
         $accounts = config('umatch.admin_accounts', []);
         $password = config('umatch.admin_seed_password');
+        $minimumPasswordLength = app()->environment('local') ? 8 : 12;
 
-        if (! is_string($password) || mb_strlen($password) < 12) {
-            throw new RuntimeException('Set ADMIN_SEED_PASSWORD in .env to a value of at least 12 characters before seeding Admin accounts.');
+        if (! is_string($password) || mb_strlen($password) < $minimumPasswordLength) {
+            throw new RuntimeException("Set ADMIN_SEED_PASSWORD in .env to a value of at least {$minimumPasswordLength} characters before seeding Admin accounts.");
         }
 
         DB::transaction(function () use ($accounts, $password): void {
