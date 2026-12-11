@@ -11,7 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('conversations', function (Blueprint $table) {
+        if (Schema::hasTable('conversations')) {
+            return;
+        }
+
+        Schema::create('conversations', function (Blueprint $table): void {
             $table->id('conversation_id');
             $table->foreignId('investor_profile_id')->constrained('investor_profiles', 'investor_profile_id')->restrictOnDelete();
             $table->foreignId('umkm_profile_id')->constrained('umkm_profiles', 'umkm_profile_id')->restrictOnDelete();
@@ -24,6 +28,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('conversations');
+        // The canonical conversations table is owned by the earlier migration.
     }
 };

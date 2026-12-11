@@ -17,7 +17,11 @@ class Product extends Model
     protected $fillable = [
         'category_id', 'umkm_profile_id', 'nama_produk', 'deskripsi', 'harga',
         'biaya_produksi_per_unit', 'target_margin', 'foto', 'status_produk',
-        'jumlah_stok', 'batas_minimum', 'satuan', 'metode_harga', 'jumlah_produksi', 'status_moderasi',
+        'jumlah_stok', 'batas_minimum', 'satuan', 'berat_bersih', 'satuan_berat',
+        'metode_harga', 'strategi_harga', 'basis_target_margin', 'target_markup',
+        'target_harga_jual', 'harga_pasar_referensi', 'jumlah_produksi',
+        'total_biaya_produksi', 'harga_impas', 'harga_rekomendasi', 'markup_persen',
+        'profit_margin_persen', 'estimasi_omzet', 'estimasi_laba', 'status_moderasi',
     ];
 
     protected function casts(): array
@@ -26,6 +30,17 @@ class Product extends Model
             'harga' => 'decimal:2',
             'biaya_produksi_per_unit' => 'decimal:2',
             'target_margin' => 'decimal:2',
+            'target_markup' => 'decimal:2',
+            'berat_bersih' => 'decimal:4',
+            'target_harga_jual' => 'decimal:2',
+            'harga_pasar_referensi' => 'decimal:2',
+            'total_biaya_produksi' => 'decimal:2',
+            'harga_impas' => 'decimal:2',
+            'harga_rekomendasi' => 'decimal:2',
+            'markup_persen' => 'decimal:2',
+            'profit_margin_persen' => 'decimal:2',
+            'estimasi_omzet' => 'decimal:2',
+            'estimasi_laba' => 'decimal:2',
             'jumlah_stok' => 'integer',
             'jumlah_produksi' => 'integer',
         ];

@@ -7,10 +7,12 @@ use App\Http\Requests\UpdateProductRequest;
 use App\Models\FinancialCategory;
 use App\Models\Product;
 use App\Models\ProductCategory;
+use App\Models\ProductCostItem;
 use App\Models\UmkmProfile;
 use App\Services\ProductPricingCalculator;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -57,8 +59,7 @@ class UmkmDashboardController extends Controller
 
         $validated = $request->validated();
         $pricing = $calculator->calculate($validated);
-        $suggestedPrice = $pricing['recommended_price'];
-        $salePrice = (float) ($validated['harga'] ?? $suggestedPrice);
+        $salePrice = $pricing['sale_price'];
         $storedPhoto = null;
 
         try {
@@ -72,13 +73,23 @@ class UmkmDashboardController extends Controller
                     'harga' => $salePrice,
                     'biaya_produksi_per_unit' => $pricing['hpp'],
                     'target_margin' => $pricing['margin'],
+                    'berat_bersih' => $validated['berat_bersih'],
+                    'satuan_berat' => $validated['satuan_berat'],
                     'foto' => $storedPhoto,
-                    'status_produk' => 'aktif',
                     'jumlah_stok' => $validated['jumlah_stok'],
                     'batas_minimum' => $validated['batas_minimum'],
                     'satuan' => $validated['satuan'],
                     'metode_harga' => $validated['metode_harga'],
+                    'strategi_harga' => $validated['strategi_harga'],
+                    'target_markup' => $validated['target_markup'],
                     'jumlah_produksi' => $pricing['production_quantity'],
+                    'total_biaya_produksi' => $pricing['total_cost'],
+                    'harga_impas' => $pricing['break_even_price'],
+                    'harga_rekomendasi' => $pricing['recommended_price'],
+                    'markup_persen' => $pricing['markup'],
+                    'profit_margin_persen' => $pricing['margin'],
+                    'estimasi_omzet' => $pricing['estimated_revenue'],
+                    'estimasi_laba' => $pricing['estimated_profit'],
                     'status_produk' => $validated['status_produk'],
                     'status_moderasi' => $validated['status_produk'] === 'aktif' ? 'disetujui' : 'menunggu',
                 ]);
@@ -98,7 +109,11 @@ class UmkmDashboardController extends Controller
             throw $exception;
         }
 
-        return redirect()->route('umkm.products')->with('success', 'Produk '.$product->nama_produk.' berhasil disimpan.');
+        return redirect()->route('umkm.products')
+            ->with('success', 'Produk '.$product->nama_produk.' berhasil disimpan.')
+            ->with('warning', $pricing['status'] === 'merugikan'
+                ? 'Harga jual berada di bawah HPP. Produk berpotensi merugi.'
+                : null);
     }
 
     public function editProduct(Product $product): View
@@ -116,24 +131,13 @@ class UmkmDashboardController extends Controller
         Gate::authorize('update', $product);
         $validated = $request->validated();
         $existingCostItems = $product->costItems()->get();
-        $pricingInput = $validated;
-        if ($validated['metode_harga'] === 'otomatis' && empty($validated['bahan']) && collect(['biaya_kemasan', 'biaya_tenaga_kerja', 'biaya_tambahan'])->every(fn (string $field): bool => (float) ($validated[$field] ?? 0) === 0.0)) {
-            $pricingInput['bahan'] = $existingCostItems
-                ->where('jenis_biaya', 'bahan_baku')
-                ->map(fn ($item): array => ['nama' => $item->nama_biaya, 'biaya' => $item->nominal])
-                ->values()
-                ->all();
-            $pricingInput['biaya_kemasan'] = $existingCostItems->firstWhere('jenis_biaya', 'kemasan')?->nominal ?? 0;
-            $pricingInput['biaya_tenaga_kerja'] = $existingCostItems->firstWhere('jenis_biaya', 'tenaga_kerja')?->nominal ?? 0;
-            $pricingInput['biaya_tambahan'] = $existingCostItems->firstWhere('jenis_biaya', 'tambahan')?->nominal ?? 0;
-        }
+        $pricingInput = $this->pricingInputFrom(
+            $validated,
+            $existingCostItems,
+            $request->has('cost_configuration_present'),
+        );
         $pricing = $calculator->calculate($pricingInput);
-        if ($validated['metode_harga'] === 'manual') {
-            $pricing['hpp'] = (float) $product->biaya_produksi_per_unit;
-            $pricing['margin'] = (float) ($validated['target_margin'] ?? $product->target_margin);
-            $pricing['production_quantity'] = (int) ($validated['jumlah_produksi'] ?? $product->jumlah_produksi);
-        }
-        $salePrice = (float) ($validated['harga'] ?? $product->harga);
+        $salePrice = $pricing['sale_price'];
         $oldPhoto = $product->foto;
         $storedPhoto = null;
 
@@ -152,13 +156,24 @@ class UmkmDashboardController extends Controller
                     'harga' => $salePrice,
                     'biaya_produksi_per_unit' => $pricing['hpp'],
                     'target_margin' => $pricing['margin'],
+                    'berat_bersih' => $validated['berat_bersih'],
+                    'satuan_berat' => $validated['satuan_berat'],
                     'foto' => $photo,
                     'status_produk' => $validated['status_produk'],
                     'jumlah_stok' => $validated['jumlah_stok'],
                     'batas_minimum' => $validated['batas_minimum'],
                     'satuan' => $validated['satuan'],
                     'metode_harga' => $validated['metode_harga'],
+                    'strategi_harga' => $validated['strategi_harga'],
+                    'target_markup' => $validated['target_markup'],
                     'jumlah_produksi' => $pricing['production_quantity'],
+                    'total_biaya_produksi' => $pricing['total_cost'],
+                    'harga_impas' => $pricing['break_even_price'],
+                    'harga_rekomendasi' => $pricing['recommended_price'],
+                    'markup_persen' => $pricing['markup'],
+                    'profit_margin_persen' => $pricing['margin'],
+                    'estimasi_omzet' => $pricing['estimated_revenue'],
+                    'estimasi_laba' => $pricing['estimated_profit'],
                     'status_moderasi' => $validated['status_produk'] === 'aktif' ? 'disetujui' : 'menunggu',
                 ]);
 
@@ -182,7 +197,11 @@ class UmkmDashboardController extends Controller
             throw $exception;
         }
 
-        return redirect()->route('umkm.products')->with('success', 'Produk '.$product->nama_produk.' berhasil diperbarui.');
+        return redirect()->route('umkm.products')
+            ->with('success', 'Produk '.$product->nama_produk.' berhasil diperbarui.')
+            ->with('warning', $pricing['status'] === 'merugikan'
+                ? 'Harga jual berada di bawah HPP. Produk berpotensi merugi.'
+                : null);
     }
 
     public function destroyProduct(Product $product): RedirectResponse
@@ -366,32 +385,89 @@ class UmkmDashboardController extends Controller
         return view('umkm.management', ['page' => 'store', 'title' => 'Profil Toko', 'subtitle' => 'Kelola identitas dan informasi toko kamu']);
     }
 
-    /** @param array<string, mixed> $validated @return list<array{jenis_biaya: string, nama_biaya: string, nominal: float}> */
+    /** @param array<string, mixed> $validated @return list<array{jenis_biaya: string, nama_biaya: string, quantity: float, unit: string, unit_price: float, nominal: float, cost_basis: string}> */
     private function costItemsFrom(array $validated): array
     {
         $items = collect($validated['bahan'] ?? [])
-            ->filter(fn (array $material): bool => filled($material['nama'] ?? null) && (float) ($material['biaya'] ?? 0) > 0)
-            ->map(fn (array $material): array => [
-                'jenis_biaya' => 'bahan_baku',
-                'nama_biaya' => trim($material['nama']),
-                'nominal' => (float) $material['biaya'],
-            ]);
+            ->filter(fn (array $material): bool => filled($material['nama'] ?? null))
+            ->map(function (array $material): array {
+                $quantity = (float) $material['quantity'];
+                $unitPrice = (float) $material['unit_price'];
+
+                return [
+                    'jenis_biaya' => 'bahan_baku',
+                    'nama_biaya' => trim($material['nama']),
+                    'quantity' => $quantity,
+                    'unit' => $material['unit'],
+                    'unit_price' => $unitPrice,
+                    'nominal' => $quantity * $unitPrice,
+                    'cost_basis' => 'batch',
+                ];
+            });
 
         foreach ([
             'biaya_kemasan' => ['jenis' => 'kemasan', 'nama' => 'Biaya kemasan'],
-            'biaya_tenaga_kerja' => ['jenis' => 'tenaga_kerja', 'nama' => 'Biaya tenaga kerja'],
+            'biaya_tenaga_kerja' => ['jenis' => 'tenaga_kerja', 'nama' => 'Tenaga kerja'],
             'biaya_tambahan' => ['jenis' => 'tambahan', 'nama' => 'Biaya tambahan'],
         ] as $field => $definition) {
             if ((float) ($validated[$field] ?? 0) > 0) {
+                $unitPrice = (float) $validated[$field];
+
                 $items->push([
                     'jenis_biaya' => $definition['jenis'],
                     'nama_biaya' => $definition['nama'],
-                    'nominal' => (float) $validated[$field],
+                    'quantity' => 1,
+                    'unit' => 'batch',
+                    'unit_price' => $unitPrice,
+                    'nominal' => $unitPrice,
+                    'cost_basis' => 'batch',
                 ]);
             }
         }
 
         return $items->values()->all();
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @param  Collection<int, ProductCostItem>  $existingItems
+     * @return array<string, mixed>
+     */
+    private function pricingInputFrom(array $validated, $existingItems, bool $hasCostConfiguration): array
+    {
+        $pricingInput = $validated;
+        $hasCostInput = ! empty($validated['bahan'])
+            || collect([
+                'biaya_kemasan',
+                'biaya_tenaga_kerja',
+                'biaya_tambahan',
+            ])->contains(fn (string $field): bool => (float) ($validated[$field] ?? 0) > 0);
+
+        if ($hasCostConfiguration || $hasCostInput) {
+            return $pricingInput;
+        }
+
+        $pricingInput['bahan'] = $existingItems
+            ->where('jenis_biaya', 'bahan_baku')
+            ->map(fn ($item): array => [
+                'nama' => $item->nama_biaya,
+                'quantity' => (float) ($item->quantity ?? 1),
+                'unit' => $item->unit ?? 'lainnya',
+                'unit_price' => (float) ($item->unit_price ?? $item->nominal),
+            ])
+            ->values()
+            ->all();
+
+        foreach ([
+            'kemasan' => 'biaya_kemasan',
+            'tenaga_kerja' => 'biaya_tenaga_kerja',
+            'tambahan' => 'biaya_tambahan',
+        ] as $type => $field) {
+            $item = $existingItems->firstWhere('jenis_biaya', $type);
+            $pricingInput[$field] = (float) ($item?->nominal ?? $item?->unit_price ?? 0);
+        }
+
+        return $pricingInput;
     }
 
     /**

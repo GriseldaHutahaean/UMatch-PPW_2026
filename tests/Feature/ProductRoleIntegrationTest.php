@@ -48,8 +48,11 @@ function roleProductPayload(int $categoryId, string $status = 'aktif'): array
         'deskripsi' => 'Deskripsi publik produk.',
         'jumlah_stok' => 12,
         'satuan' => 'pcs',
+        'berat_bersih' => 50,
+        'satuan_berat' => 'gr',
         'batas_minimum' => 2,
         'metode_harga' => 'manual',
+        'jumlah_produksi' => 1,
         'harga' => 25000,
         'status_produk' => $status,
     ];

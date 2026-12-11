@@ -9,11 +9,24 @@ class ProductCostItem extends Model
 {
     protected $primaryKey = 'product_cost_item_id';
 
-    protected $fillable = ['product_id', 'jenis_biaya', 'nama_biaya', 'nominal'];
+    protected $fillable = [
+        'product_id',
+        'jenis_biaya',
+        'nama_biaya',
+        'quantity',
+        'unit',
+        'unit_price',
+        'nominal',
+        'cost_basis',
+    ];
 
     protected function casts(): array
     {
-        return ['nominal' => 'decimal:2'];
+        return [
+            'quantity' => 'decimal:4',
+            'unit_price' => 'decimal:2',
+            'nominal' => 'decimal:2',
+        ];
     }
 
     public function product(): BelongsTo
