@@ -168,6 +168,97 @@ it('creates one paid order per seller without changing stock at checkout', funct
     $this->assertDatabaseCount('notifications', 2);
 });
 
+it('shows each checkout order only to its seller and synchronizes status with the customer', function (): void {
+    $customer = makeUmatchCustomer();
+    $customer->update(['no_hp' => '+62 812-3456-7890']);
+    $firstSeller = makeUmatchSeller('first-seller@example.test');
+    $secondSeller = makeUmatchSeller('second-seller@example.test');
+    $firstProduct = makeUmatchProduct($firstSeller['profile'], 'Produk Satu');
+    $additionalProduct = makeUmatchProduct($firstSeller['profile'], 'Produk Tambahan');
+    $secondProduct = makeUmatchProduct($secondSeller['profile'], 'Produk Dua');
+    $cartId = DB::table('carts')->insertGetId([
+        'customer_profile_id' => $customer->customerProfile->getKey(),
+        'tanggal_dibuat' => now(),
+    ]);
+    DB::table('cart_items')->insert([
+        ['cart_id' => $cartId, 'product_id' => $firstProduct->getKey(), 'jumlah' => 2],
+        ['cart_id' => $cartId, 'product_id' => $additionalProduct->getKey(), 'jumlah' => 1],
+        ['cart_id' => $cartId, 'product_id' => $secondProduct->getKey(), 'jumlah' => 1],
+    ]);
+
+    $this->actingAs($customer)->post(route('customer.checkout.store'), [
+        'metode' => 'transfer_bank',
+        'hasil_simulasi' => 'berhasil',
+        'alamat_pengiriman' => 'Jl. Merdeka 1, Bandung',
+    ])->assertRedirect();
+
+    $firstOrder = $firstSeller['profile']->orders()->firstOrFail();
+    $secondOrder = $secondSeller['profile']->orders()->firstOrFail();
+    $this->assertDatabaseHas('orders', [
+        'order_id' => $firstOrder->getKey(),
+        'customer_profile_id' => $customer->customerProfile->getKey(),
+        'umkm_profile_id' => $firstSeller['profile']->getKey(),
+        'total' => 75000,
+        'status_pesanan' => 'baru',
+    ]);
+    $this->assertDatabaseHas('order_items', [
+        'order_id' => $firstOrder->getKey(),
+        'product_id' => $firstProduct->getKey(),
+        'jumlah' => 2,
+        'harga_saat_pesan' => 25000,
+    ]);
+    $this->assertDatabaseHas('order_items', [
+        'order_id' => $firstOrder->getKey(),
+        'product_id' => $additionalProduct->getKey(),
+        'jumlah' => 1,
+        'harga_saat_pesan' => 25000,
+    ]);
+    $this->assertDatabaseHas('orders', [
+        'order_id' => $secondOrder->getKey(),
+        'umkm_profile_id' => $secondSeller['profile']->getKey(),
+        'total' => 25000,
+    ]);
+
+    $this->actingAs($firstSeller['seller'])->get(route('umkm.orders'))
+        ->assertOk()
+        ->assertSee('Produk Satu')
+        ->assertSee('Produk Tambahan')
+        ->assertDontSee('Produk Dua')
+        ->assertSee('Customer Test')
+        ->assertSee($customer->email)
+        ->assertSee('+62 812-3456-7890')
+        ->assertSee(now()->format('d M Y, H:i'))
+        ->assertSee('Rp 75.000')
+        ->assertSee('Baru');
+
+    $this->get(route('umkm.orders', ['partial' => 1]))
+        ->assertOk()
+        ->assertSee('Produk Satu')
+        ->assertDontSee('Produk Dua');
+
+    $this->actingAs($secondSeller['seller'])->get(route('umkm.orders'))
+        ->assertOk()
+        ->assertSee('Produk Dua')
+        ->assertDontSee('Produk Satu')
+        ->assertDontSee('Produk Tambahan');
+
+    $this->actingAs($secondSeller['seller'])
+        ->patch(route('umkm.orders.status', $firstOrder), ['status_pesanan' => 'diproses'])
+        ->assertNotFound();
+    $this->assertDatabaseHas('orders', ['order_id' => $firstOrder->getKey(), 'status_pesanan' => 'baru']);
+
+    $this->actingAs($firstSeller['seller'])
+        ->patch(route('umkm.orders.status', $firstOrder), ['status_pesanan' => 'invalid'])
+        ->assertSessionHasErrors('status_pesanan');
+
+    $this->patch(route('umkm.orders.status', $firstOrder), ['status_pesanan' => 'diproses'])
+        ->assertRedirect(route('umkm.orders'));
+    $this->assertDatabaseHas('orders', ['order_id' => $firstOrder->getKey(), 'status_pesanan' => 'diproses']);
+    $this->actingAs($customer)->get(route('customer.orders.show', $firstOrder))
+        ->assertOk()
+        ->assertSee('Diproses');
+});
+
 it('keeps the cart and creates a notification when simulated payment fails', function (): void {
     $customer = makeUmatchCustomer();
     $seller = makeUmatchSeller('seller@example.test')['profile'];

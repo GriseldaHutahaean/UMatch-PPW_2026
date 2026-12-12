@@ -13,6 +13,14 @@ class Order extends Model
 
     public $timestamps = false;
 
+    public const STATUSES = [
+        'baru' => 'Baru',
+        'diproses' => 'Diproses',
+        'dikirim' => 'Dikirim',
+        'selesai' => 'Selesai',
+        'dibatalkan' => 'Dibatalkan',
+    ];
+
     public function customerProfile(): BelongsTo
     {
         return $this->belongsTo(CustomerProfile::class, 'customer_profile_id', 'customer_profile_id');

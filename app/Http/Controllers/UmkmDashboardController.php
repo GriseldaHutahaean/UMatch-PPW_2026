@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
 use App\Models\FinancialCategory;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\ProductCostItem;
@@ -12,13 +13,16 @@ use App\Models\UmkmProfile;
 use App\Services\ProductPricingCalculator;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Throwable;
 
 class UmkmDashboardController extends Controller
@@ -242,11 +246,55 @@ class UmkmDashboardController extends Controller
         ]]);
     }
 
-    public function orders(): View
+    public function orders(Request $request): View
     {
-        return view('umkm.management', ['page' => 'orders', 'title' => 'Pesanan Masuk', 'subtitle' => '5 pesanan perlu dipantau', 'orders' => [
-            ['product' => 'Naniura Khas Toba', 'customer' => 'Siti Rahayu', 'qty' => 2, 'date' => '26 Sep 2026', 'total' => 'Rp 170.000', 'status' => 'Dikirim'], ['product' => 'Sambal Andaliman Asli', 'customer' => 'Budi Santoso', 'qty' => 3, 'date' => '25 Sep 2026', 'total' => 'Rp 96.000', 'status' => 'Diproses'], ['product' => 'Mie Gomak Medan', 'customer' => 'Dewi Lestari', 'qty' => 1, 'date' => '25 Sep 2026', 'total' => 'Rp 35.000', 'status' => 'Menunggu'], ['product' => 'Ombus Ombus', 'customer' => 'Ahmad Susilo', 'qty' => 5, 'date' => '24 Sep 2026', 'total' => 'Rp 75.000', 'status' => 'Selesai'], ['product' => 'Ayam Napinadar', 'customer' => 'Rizal Fauzi', 'qty' => 2, 'date' => '23 Sep 2026', 'total' => 'Rp 150.000', 'status' => 'Dibatalkan'],
-        ]]);
+        $profile = $request->user()->umkmProfile;
+        abort_unless($profile, 403, 'Profil UMKM belum tersedia.');
+
+        $orders = $profile->orders()
+            ->with([
+                'customerProfile.user',
+                'items' => function (Relation $query) use ($profile): void {
+                    $query->whereHas('product', fn (Builder $productQuery): Builder => $productQuery
+                        ->where('umkm_profile_id', $profile->getKey()))
+                        ->with('product');
+                },
+            ])
+            ->orderByDesc('tanggal_pesanan')
+            ->orderByDesc('order_id')
+            ->paginate(10);
+
+        if ($request->boolean('partial')) {
+            return view('umkm.partials.orders-list', [
+                'orders' => $orders,
+                'statuses' => Order::STATUSES,
+            ]);
+        }
+
+        return view('umkm.management', [
+            'page' => 'orders',
+            'title' => 'Pesanan Masuk',
+            'subtitle' => $orders->total().' pesanan perlu dipantau',
+            'orders' => $orders,
+            'statuses' => Order::STATUSES,
+        ]);
+    }
+
+    public function updateOrderStatus(Request $request, Order $order): RedirectResponse
+    {
+        $profile = $request->user()->umkmProfile;
+        abort_unless($profile, 403, 'Profil UMKM belum tersedia.');
+
+        $ownedOrder = $profile->orders()->whereKey($order->getKey())->firstOrFail();
+
+        $validated = $request->validate([
+            'status_pesanan' => ['required', 'string', Rule::in(array_keys(Order::STATUSES))],
+        ]);
+
+        $ownedOrder->status_pesanan = $validated['status_pesanan'];
+        $ownedOrder->save();
+
+        return redirect()->route('umkm.orders')->with('status', 'Status pesanan berhasil diperbarui.');
     }
 
     public function stock(): View

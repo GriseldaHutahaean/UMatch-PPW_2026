@@ -7,7 +7,49 @@
         <div class="grid gap-4 sm:grid-cols-3"><x-stat-card value="17" label="Stok Tersedia" color="emerald" /><x-stat-card value="2" label="Stok Menipis" color="amber" /><x-stat-card value="1" label="Stok Habis" color="red" /></div>
         <section class="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm"><div class="flex flex-col gap-3 border-b border-slate-100 p-4 md:flex-row"><div class="relative flex-1"><x-icon name="search" size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" /><input placeholder="Cari produk..." class="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-4 text-sm outline-none focus:border-orange-300"></div><div class="flex gap-2 overflow-x-auto"><button class="rounded-xl bg-[#FF7043] px-4 py-2 text-xs font-bold text-white">Semua</button><button class="rounded-xl bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-500">Makanan</button><button class="rounded-xl bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-500">Snack</button><button class="rounded-xl bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-500">Minuman</button></div></div><div class="divide-y divide-slate-100">@foreach($products as $product)<div class="grid items-center gap-4 px-4 py-4 md:grid-cols-[2fr_1fr_1fr_1fr_1.5fr]"><div class="flex items-center gap-3"><span class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-orange-200 to-emerald-600 text-xl">🍲</span><div><p class="text-sm font-bold">{{ $product['name'] }}</p><p class="text-[11px] text-slate-400">PRD-000{{ $loop->iteration }} • 234 terjual</p></div></div><span class="text-xs text-slate-500">{{ $product['category'] }}</span><span class="text-sm font-bold">{{ $product['price'] }}</span><div><p class="text-xs font-bold">{{ $product['stock'] }} unit</p><div class="mt-1 h-1.5 rounded-full bg-slate-100"><div class="h-full rounded-full {{ $product['stock'] === 0 ? 'bg-red-400' : ($product['stock'] < 10 ? 'bg-amber-400' : 'bg-emerald-500') }}" style="width: {{ min(100, $product['stock'] / $product['max'] * 100) }}%"></div></div></div><div class="flex items-center gap-2"><span class="rounded-full px-2.5 py-1 text-[10px] font-bold {{ $product['status'] === 'Stok Habis' ? 'bg-red-50 text-red-500' : ($product['status'] === 'Stok Menipis' ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600') }}">{{ $product['status'] }}</span><button type="button" data-toast="Menu edit {{ $product['name'] }}" class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:border-orange-300">Edit</button></div></div>@endforeach</div></section>
     @elseif($page === 'orders')
-        <section class="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm"><div class="divide-y divide-slate-100">@foreach($orders as $order)<div class="flex flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center"><span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-200 to-emerald-700 text-xl">🍲</span><div class="min-w-0 flex-1"><p class="text-sm font-bold">{{ $order['product'] }}</p><p class="mt-1 text-[11px] text-slate-400">{{ $order['customer'] }} • x{{ $order['qty'] }} • {{ $order['date'] }}</p></div><strong class="text-sm">{{ $order['total'] }}</strong><span class="w-fit rounded-full px-3 py-1 text-[10px] font-bold {{ $order['status'] === 'Selesai' ? 'bg-emerald-50 text-emerald-600' : ($order['status'] === 'Dibatalkan' ? 'bg-red-50 text-red-500' : 'bg-orange-50 text-orange-600') }}">{{ $order['status'] }}</span><button type="button" data-toast="Detail pesanan {{ $order['product'] }}" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 hover:border-orange-300">Proses</button></div>@endforeach</div></section>
+        @include('umkm.partials.orders-list')
+        <script>
+            (() => {
+                let isRefreshing = false;
+
+                window.setInterval(async () => {
+                    if (document.hidden || isRefreshing) {
+                        return;
+                    }
+
+                    isRefreshing = true;
+                    try {
+                        const url = new URL(window.location.href);
+                        url.searchParams.set('partial', '1');
+                        const response = await fetch(url, {
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'text/html',
+                            },
+                        });
+
+                        if (!response.ok) {
+                            throw new Error(`Permintaan pembaruan pesanan gagal (${response.status}).`);
+                        }
+
+                        const updatedList = new DOMParser()
+                            .parseFromString(await response.text(), 'text/html')
+                            .getElementById('umkm-orders-list');
+                        const currentList = document.getElementById('umkm-orders-list');
+
+                        if (!updatedList || !currentList) {
+                            throw new Error('Elemen daftar pesanan tidak ditemukan pada respons.');
+                        }
+
+                        currentList.replaceWith(updatedList);
+                    } catch (error) {
+                        console.error('Gagal memperbarui daftar pesanan UMKM.', error);
+                    } finally {
+                        isRefreshing = false;
+                    }
+                }, 5000);
+            })();
+        </script>
     @elseif($page === 'stock')
         <div class="grid gap-4 sm:grid-cols-3"><x-stat-card value="1" label="Produk Habis" color="red" /><x-stat-card value="2" label="Produk Menipis" color="amber" /><x-stat-card value="17" label="Produk Aman" color="emerald" /></div><section class="space-y-7">@foreach(['empty' => ['Stok Habis — Perlu Segera Diisi','red-50','red-500'], 'low' => ['Stok Menipis — Segera Restok','amber-50','amber-600'], 'safe' => ['Stok Aman','emerald-50','emerald-600']] as $state => $heading)<div><h2 class="mb-3 flex items-center gap-2 text-base font-extrabold text-{{ $heading[2] }}"><x-icon name="{{ $state === 'safe' ? 'check' : 'alert-triangle' }}" size="17" />{{ $heading[0] }}</h2><div class="grid gap-3 {{ $state === 'safe' ? 'md:grid-cols-3' : '' }}">@foreach($stockItems as $item) @if($item['state'] === $state)<div class="flex items-center gap-3 rounded-xl border border-{{ $heading[2] }}/20 bg-{{ $heading[1] }} px-4 py-3"><span class="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-orange-200 to-emerald-600 text-lg">🍲</span><div class="min-w-0 flex-1"><p class="truncate text-xs font-bold">{{ $item['name'] }}</p><p class="mt-1 text-[10px] text-{{ $heading[2] }}">Stok: {{ $item['stock'] }} / {{ $item['max'] }}</p></div>@if($state !== 'safe')<button type="button" data-toast="Form restok {{ $item['name'] }}" class="rounded-lg bg-{{ $heading[2] }} px-3 py-2 text-[10px] font-bold text-white">{{ $state === 'empty' ? 'Isi Stok' : 'Restok' }}</button>@endif</div>@endif @endforeach</div></div>@endforeach</section>
     @elseif($page === 'finance')

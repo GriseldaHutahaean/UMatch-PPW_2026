@@ -148,6 +148,7 @@ Route::middleware('auth')->group(function (): void {
         Route::put('/products/{product}', [UmkmDashboardController::class, 'updateProduct'])->name('products.update');
         Route::delete('/products/{product}', [UmkmDashboardController::class, 'destroyProduct'])->name('products.destroy');
         Route::get('/orders', [UmkmDashboardController::class, 'orders'])->name('orders');
+        Route::patch('/orders/{order}/status', [UmkmDashboardController::class, 'updateOrderStatus'])->name('orders.status');
         Route::get('/stock', [UmkmDashboardController::class, 'stock'])->name('stock');
         Route::get('/finance', [UmkmDashboardController::class, 'finance'])->name('finance');
         Route::post('/finance/transactions', [UmkmDashboardController::class, 'storeTransaction'])->name('finance.transactions.store');
