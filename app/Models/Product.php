@@ -89,4 +89,18 @@ class Product extends Model
     {
         return $this->hasMany(ProductCostItem::class, 'product_id', 'product_id');
     }
+
+    /**
+     * Status stok seperti Monitor Stok UMKM: habis, menipis, atau aman.
+     *
+     * @return 'habis'|'menipis'|'aman'
+     */
+    public function stockStatus(): string
+    {
+        if ($this->jumlah_stok === 0) {
+            return 'habis';
+        }
+
+        return $this->jumlah_stok <= $this->batas_minimum ? 'menipis' : 'aman';
+    }
 }

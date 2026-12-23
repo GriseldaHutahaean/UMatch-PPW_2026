@@ -50,7 +50,9 @@
                         <div><dt class="text-xs text-gray-400">Skema Investasi</dt><dd class="mt-1 text-sm font-semibold text-gray-900">{{ $offer->skema_investasi }}</dd></div>
                         <div><dt class="text-xs text-gray-400">Tanggal Pengajuan</dt><dd class="mt-1 text-sm font-semibold text-gray-900">{{ $offer->tanggal_pengajuan->locale('id')->translatedFormat('d M Y') }}</dd></div>
                     </dl>
-                    <form method="POST" action="{{ route('investor.messages.start', $offer->umkmProfile) }}" class="mt-3">@csrf<button type="submit" class="text-xs font-semibold text-[#1E4E8C] hover:underline">Kirim Pesan ke UMKM</button></form>
+                    @if ($offer->umkmProfile->user)
+                        <a href="{{ route('chat.start', $offer->umkmProfile->user) }}" class="mt-3 inline-block text-xs font-semibold text-emerald-800 hover:underline">Kirim Pesan ke UMKM</a>
+                    @endif
                     @if ($offer->investment)
                         <p class="mt-4 flex items-center justify-between gap-3 rounded-xl bg-[#ECFDF5] px-4 py-3 text-xs font-semibold text-[#047857]"><span>Sudah diinvestasikan</span><a href="{{ route('investor.portfolio') }}" class="hover:underline">Lihat di Portofolio</a></p>
                     @elseif ($offer->status_penawaran === 'diterima')

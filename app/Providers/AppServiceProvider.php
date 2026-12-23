@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Models\Message;
+use App\Models\ConversationMessage;
 use App\Models\UserNotification;
 use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Support\Facades\View;
@@ -37,10 +37,13 @@ class AppServiceProvider extends ServiceProvider
                 ->where('user_id', auth()->id())
                 ->where('status_baca', false)
                 ->count());
-            $view->with('unreadMessageCount', Message::query()
-                ->whereNull('dibaca_pada')
-                ->where('sender_user_id', '!=', auth()->id())
-                ->whereHas('conversation.investorProfile', fn ($query) => $query->where('user_id', auth()->id()))
+            $view->with('unreadMessageCount', ConversationMessage::query()
+                ->whereNull('read_at')
+                ->where('sender_id', '<>', auth()->id())
+                ->whereHas('conversation', fn ($query) => $query->where(function ($query): void {
+                    $query->where(fn ($query) => $query->where('participant_one_id', auth()->id())->where('participant_one_role', 'investor'))
+                        ->orWhere(fn ($query) => $query->where('participant_two_id', auth()->id())->where('participant_two_role', 'investor'));
+                }))
                 ->count());
         });
     }

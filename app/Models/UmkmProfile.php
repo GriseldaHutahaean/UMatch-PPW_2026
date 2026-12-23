@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 class UmkmProfile extends Model
 {
@@ -51,5 +52,22 @@ class UmkmProfile extends Model
     public function financialTransactions(): HasMany
     {
         return $this->hasMany(FinancialTransaction::class, 'umkm_profile_id', 'umkm_profile_id');
+    }
+
+    /**
+     * Ringkasan kas pada rentang tanggal: pemasukan, pengeluaran, saldo bersih,
+     * dan jumlah transaksi (rumus yang sama dengan Laporan Usaha UMKM).
+     *
+     * @return array{income: float, expense: float, balance: float, count: int}
+     */
+    public function financialSummary(Carbon $from, Carbon $to): array
+    {
+        $transactions = $this->financialTransactions()
+            ->whereDate('tanggal', '>=', $from->toDateString())
+            ->whereDate('tanggal', '<=', $to->toDateString());
+        $income = (float) (clone $transactions)->where('jenis', 'pemasukan')->sum('nominal');
+        $expense = (float) (clone $transactions)->where('jenis', 'pengeluaran')->sum('nominal');
+
+        return ['income' => $income, 'expense' => $expense, 'balance' => $income - $expense, 'count' => (clone $transactions)->count()];
     }
 }
