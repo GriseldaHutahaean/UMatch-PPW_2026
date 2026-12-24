@@ -112,6 +112,7 @@ class CustomerCheckoutController extends Controller
                         'jumlah' => $sellerItem['quantity'],
                         'harga_saat_pesan' => $sellerItem['product']->harga,
                     ]);
+                    $sellerItem['product']->decrement('jumlah_stok', $sellerItem['quantity']);
                 }
 
                 $payment = new Payment;

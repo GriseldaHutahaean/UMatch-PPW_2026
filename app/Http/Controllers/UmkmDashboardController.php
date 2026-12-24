@@ -5,16 +5,20 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
 use App\Models\FinancialCategory;
+use App\Models\InvestmentOffer;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\ProductCostItem;
 use App\Models\UmkmProfile;
+use App\Models\UserNotification;
 use App\Services\ProductPricingCalculator;
+use App\Services\UmkmDashboardMetrics;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,32 +27,28 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class UmkmDashboardController extends Controller
 {
-    public function dashboard(): View
+    public function dashboard(UmkmDashboardMetrics $metrics): View
     {
         $profile = Auth::user()->umkmProfile;
-        $from = now()->startOfMonth();
-        $to = now()->endOfMonth();
-        $financeSummary = $profile ? $this->financialTotals($profile, $from, $to) : ['income' => 0, 'expense' => 0, 'balance' => 0, 'count' => 0];
-
-        $products = $profile?->products()->with('category')->latest('product_id')->take(5)->get()->map(fn (Product $product): array => [
-            'name' => $product->nama_produk,
-            'detail' => 'Rp '.number_format((float) $product->harga, 0, ',', '.').' · '.$product->jumlah_stok.' '.$product->satuan,
-            'progress' => $product->jumlah_stok > 0 ? min(100, max(12, $product->jumlah_stok)) : 0,
-            'bar' => $product->jumlah_stok <= $product->batas_minimum ? 'bg-amber-500' : 'bg-emerald-500',
-            'thumbnail' => 'from-emerald-100 via-teal-200 to-emerald-700',
-            'foto' => $product->foto,
-        ])->all() ?? [];
+        abort_unless($profile, 403, 'Profil UMKM belum tersedia.');
 
         return view('dashboard', [
-            'role' => 'umkm',
-            'financeSummary' => $financeSummary,
+            'dashboard' => $metrics->for($profile),
             'categories' => ProductCategory::query()->orderBy('nama_kategori')->get(),
-            'products' => $products,
         ]);
+    }
+
+    public function dashboardMetrics(UmkmDashboardMetrics $metrics): View
+    {
+        $profile = Auth::user()->umkmProfile;
+        abort_unless($profile, 403, 'Profil UMKM belum tersedia.');
+
+        return view('umkm.partials.dashboard-metrics', ['dashboard' => $metrics->for($profile)]);
     }
 
     public function createProduct(): View
@@ -224,26 +224,20 @@ class UmkmDashboardController extends Controller
     public function products(): View
     {
         $profile = Auth::user()->umkmProfile;
-        if ($profile) {
-            $products = $profile->products()->with('category')->latest('product_id')->get()->map(fn (Product $product): array => [
+        $products = $profile?->products()->with('category')->latest('product_id')->get()
+            ->map(fn (Product $product): array => [
                 'id' => $product->getKey(),
                 'name' => $product->nama_produk,
                 'category' => $product->category?->nama_kategori ?? 'Lainnya',
                 'price' => 'Rp '.number_format((float) $product->harga, 0, ',', '.'),
                 'stock' => $product->jumlah_stok,
                 'unit' => $product->satuan,
-                'max' => max($product->jumlah_stok, 1),
-                'status' => $product->jumlah_stok === 0 ? 'Stok Habis' : ($product->jumlah_stok <= $product->batas_minimum ? 'Stok Menipis' : 'Stok Tersedia'),
+                'status' => $product->stockStatus() === 'habis' ? 'Stok Habis' : ($product->stockStatus() === 'menipis' ? 'Stok Menipis' : 'Stok Tersedia'),
                 'publication_status' => $product->status_produk,
                 'photo' => $product->foto,
-            ])->all();
+            ])->all() ?? [];
 
-            return view('umkm.products.index', ['products' => $products]);
-        }
-
-        return view('umkm.management', ['page' => 'products', 'title' => 'Kelola Produk', 'subtitle' => '20 produk terdaftar • stok diperbarui secara real-time', 'products' => [
-            ['name' => 'Naniura Khas Toba', 'category' => 'Makanan', 'price' => 'Rp 85.000', 'stock' => 32, 'max' => 50, 'status' => 'Stok Tersedia'], ['name' => 'Mie Gomak Medan', 'category' => 'Makanan', 'price' => 'Rp 35.000', 'stock' => 8, 'max' => 50, 'status' => 'Stok Tersedia'], ['name' => 'Sambal Andaliman Asli', 'category' => 'Makanan', 'price' => 'Rp 32.000', 'stock' => 20, 'max' => 60, 'status' => 'Stok Tersedia'], ['name' => 'Teri Sambal Balado', 'category' => 'Makanan', 'price' => 'Rp 28.000', 'stock' => 15, 'max' => 40, 'status' => 'Stok Tersedia'], ['name' => 'Ayam Napinadar Rempah', 'category' => 'Makanan', 'price' => 'Rp 75.000', 'stock' => 0, 'max' => 30, 'status' => 'Stok Habis'], ['name' => 'Ombus Ombus', 'category' => 'Snack', 'price' => 'Rp 15.000', 'stock' => 40, 'max' => 80, 'status' => 'Stok Tersedia'], ['name' => 'Lappet', 'category' => 'Snack', 'price' => 'Rp 18.000', 'stock' => 3, 'max' => 50, 'status' => 'Stok Menipis'],
-        ]]);
+        return view('umkm.products.index', ['products' => $products]);
     }
 
     public function orders(Request $request): View
@@ -285,14 +279,57 @@ class UmkmDashboardController extends Controller
         $profile = $request->user()->umkmProfile;
         abort_unless($profile, 403, 'Profil UMKM belum tersedia.');
 
-        $ownedOrder = $profile->orders()->whereKey($order->getKey())->firstOrFail();
-
         $validated = $request->validate([
             'status_pesanan' => ['required', 'string', Rule::in(array_keys(Order::STATUSES))],
         ]);
 
-        $ownedOrder->status_pesanan = $validated['status_pesanan'];
-        $ownedOrder->save();
+        DB::transaction(function () use ($profile, $order, $validated): void {
+            $ownedOrder = $profile->orders()
+                ->whereKey($order->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (! $ownedOrder->canTransitionTo($validated['status_pesanan'])) {
+                throw ValidationException::withMessages([
+                    'status_pesanan' => 'Transisi status pesanan tidak diizinkan.',
+                ]);
+            }
+
+            if ($validated['status_pesanan'] === 'dibatalkan'
+                && $ownedOrder->payment()->where('status_bayar', 'berhasil')->exists()) {
+                $items = $ownedOrder->items()->orderBy('product_id')->get(['product_id', 'jumlah']);
+                $products = Product::query()
+                    ->whereIn('product_id', $items->pluck('product_id'))
+                    ->orderBy('product_id')
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('product_id');
+
+                foreach ($items as $item) {
+                    $product = $products->get($item->product_id);
+                    if (! $product instanceof Product) {
+                        throw (new ModelNotFoundException)->setModel(Product::class, [$item->product_id]);
+                    }
+
+                    $product->increment('jumlah_stok', $item->jumlah);
+                }
+            }
+
+            $ownedOrder->status_pesanan = $validated['status_pesanan'];
+            $ownedOrder->save();
+
+            $customerUserId = $ownedOrder->customerProfile()->value('user_id');
+            if ($customerUserId !== null) {
+                UserNotification::query()->create([
+                    'user_id' => $customerUserId,
+                    'jenis' => 'pesanan',
+                    'judul' => 'Status pesanan diperbarui',
+                    'isi' => 'Pesanan #'.$ownedOrder->getKey().' kini '.Order::STATUSES[$validated['status_pesanan']].'.',
+                    'status_baca' => false,
+                    'waktu' => now(),
+                ]);
+            }
+        });
 
         return redirect()->route('umkm.orders')->with('status', 'Status pesanan berhasil diperbarui.');
     }
@@ -303,24 +340,24 @@ class UmkmDashboardController extends Controller
         abort_unless($profile, 403, 'Profil UMKM belum tersedia.');
 
         $stockItems = $profile->products()->orderBy('jumlah_stok')->get()->map(fn (Product $product): array => [
+            'id' => $product->getKey(),
             'name' => $product->nama_produk,
             'stock' => $product->jumlah_stok,
-            'max' => max($product->jumlah_stok, 1),
+            'unit' => $product->satuan,
+            'max' => max($product->jumlah_stok, $product->batas_minimum, 1),
             'state' => $product->jumlah_stok === 0 ? 'empty' : ($product->jumlah_stok <= $product->batas_minimum ? 'low' : 'safe'),
         ])->all();
         $emptyCount = collect($stockItems)->where('state', 'empty')->count();
         $lowCount = collect($stockItems)->where('state', 'low')->count();
+        $safeCount = collect($stockItems)->where('state', 'safe')->count();
 
         return view('umkm.management', [
             'page' => 'stock',
             'title' => 'Monitor Stok',
             'subtitle' => $emptyCount.' habis • '.$lowCount.' menipis',
             'stockItems' => $stockItems,
+            'stockCounts' => ['empty' => $emptyCount, 'low' => $lowCount, 'safe' => $safeCount],
         ]);
-
-        return view('umkm.management', ['page' => 'stock', 'title' => 'Monitor Stok', 'subtitle' => '1 habis • 2 menipis', 'stockItems' => [
-            ['name' => 'Ayam Napinadar Rempah', 'stock' => 0, 'max' => 30, 'state' => 'empty'], ['name' => 'Lappet', 'stock' => 3, 'max' => 50, 'state' => 'low'], ['name' => 'Ukiran Kayu', 'stock' => 5, 'max' => 15, 'state' => 'low'], ['name' => 'Naniura Khas Toba', 'stock' => 32, 'max' => 50, 'state' => 'safe'], ['name' => 'Mie Gomak Medan', 'stock' => 8, 'max' => 50, 'state' => 'safe'], ['name' => 'Sambal Andaliman Asli', 'stock' => 20, 'max' => 60, 'state' => 'safe'], ['name' => 'Ombus Ombus', 'stock' => 40, 'max' => 80, 'state' => 'safe'], ['name' => 'Stik Keju Andaliman', 'stock' => 24, 'max' => 60, 'state' => 'safe'],
-        ]]);
     }
 
     public function finance(Request $request): View
@@ -336,8 +373,8 @@ class UmkmDashboardController extends Controller
             'fin_category_id' => ['nullable', 'integer', 'exists:financial_categories,fin_category_id'],
         ]);
 
-        $from = Carbon::parse($validated['from'] ?? now()->startOfMonth()->toDateString())->startOfDay();
-        $to = Carbon::parse($validated['to'] ?? now()->endOfMonth()->toDateString())->endOfDay();
+        $from = Carbon::parse($validated['from'] ?? now('Asia/Jakarta')->startOfMonth()->toDateString(), 'Asia/Jakarta')->startOfDay();
+        $to = Carbon::parse($validated['to'] ?? now('Asia/Jakarta')->endOfMonth()->toDateString(), 'Asia/Jakarta')->endOfDay();
         $baseQuery = $profile->financialTransactions()->whereBetween('tanggal', [$from->toDateString(), $to->toDateString()]);
         $filteredQuery = clone $baseQuery;
 
@@ -404,15 +441,70 @@ class UmkmDashboardController extends Controller
 
     public function investors(): View
     {
-        return view('umkm.management', ['page' => 'investors', 'title' => 'Investor Hub', 'subtitle' => '2 penawaran masuk', 'investors' => [
-            ['name' => 'Pak Ahmad Susilo', 'location' => 'Jakarta', 'date' => '20 Sep 2026', 'amount' => 'Rp 50 juta', 'equity' => '15% ekuitas'], ['name' => 'Ibu Dewi Hartono', 'location' => 'Surabaya', 'date' => '22 Sep 2026', 'amount' => 'Rp 30 juta', 'equity' => '10% ekuitas'],
-        ]]);
+        $profile = Auth::user()->umkmProfile;
+        abort_unless($profile, 403, 'Profil UMKM belum tersedia.');
+
+        $offers = $profile->investmentOffers()
+            ->with(['investorProfile.user', 'investment'])
+            ->latest('tanggal_pengajuan')
+            ->get();
+        $investments = $offers->pluck('investment')->filter();
+
+        return view('umkm.management', [
+            'page' => 'investors',
+            'title' => 'Investor Hub',
+            'subtitle' => $offers->count().' penawaran tercatat',
+            'offers' => $offers,
+            'investmentSummary' => [
+                'recorded_amount' => (float) $investments->sum('nominal'),
+                'pending_offers' => $offers->where('status_penawaran', 'menunggu')->count(),
+                'investor_count' => $offers
+                    ->filter(fn (InvestmentOffer $offer): bool => $offer->investment !== null)
+                    ->pluck('investor_profile_id')
+                    ->unique()
+                    ->count(),
+            ],
+        ]);
     }
 
-    public function reports(): View
+    public function updateInvestmentOffer(Request $request, InvestmentOffer $offer): RedirectResponse
+    {
+        $profile = $request->user()->umkmProfile;
+        abort_unless($profile, 403, 'Profil UMKM belum tersedia.');
+
+        $validated = $request->validate([
+            'status_penawaran' => ['required', Rule::in(['diterima', 'ditolak'])],
+        ]);
+
+        DB::transaction(function () use ($profile, $offer, $validated): void {
+            $ownedOffer = $profile->investmentOffers()
+                ->whereKey($offer->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+            abort_unless($ownedOffer->status_penawaran === 'menunggu', 422, 'Penawaran ini sudah diproses.');
+            $ownedOffer->update(['status_penawaran' => $validated['status_penawaran']]);
+
+            $investorUserId = $ownedOffer->investorProfile()->value('user_id');
+            if ($investorUserId !== null) {
+                UserNotification::query()->create([
+                    'user_id' => $investorUserId,
+                    'jenis' => 'investasi',
+                    'judul' => 'Status penawaran investasi diperbarui',
+                    'isi' => 'Penawaran ke '.$profile->nama_usaha.' kini '.ucfirst($validated['status_penawaran']).'.',
+                    'status_baca' => false,
+                    'waktu' => now(),
+                ]);
+            }
+        });
+
+        return redirect()->route('umkm.investors')->with('success', 'Status penawaran berhasil diperbarui.');
+    }
+
+    public function reports(UmkmDashboardMetrics $metrics): View
     {
         $profile = Auth::user()->umkmProfile;
-        $now = Carbon::now();
+        abort_unless($profile, 403, 'Profil UMKM belum tersedia.');
+        $now = Carbon::now('Asia/Jakarta');
         $periods = [
             ['label' => 'Harian', 'date' => $now->format('d M Y'), 'from' => $now->copy()->startOfDay(), 'to' => $now->copy()->endOfDay()],
             ['label' => 'Mingguan', 'date' => $now->copy()->startOfWeek()->format('d M').'–'.$now->copy()->endOfWeek()->format('d M Y'), 'from' => $now->copy()->startOfWeek(), 'to' => $now->copy()->endOfWeek()],
@@ -420,17 +512,45 @@ class UmkmDashboardController extends Controller
             ['label' => 'Tahunan', 'date' => $now->format('Y'), 'from' => $now->copy()->startOfYear(), 'to' => $now->copy()->endOfYear()],
         ];
         $reports = collect($periods)->map(function (array $period) use ($profile): array {
-            $summary = $profile ? $this->financialTotals($profile, $period['from'], $period['to']) : ['income' => 0, 'expense' => 0, 'balance' => 0, 'count' => 0];
+            $summary = $this->financialTotals($profile, $period['from'], $period['to']);
 
             return ['label' => $period['label'], 'date' => $period['date'], ...$summary];
         })->all();
 
-        return view('umkm.reports', ['reports' => $reports]);
+        return view('umkm.reports', [
+            'reports' => $reports,
+            'salesMetrics' => $metrics->for($profile),
+        ]);
     }
 
     public function store(): View
     {
-        return view('umkm.management', ['page' => 'store', 'title' => 'Profil Toko', 'subtitle' => 'Kelola identitas dan informasi toko kamu']);
+        $profile = Auth::user()->umkmProfile;
+        abort_unless($profile, 403, 'Profil UMKM belum tersedia.');
+
+        return view('umkm.management', [
+            'page' => 'store',
+            'title' => 'Profil Toko',
+            'subtitle' => 'Kelola identitas dan informasi toko kamu',
+            'profile' => $profile->loadMissing('user'),
+        ]);
+    }
+
+    public function updateStore(Request $request): RedirectResponse
+    {
+        $profile = $request->user()->umkmProfile;
+        abort_unless($profile, 403, 'Profil UMKM belum tersedia.');
+
+        $validated = $request->validate([
+            'nama_usaha' => ['required', 'string', 'max:255'],
+            'kategori_usaha' => ['required', 'string', 'max:255'],
+            'deskripsi' => ['nullable', 'string', 'max:5000'],
+            'alamat_usaha' => ['nullable', 'string', 'max:2000'],
+            'kontak_usaha' => ['nullable', 'string', 'max:255'],
+        ]);
+        $profile->update($validated);
+
+        return redirect()->route('umkm.store')->with('success', 'Informasi toko berhasil diperbarui.');
     }
 
     /** @param array<string, mixed> $validated @return list<array{jenis_biaya: string, nama_biaya: string, quantity: float, unit: string, unit_price: float, nominal: float, cost_basis: string}> */

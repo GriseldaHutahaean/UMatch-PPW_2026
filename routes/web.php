@@ -22,6 +22,8 @@ use App\Http\Controllers\InvestorUmkmController;
 use App\Http\Controllers\OrderChatController;
 use App\Http\Controllers\SocialAuthController;
 use App\Http\Controllers\UmkmDashboardController;
+use App\Http\Controllers\UmkmNotificationController;
+use App\Http\Controllers\UmkmSearchController;
 use Illuminate\Support\Facades\Route;
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -115,6 +117,9 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/umkm/dashboard', [UmkmDashboardController::class, 'dashboard'])
         ->middleware('role:umkm')
         ->name('umkm.dashboard');
+    Route::get('/umkm/dashboard/metrics', [UmkmDashboardController::class, 'dashboardMetrics'])
+        ->middleware('role:umkm')
+        ->name('umkm.dashboard.metrics');
 
     Route::middleware('role:investor')->prefix('investor')->name('investor.')->group(function (): void {
         Route::get('/dashboard', [InvestorDashboardController::class, 'index'])->name('dashboard');
@@ -134,6 +139,9 @@ Route::middleware('auth')->group(function (): void {
     });
 
     Route::middleware('role:umkm')->prefix('umkm')->name('umkm.')->group(function (): void {
+        Route::get('/search', [UmkmSearchController::class, 'index'])->name('search');
+        Route::get('/notifications', [UmkmNotificationController::class, 'index'])->name('notifications');
+        Route::patch('/notifications/{notification}/read', [UmkmNotificationController::class, 'markRead'])->name('notifications.read');
         Route::get('/order-chats', [OrderChatController::class, 'umkmIndex'])->name('order-chats.index');
         Route::get('/orders/{order}/chat', [OrderChatController::class, 'umkmShow'])->name('orders.chat');
         Route::post('/orders/{order}/chat', [OrderChatController::class, 'umkmStore'])->name('orders.chat.store');
@@ -149,7 +157,9 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/finance', [UmkmDashboardController::class, 'finance'])->name('finance');
         Route::post('/finance/transactions', [UmkmDashboardController::class, 'storeTransaction'])->name('finance.transactions.store');
         Route::get('/investors', [UmkmDashboardController::class, 'investors'])->name('investors');
+        Route::patch('/investors/{offer}', [UmkmDashboardController::class, 'updateInvestmentOffer'])->name('investors.update');
         Route::get('/reports', [UmkmDashboardController::class, 'reports'])->name('reports');
         Route::get('/store', [UmkmDashboardController::class, 'store'])->name('store');
+        Route::put('/store', [UmkmDashboardController::class, 'updateStore'])->name('store.update');
     });
 });

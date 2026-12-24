@@ -54,6 +54,11 @@ class UmkmProfile extends Model
         return $this->hasMany(FinancialTransaction::class, 'umkm_profile_id', 'umkm_profile_id');
     }
 
+    public function investmentOffers(): HasMany
+    {
+        return $this->hasMany(InvestmentOffer::class, 'umkm_profile_id', 'umkm_profile_id');
+    }
+
     /**
      * Ringkasan kas pada rentang tanggal: pemasukan, pengeluaran, saldo bersih,
      * dan jumlah transaksi (rumus yang sama dengan Laporan Usaha UMKM).

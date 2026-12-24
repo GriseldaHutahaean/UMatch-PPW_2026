@@ -53,7 +53,7 @@ it('stores a transaction only for the authenticated umkm profile', function (): 
     ]);
 });
 
-it('uses the same monthly transaction totals on dashboard, finance, and reports', function (): void {
+it('keeps manually recorded ledger income out of payment-based dashboard turnover', function (): void {
     $user = createFinanceUser('linked-finance@example.test');
     $category = FinancialCategory::query()->create(['nama_kategori' => 'Penjualan', 'jenis' => 'pemasukan']);
     $user->umkmProfile->financialTransactions()->create([
@@ -64,7 +64,7 @@ it('uses the same monthly transaction totals on dashboard, finance, and reports'
         'deskripsi' => 'Penjualan bulanan',
     ]);
 
-    $this->actingAs($user)->get(route('umkm.dashboard'))->assertOk()->assertSee('Rp 2.750.000');
+    $this->actingAs($user)->get(route('umkm.dashboard'))->assertOk()->assertSee('Rp 0')->assertDontSee('Rp 2.750.000');
     $this->actingAs($user)->get(route('umkm.finance'))->assertOk()->assertSee('Rp 2.750.000');
     $this->actingAs($user)->get(route('umkm.reports'))->assertOk()->assertSee('Rp 2.750.000');
 });

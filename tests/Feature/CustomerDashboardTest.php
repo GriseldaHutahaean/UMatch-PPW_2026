@@ -138,7 +138,7 @@ it('adds updates and removes cart items while enforcing the current stock', func
     $this->assertDatabaseMissing('cart_items', ['cart_id' => $cart->getKey(), 'product_id' => $product->getKey()]);
 });
 
-it('creates one paid order per seller without changing stock at checkout', function (): void {
+it('creates one paid order per seller and deducts its stock exactly once', function (): void {
     $customer = makeUmatchCustomer();
     $firstSeller = makeUmatchSeller('first-seller@example.test')['profile'];
     $secondSeller = makeUmatchSeller('second-seller@example.test')['profile'];
@@ -162,8 +162,8 @@ it('creates one paid order per seller without changing stock at checkout', funct
     $this->assertDatabaseCount('payments', 2);
     $this->assertDatabaseCount('order_items', 2);
     $this->assertDatabaseHas('payments', ['metode' => 'transfer_bank', 'jumlah_bayar' => 50000, 'status_bayar' => 'berhasil']);
-    $this->assertDatabaseHas('products', ['product_id' => $firstProduct->getKey(), 'jumlah_stok' => 4]);
-    $this->assertDatabaseHas('products', ['product_id' => $secondProduct->getKey(), 'jumlah_stok' => 6]);
+    $this->assertDatabaseHas('products', ['product_id' => $firstProduct->getKey(), 'jumlah_stok' => 2]);
+    $this->assertDatabaseHas('products', ['product_id' => $secondProduct->getKey(), 'jumlah_stok' => 5]);
     $this->assertDatabaseMissing('cart_items', ['cart_id' => $cartId]);
     $this->assertDatabaseCount('notifications', 2);
 });

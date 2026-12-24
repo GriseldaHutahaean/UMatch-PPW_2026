@@ -21,6 +21,19 @@ class Order extends Model
         'dibatalkan' => 'Dibatalkan',
     ];
 
+    public function canTransitionTo(string $status): bool
+    {
+        $transitions = [
+            'baru' => ['diproses', 'dibatalkan'],
+            'diproses' => ['dikirim', 'dibatalkan'],
+            'dikirim' => ['selesai'],
+            'selesai' => [],
+            'dibatalkan' => [],
+        ];
+
+        return in_array($status, $transitions[$this->status_pesanan] ?? [], true);
+    }
+
     public function customerProfile(): BelongsTo
     {
         return $this->belongsTo(CustomerProfile::class, 'customer_profile_id', 'customer_profile_id');
