@@ -7,6 +7,7 @@
         'verified' => ['label' => 'Terverifikasi', 'message' => 'Identitasmu sudah diverifikasi Admin.', 'class' => 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]'],
         'pending' => ['label' => 'Menunggu Verifikasi', 'message' => 'Data kamu sedang diperiksa secara manual oleh Admin.', 'class' => 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]'],
         'rejected' => ['label' => 'Ditolak', 'message' => 'Periksa alasan penolakan di Notifikasi, perbaiki data, lalu kirim ulang.', 'class' => 'border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]'],
+        'revision_required' => ['label' => 'Perlu Perbaikan', 'message' => 'Admin meminta perbaikan dokumen atau data KYC kamu sebelum disetujui.', 'class' => 'border-[#FDBA74] bg-[#FFF7ED] text-[#C2410C]'],
         default => ['label' => 'Belum Diajukan', 'message' => 'Lengkapi data berikut untuk mengajukan verifikasi.', 'class' => 'border-gray-200 bg-white text-gray-600'],
     };
     $cardClass = 'rounded-2xl border border-[#F1F5F9] bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] sm:p-6';
@@ -23,6 +24,9 @@
     <section class="rounded-2xl border p-5 {{ $statusInfo['class'] }}">
         <p class="text-sm font-bold">Status: {{ $statusInfo['label'] }}</p>
         <p class="mt-1 text-sm">{{ $statusInfo['message'] }}</p>
+        @if (filled($profile?->catatan_verifikasi) && in_array($profile?->status_verifikasi, ['rejected', 'revision_required'], true))
+            <p class="mt-2 rounded-xl bg-white/70 px-3 py-2 text-xs font-semibold">Catatan Admin: {{ $profile->catatan_verifikasi }}</p>
+        @endif
     </section>
 
     @if ($canSubmit)

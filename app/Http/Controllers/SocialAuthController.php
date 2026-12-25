@@ -58,6 +58,14 @@ class SocialAuthController extends Controller
             ])->save();
         }
 
+        if ($user->status_akun !== 'aktif') {
+            $statusMessage = $user->status_akun === 'diblokir'
+                ? 'Akun Anda diblokir oleh administrator.'
+                : 'Akun Anda sedang dinonaktifkan.';
+
+            return redirect()->route('login')->with('google_error', $statusMessage);
+        }
+
         Auth::login($user);
 
         $profileExists = match ($roleName) {

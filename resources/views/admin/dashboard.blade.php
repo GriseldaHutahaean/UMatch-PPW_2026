@@ -69,12 +69,16 @@
             <p class="px-3 pb-1 pt-4 text-[9px] font-bold uppercase tracking-widest text-slate-400">Verifikasi</p>
 
             @foreach ([
-                ['label' => 'Verifikasi UMKM',   'icon' => 'store', 'metric' => 'pending_umkm_kyb_formatted',   'count' => $metrics['pending_umkm_kyb'],   'formatted' => $metrics['pending_umkm_kyb_formatted']],
-                ['label' => 'KYC Investor',      'icon' => 'users', 'metric' => 'pending_investor_kyc_formatted', 'count' => $metrics['pending_investor_kyc'], 'formatted' => $metrics['pending_investor_kyc_formatted']],
-                ['label' => 'Manajemen Pengguna','icon' => 'user',  'metric' => null, 'count' => null, 'formatted' => null],
-                ['label' => 'Manajemen Kategori','icon' => 'tag',   'metric' => null, 'count' => null, 'formatted' => null],
+                ['label' => 'Verifikasi UMKM',   'icon' => 'store', 'route' => route('admin.umkm-verification'), 'metric' => 'pending_umkm_kyb_formatted',   'count' => $metrics['pending_umkm_kyb'],   'formatted' => $metrics['pending_umkm_kyb_formatted']],
+                ['label' => 'KYC Investor',      'icon' => 'users', 'route' => route('admin.investor-kyc'),      'metric' => 'pending_investor_kyc_formatted', 'count' => $metrics['pending_investor_kyc'], 'formatted' => $metrics['pending_investor_kyc_formatted']],
+                ['label' => 'Manajemen Pengguna','icon' => 'user',  'route' => route('admin.users'),             'metric' => null, 'count' => null, 'formatted' => null],
+                ['label' => 'Manajemen Kategori','icon' => 'tag',   'route' => route('admin.categories'),        'metric' => null, 'count' => null, 'formatted' => null],
             ] as $item)
-                <button type="button" class="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-slate-300 transition hover:bg-white/10 hover:text-white">
+                @if ($item['route'] !== null)
+                    <a href="{{ $item['route'] }}" class="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-slate-300 transition hover:bg-white/10 hover:text-white">
+                @else
+                    <button type="button" class="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-slate-300 transition hover:bg-white/10 hover:text-white">
+                @endif
                     <span class="flex items-center gap-3">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             @if ($item['icon'] === 'store')
@@ -96,18 +100,26 @@
                             class="adm-nav-badge rounded-full px-2 py-0.5 text-[10px] font-bold text-white {{ $item['count'] > 0 ? '' : 'hidden' }}"
                         >{{ $item['formatted'] }}</span>
                     @endif
-                </button>
+                @if ($item['route'] !== null)
+                    </a>
+                @else
+                    </button>
+                @endif
             @endforeach
 
             <p class="px-3 pb-1 pt-4 text-[9px] font-bold uppercase tracking-widest text-slate-400">Platform</p>
             @foreach ([
-                ['label' => 'Moderasi Konten',       'metric' => 'pending_content_moderation_formatted', 'count' => $metrics['pending_content_moderation'], 'formatted' => $metrics['pending_content_moderation_formatted']],
-                ['label' => 'Transaksi & Investasi', 'metric' => null, 'count' => null, 'formatted' => null],
-                ['label' => 'Promosi',               'metric' => null, 'count' => null, 'formatted' => null],
-                ['label' => 'Pengumuman',            'metric' => null, 'count' => null, 'formatted' => null],
-                ['label' => 'Laporan Platform',      'metric' => null, 'count' => null, 'formatted' => null],
+                ['label' => 'Moderasi Konten',       'route' => route('admin.content-moderation'), 'metric' => 'pending_content_moderation_formatted', 'count' => $metrics['pending_content_moderation'], 'formatted' => $metrics['pending_content_moderation_formatted']],
+                ['label' => 'Transaksi & Investasi', 'route' => null, 'metric' => null, 'count' => null, 'formatted' => null],
+                ['label' => 'Promosi',               'route' => null, 'metric' => null, 'count' => null, 'formatted' => null],
+                ['label' => 'Pengumuman',            'route' => null, 'metric' => null, 'count' => null, 'formatted' => null],
+                ['label' => 'Laporan Platform',      'route' => null, 'metric' => null, 'count' => null, 'formatted' => null],
             ] as $item)
-                <button type="button" class="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-slate-300 transition hover:bg-white/10 hover:text-white">
+                @if ($item['route'] !== null)
+                    <a href="{{ $item['route'] }}" class="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-slate-300 transition hover:bg-white/10 hover:text-white">
+                @else
+                    <button type="button" class="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-slate-300 transition hover:bg-white/10 hover:text-white">
+                @endif
                     <span>{{ $item['label'] }}</span>
                     @if ($item['metric'] !== null)
                         <span
@@ -116,7 +128,11 @@
                             class="adm-nav-badge rounded-full px-2 py-0.5 text-[10px] font-bold text-white {{ $item['count'] > 0 ? '' : 'hidden' }}"
                         >{{ $item['formatted'] }}</span>
                     @endif
-                </button>
+                @if ($item['route'] !== null)
+                    </a>
+                @else
+                    </button>
+                @endif
             @endforeach
         </nav>
 

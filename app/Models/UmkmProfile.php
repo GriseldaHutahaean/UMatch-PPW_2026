@@ -22,16 +22,37 @@ class UmkmProfile extends Model
         'kontak_usaha',
         'status_verifikasi',
         'terima_investasi',
+        'submitted_at',
+        'reviewed_at',
+        'reviewed_by',
+        'catatan_verifikasi',
     ];
 
     protected function casts(): array
     {
-        return ['terima_investasi' => 'boolean'];
+        return [
+            'terima_investasi' => 'boolean',
+            'submitted_at' => 'datetime',
+            'reviewed_at' => 'datetime',
+        ];
     }
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id', 'user_id');
+    }
+
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by', 'user_id');
+    }
+
+    public function verificationLogs(): HasMany
+    {
+        return $this->hasMany(VerificationLog::class, 'verifiable_id', 'umkm_profile_id')
+            ->where('verifiable_type', 'umkm')
+            ->latest('decided_at')
+            ->latest('id');
     }
 
     public function documents(): HasMany

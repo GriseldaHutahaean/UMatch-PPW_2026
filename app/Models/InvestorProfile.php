@@ -21,15 +21,40 @@ class InvestorProfile extends Model
         'tingkat_risiko',
         'tujuan_investasi',
         'status_verifikasi',
+        'submitted_at',
+        'reviewed_at',
+        'reviewed_by',
+        'catatan_verifikasi',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'submitted_at' => 'datetime',
+            'reviewed_at' => 'datetime',
+        ];
+    }
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id', 'user_id');
     }
 
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by', 'user_id');
+    }
+
     public function documents(): HasMany
     {
         return $this->hasMany(InvestorDocument::class, 'investor_profile_id', 'investor_profile_id');
+    }
+
+    public function verificationLogs(): HasMany
+    {
+        return $this->hasMany(VerificationLog::class, 'verifiable_id', 'investor_profile_id')
+            ->where('verifiable_type', 'investor')
+            ->latest('decided_at')
+            ->latest('id');
     }
 }

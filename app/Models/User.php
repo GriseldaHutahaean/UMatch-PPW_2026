@@ -18,7 +18,8 @@ class User extends Authenticatable
     protected $primaryKey = 'user_id';
 
     protected $fillable = [
-        'nama', 'email', 'password', 'google_id', 'foto_profil', 'no_hp', 'status_akun', 'username_admin',
+        'nama', 'email', 'password', 'google_id', 'foto_profil', 'no_hp', 'status_akun',
+        'catatan_status', 'status_updated_at', 'status_updated_by', 'username_admin',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -54,6 +55,19 @@ class User extends Authenticatable
         return $this->hasMany(ConversationMessage::class, 'sender_id', 'user_id');
     }
 
+    public function statusUpdatedBy(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'status_updated_by', 'user_id');
+    }
+
+    public function accountLogs(): HasMany
+    {
+        return $this->hasMany(VerificationLog::class, 'verifiable_id', 'user_id')
+            ->where('verifiable_type', 'user')
+            ->latest('decided_at')
+            ->latest('id');
+    }
+
     public function hasRole(string $role): bool
     {
         return $this->roles()->where('nama_role', $role)->exists();
@@ -65,20 +79,42 @@ class User extends Authenticatable
     }
 
     /**
-     * Return the administrator's display name derived from their username_admin.
-     * Falls back to the user's nama field if no username_admin is set.
+     * Return the administrator's display name stored on their profile.
+     * Falls back to username_admin if nama is empty.
      */
     public function getAdminDisplayName(): string
     {
+        if (filled($this->nama)) {
+            return $this->nama;
+        }
+
         if ($this->username_admin !== null) {
             return ucfirst($this->username_admin);
         }
 
-        return $this->nama;
+        return 'Administrator';
+    }
+
+    /**
+     * Return up to two uppercase initials for the administrator's avatar.
+     */
+    public function getAdminInitials(): string
+    {
+        $name = trim($this->getAdminDisplayName());
+        $words = preg_split('/\s+/', $name, -1, PREG_SPLIT_NO_EMPTY);
+
+        if (is_array($words) && count($words) >= 2) {
+            return mb_strtoupper(mb_substr($words[0], 0, 1).mb_substr($words[1], 0, 1));
+        }
+
+        return mb_strtoupper(mb_substr($name, 0, 2));
     }
 
     protected function casts(): array
     {
-        return ['password' => 'hashed'];
+        return [
+            'password' => 'hashed',
+            'status_updated_at' => 'datetime',
+        ];
     }
 }

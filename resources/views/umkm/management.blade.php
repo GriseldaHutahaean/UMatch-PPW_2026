@@ -174,8 +174,14 @@
                 @else
                     <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-lg font-extrabold text-emerald-700">{{ mb_strtoupper(mb_substr($profile->nama_usaha, 0, 1)) }}</span>
                 @endif
-                <div><h2 class="text-lg font-extrabold">{{ $profile->nama_usaha }}</h2><p class="text-sm text-slate-500">Pemilik: {{ $profile->user?->nama ?? '—' }} · {{ ucfirst($profile->status_verifikasi) }}</p></div>
+                <div><h2 class="text-lg font-extrabold">{{ $profile->nama_usaha }}</h2><p class="text-sm text-slate-500">Pemilik: {{ $profile->user?->nama ?? '—' }} · {{ ucfirst(str_replace('_', ' ', $profile->status_verifikasi)) }}</p></div>
             </div>
+            @if (filled($profile->catatan_verifikasi) && in_array($profile->status_verifikasi, ['rejected', 'revision_required'], true))
+                <div class="mb-5 rounded-xl border {{ $profile->status_verifikasi === 'rejected' ? 'border-rose-200 bg-rose-50 text-rose-800' : 'border-amber-200 bg-amber-50 text-amber-800' }} px-4 py-3 text-xs">
+                    <p class="font-bold">Catatan Verifikasi Admin ({{ $profile->status_verifikasi === 'rejected' ? 'Ditolak' : 'Perlu Perbaikan' }}):</p>
+                    <p class="mt-1">{{ $profile->catatan_verifikasi }}</p>
+                </div>
+            @endif
             <form method="POST" action="{{ route('umkm.store.update') }}" class="space-y-4">
                 @csrf
                 @method('PUT')

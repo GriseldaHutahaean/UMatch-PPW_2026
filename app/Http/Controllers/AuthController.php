@@ -190,6 +190,7 @@ class AuthController extends Controller
                         'kontak_usaha' => $validated['kontak_usaha'] ?? null,
                         'status_verifikasi' => 'pending',
                         'terima_investasi' => $validated['terima_investasi'] ?? false,
+                        'submitted_at' => now(),
                     ]);
 
                     $documentPath = $validated['dokumen_usaha']->store("documents/umkm/{$user->getKey()}", 'local');
@@ -218,6 +219,7 @@ class AuthController extends Controller
                         'tingkat_risiko' => $validated['tingkat_risiko'],
                         'tujuan_investasi' => $validated['tujuan_investasi'],
                         'status_verifikasi' => 'pending',
+                        'submitted_at' => now(),
                     ]);
 
                     foreach (['KTP' => 'ktp', 'Selfie' => 'selfie'] as $documentType => $inputName) {
@@ -280,6 +282,23 @@ class AuthController extends Controller
             return $request->expectsJson()
                 ? response()->json(['message' => 'Email atau password salah.'], 422)
                 : back()->withErrors(['email' => 'Email atau password salah.'])->withInput();
+        }
+
+        /** @var User $loggedInUser */
+        $loggedInUser = Auth::user();
+
+        if ($loggedInUser->status_akun !== 'aktif') {
+            $statusMessage = $loggedInUser->status_akun === 'diblokir'
+                ? 'Akun Anda diblokir oleh administrator. Hubungi tim dukungan UMatch untuk informasi lebih lanjut.'
+                : 'Akun Anda sedang dinonaktifkan. Hubungi administrator untuk mengaktifkan kembali.';
+
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return $request->expectsJson()
+                ? response()->json(['message' => $statusMessage], 403)
+                : back()->withErrors(['email' => $statusMessage])->withInput();
         }
 
         $request->session()->regenerate();

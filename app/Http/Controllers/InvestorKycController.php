@@ -58,6 +58,10 @@ class InvestorKycController extends Controller
                     [
                         ...collect($validated)->except(['ktp', 'selfie'])->all(),
                         'status_verifikasi' => 'pending',
+                        'submitted_at' => now(),
+                        'reviewed_at' => null,
+                        'reviewed_by' => null,
+                        'catatan_verifikasi' => null,
                     ],
                 );
 
@@ -94,11 +98,11 @@ class InvestorKycController extends Controller
     }
 
     /**
-     * Data hanya dapat dikirim jika belum ada pengajuan atau pengajuan ditolak.
+     * Data hanya dapat dikirim jika belum ada pengajuan, ditolak, atau diminta perbaikan.
      */
     private function canSubmit(?InvestorProfile $profile): bool
     {
-        return $profile === null || $profile->status_verifikasi === 'rejected';
+        return $profile === null || in_array($profile->status_verifikasi, ['rejected', 'revision_required'], true);
     }
 
     private function notifyAdmins(User $investor): void

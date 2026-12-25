@@ -7,12 +7,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Product extends Model
 {
-    protected $primaryKey = 'product_id';
+    use SoftDeletes;
 
-    public $timestamps = false;
+    protected $primaryKey = 'product_id';
 
     protected $fillable = [
         'category_id', 'umkm_profile_id', 'nama_produk', 'deskripsi', 'harga',
@@ -22,6 +23,7 @@ class Product extends Model
         'target_harga_jual', 'harga_pasar_referensi', 'jumlah_produksi',
         'total_biaya_produksi', 'harga_impas', 'harga_rekomendasi', 'markup_persen',
         'profit_margin_persen', 'estimasi_omzet', 'estimasi_laba', 'status_moderasi',
+        'moderated_at', 'moderated_by', 'catatan_moderasi',
     ];
 
     protected function casts(): array
@@ -43,6 +45,7 @@ class Product extends Model
             'estimasi_laba' => 'decimal:2',
             'jumlah_stok' => 'integer',
             'jumlah_produksi' => 'integer',
+            'moderated_at' => 'datetime',
         ];
     }
 
@@ -88,6 +91,24 @@ class Product extends Model
     public function costItems(): HasMany
     {
         return $this->hasMany(ProductCostItem::class, 'product_id', 'product_id');
+    }
+
+    public function moderator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'moderated_by', 'user_id');
+    }
+
+    public function promotions(): BelongsToMany
+    {
+        return $this->belongsToMany(Promotion::class, 'product_promotions', 'product_id', 'promotion_id');
+    }
+
+    public function moderationLogs(): HasMany
+    {
+        return $this->hasMany(VerificationLog::class, 'verifiable_id', 'product_id')
+            ->where('verifiable_type', 'product')
+            ->latest('decided_at')
+            ->latest('id');
     }
 
     /**

@@ -2,6 +2,11 @@
 
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\CategoryManagementController;
+use App\Http\Controllers\Admin\ContentModerationController;
+use App\Http\Controllers\Admin\InvestorKycController as AdminInvestorKycController;
+use App\Http\Controllers\Admin\UmkmVerificationController;
+use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CustomerCartController;
 use App\Http\Controllers\CustomerCheckoutController;
@@ -42,11 +47,33 @@ Route::prefix('admin')->name('admin.')->middleware('admin.auth')->group(function
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard/metrics', [AdminDashboardController::class, 'metrics'])->name('dashboard.metrics');
 
-    // Reserved admin sub-sections (protected, placeholder for future implementation)
-    Route::get('/users', [AdminDashboardController::class, 'index'])->name('users');
-    Route::get('/umkm-verification', [AdminDashboardController::class, 'index'])->name('umkm-verification');
-    Route::get('/investor-kyc', [AdminDashboardController::class, 'index'])->name('investor-kyc');
-    Route::get('/content-moderation', [AdminDashboardController::class, 'index'])->name('content-moderation');
+    // Verifikasi Bisnis UMKM (ADM-03)
+    Route::get('/umkm-verification', [UmkmVerificationController::class, 'index'])->name('umkm-verification');
+    Route::get('/umkm-verification/documents/{document}', [UmkmVerificationController::class, 'document'])->name('umkm-verification.document');
+    Route::get('/umkm-verification/{umkmProfile}', [UmkmVerificationController::class, 'show'])->name('umkm-verification.show');
+    Route::post('/umkm-verification/{umkmProfile}/decide', [UmkmVerificationController::class, 'decide'])->name('umkm-verification.decide');
+
+    // Verifikasi KYC Investor (ADM-04)
+    Route::get('/investor-kyc', [AdminInvestorKycController::class, 'index'])->name('investor-kyc');
+    Route::get('/investor-kyc/documents/{document}', [AdminInvestorKycController::class, 'document'])->name('investor-kyc.document');
+    Route::get('/investor-kyc/{investorProfile}', [AdminInvestorKycController::class, 'show'])->name('investor-kyc.show');
+    Route::post('/investor-kyc/{investorProfile}/decide', [AdminInvestorKycController::class, 'decide'])->name('investor-kyc.decide');
+
+    // Manajemen Pengguna (ADM-05)
+    Route::get('/users', [UserManagementController::class, 'index'])->name('users');
+    Route::get('/users/{user}', [UserManagementController::class, 'show'])->name('users.show');
+    Route::post('/users/{user}/status', [UserManagementController::class, 'updateStatus'])->name('users.status');
+
+    // Manajemen Kategori (ADM-06)
+    Route::get('/categories', [CategoryManagementController::class, 'index'])->name('categories');
+    Route::post('/categories', [CategoryManagementController::class, 'store'])->name('categories.store');
+    Route::put('/categories/{category}', [CategoryManagementController::class, 'update'])->name('categories.update');
+    Route::delete('/categories/{category}', [CategoryManagementController::class, 'destroy'])->name('categories.destroy');
+
+    // Moderasi Konten (ADM-07)
+    Route::get('/content-moderation', [ContentModerationController::class, 'index'])->name('content-moderation');
+    Route::get('/content-moderation/{type}/{id}', [ContentModerationController::class, 'show'])->name('content-moderation.show');
+    Route::post('/content-moderation/{type}/{id}/decide', [ContentModerationController::class, 'decide'])->name('content-moderation.decide');
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

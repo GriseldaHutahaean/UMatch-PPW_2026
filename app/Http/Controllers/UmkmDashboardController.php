@@ -212,7 +212,7 @@ class UmkmDashboardController extends Controller
     {
         Gate::authorize('delete', $product);
         $photo = $product->foto;
-        $product->delete();
+        $product->forceDelete();
 
         if ($photo !== null) {
             Storage::disk('public')->delete($photo);
