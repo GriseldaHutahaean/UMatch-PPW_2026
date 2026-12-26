@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\InvestorProfile;
 use App\Models\User;
-use App\Models\UserNotification;
+use App\Services\AdminNotificationService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -107,16 +107,13 @@ class InvestorKycController extends Controller
 
     private function notifyAdmins(User $investor): void
     {
-        User::query()
-            ->whereHas('roles', fn (Builder $query) => $query->where('nama_role', 'admin'))
-            ->get()
-            ->each(fn (User $admin) => UserNotification::query()->create([
-                'user_id' => $admin->getKey(),
-                'jenis' => 'kyc',
-                'judul' => 'Antrean verifikasi KYC',
-                'isi' => "{$investor->nama} mengirim data KYC untuk diperiksa.",
-                'status_baca' => false,
-                'waktu' => now(),
-            ]));
+        app(AdminNotificationService::class)->notifyAdmins(
+            jenis: 'kyc',
+            judul: 'Antrean verifikasi KYC',
+            isi: "{$investor->nama} mengirim data KYC untuk diperiksa.",
+            senderRole: 'investor',
+            targetUrl: route('admin.investor-kyc'),
+            dedupeKey: 'kyc:'.$investor->getKey(),
+        );
     }
 }

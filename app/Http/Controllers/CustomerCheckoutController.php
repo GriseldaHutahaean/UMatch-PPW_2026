@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\UserNotification;
+use App\Services\AdminNotificationService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -60,6 +61,14 @@ class CustomerCheckoutController extends Controller
             $notification->status_baca = false;
             $notification->waktu = now();
             $notification->save();
+
+            app(AdminNotificationService::class)->notifyAdmins(
+                jenis: 'transaksi_gagal',
+                judul: 'Pembayaran checkout gagal',
+                isi: "Simulasi pembayaran oleh {$user->nama} gagal diproses.",
+                senderRole: 'customer',
+                targetUrl: route('admin.transactions'),
+            );
 
             return redirect()->route('customer.checkout.create')->withInput()
                 ->withErrors(['pembayaran' => 'Pembayaran simulasi gagal. Coba kembali atau pilih metode lain.']);

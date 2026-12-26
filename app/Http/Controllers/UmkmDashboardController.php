@@ -12,6 +12,7 @@ use App\Models\ProductCategory;
 use App\Models\ProductCostItem;
 use App\Models\UmkmProfile;
 use App\Models\UserNotification;
+use App\Services\AdminNotificationService;
 use App\Services\ProductPricingCalculator;
 use App\Services\UmkmDashboardMetrics;
 use Carbon\Carbon;
@@ -101,6 +102,17 @@ class UmkmDashboardController extends Controller
                 $costItems = $this->costItemsFrom($validated);
                 if ($costItems !== []) {
                     $product->costItems()->createMany($costItems);
+                }
+
+                if ($product->status_moderasi === 'menunggu') {
+                    app(AdminNotificationService::class)->notifyAdmins(
+                        jenis: 'moderasi',
+                        judul: 'Produk baru menunggu moderasi',
+                        isi: "{$profile->nama_usaha} menambahkan produk {$product->nama_produk} untuk ditinjau.",
+                        senderRole: 'umkm',
+                        targetUrl: route('admin.content-moderation'),
+                        dedupeKey: 'mod_product:'.$product->getKey(),
+                    );
                 }
 
                 return $product;

@@ -20,6 +20,9 @@
             background-color: #0b2427 !important;
             background-image: none !important;
             border-color: rgba(255, 255, 255, 0.08) !important;
+            border-top: 0 !important;
+            top: 0 !important;
+            bottom: 0 !important;
             color: #ffffff !important;
         }
 
@@ -131,10 +134,10 @@
             <p class="px-3 pb-1 pt-4 text-[9px] font-bold uppercase tracking-widest text-slate-400">Platform</p>
             @foreach ([
                 ['key' => 'moderation', 'label' => 'Moderasi Konten',       'route' => route('admin.content-moderation'), 'badge_key' => 'pending_content_moderation', 'count' => $sidebarCounts['pending_content_moderation'] ?? 0],
-                ['key' => 'tx',         'label' => 'Transaksi & Investasi', 'route' => null, 'badge_key' => null, 'count' => 0],
-                ['key' => 'promo',      'label' => 'Promosi',               'route' => null, 'badge_key' => null, 'count' => 0],
-                ['key' => 'announce',   'label' => 'Pengumuman',            'route' => null, 'badge_key' => null, 'count' => 0],
-                ['key' => 'report',     'label' => 'Laporan Platform',      'route' => null, 'badge_key' => null, 'count' => 0],
+                ['key' => 'tx',         'label' => 'Transaksi & Investasi', 'route' => route('admin.transactions'),       'badge_key' => null, 'count' => 0],
+                ['key' => 'promo',      'label' => 'Promosi',               'route' => route('admin.promotions'),         'badge_key' => null, 'count' => 0],
+                ['key' => 'announce',   'label' => 'Pengumuman',            'route' => route('admin.announcements'),      'badge_key' => null, 'count' => 0],
+                ['key' => 'report',     'label' => 'Laporan Platform',      'route' => route('admin.reports'),            'badge_key' => null, 'count' => 0],
             ] as $item)
                 @php($isActive = $activeMenu === $item['key'])
                 @if ($item['route'] !== null)
@@ -158,24 +161,19 @@
         </nav>
 
         {{-- Admin identity --}}
-        <div class="border-t border-white/10 p-4">
-            <div class="flex items-center gap-3">
-                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#009e91] text-sm font-bold uppercase text-white">
-                    {{ $adminInitials }}
-                </span>
-                <div class="min-w-0">
-                    <p class="truncate text-sm font-bold text-white">{{ $adminName }}</p>
-                    <p class="text-[10px] font-medium text-slate-400">Super Administrator</p>
+        <div class="mt-auto border-t border-white/10 p-3">
+            <div class="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5">
+                @include('admin.partials.admin-avatar', [
+                    'admin' => $admin,
+                    'sizeClass' => 'h-9 w-9',
+                    'textClass' => 'text-xs',
+                    'ringClass' => 'ring-white/15',
+                ])
+                <div class="min-w-0 flex-1">
+                    <p class="truncate text-sm font-bold leading-tight text-white">{{ $adminName }}</p>
+                    <p class="mt-0.5 truncate text-[10px] font-medium leading-tight text-slate-300">Super Administrator</p>
                 </div>
             </div>
-            <button
-                type="button"
-                id="logout-trigger"
-                class="mt-3 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white"
-            >
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                Keluar dari Admin
-            </button>
         </div>
     </aside>
 
@@ -201,20 +199,9 @@
                     <span id="adm-live-time" class="text-emerald-600/80">{{ now('Asia/Jakarta')->format('H:i:s') }}</span>
                 </div>
 
-                <button type="button" class="relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:bg-slate-50" aria-label="Notifikasi">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                    <span class="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-red-500"></span>
-                </button>
+                @include('admin.partials.notification-center', ['admin' => $admin])
 
-                <div class="flex items-center gap-2.5 rounded-full border border-slate-200 bg-slate-50 py-1 pl-1.5 pr-3">
-                    <span class="flex h-7 w-7 items-center justify-center rounded-full bg-[#009e91] text-[11px] font-bold uppercase text-white">
-                        {{ $adminInitials }}
-                    </span>
-                    <div class="hidden sm:block">
-                        <p class="text-xs font-bold leading-tight text-slate-900">{{ $adminName }}</p>
-                        <p class="text-[10px] leading-tight text-slate-400">Administrator</p>
-                    </div>
-                </div>
+                @include('admin.partials.admin-account-dropdown', ['admin' => $admin, 'subtitle' => 'Administrator'])
             </div>
         </header>
 
@@ -277,6 +264,8 @@
         modal.classList.add('flex');
     }
 
+    window.admOpenLogoutModal = openModal;
+
     function closeModal() {
         modal.classList.add('hidden');
         modal.classList.remove('flex');
@@ -338,6 +327,7 @@
     };
 }());
 </script>
+@include('admin.partials.profile-photo-modal', ['admin' => $admin])
 @stack('scripts')
 </body>
 </html>

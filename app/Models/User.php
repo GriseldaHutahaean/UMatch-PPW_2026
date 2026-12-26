@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable
 {
@@ -18,8 +19,9 @@ class User extends Authenticatable
     protected $primaryKey = 'user_id';
 
     protected $fillable = [
-        'nama', 'email', 'password', 'google_id', 'foto_profil', 'no_hp', 'status_akun',
-        'catatan_status', 'status_updated_at', 'status_updated_by', 'username_admin',
+        'nama', 'email', 'password', 'google_id', 'foto_profil', 'google_avatar',
+        'foto_profil_source', 'no_hp', 'status_akun', 'catatan_status',
+        'status_updated_at', 'status_updated_by', 'username_admin',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -108,6 +110,95 @@ class User extends Authenticatable
         }
 
         return mb_strtoupper(mb_substr($name, 0, 2));
+    }
+
+    /**
+     * Resolve the effective profile photo URL for the admin following priority:
+     * 1. Uploaded custom photo or selected built-in avatar
+     * 2. Connected Google profile photo
+     * 3. Null (triggers default initials avatar)
+     */
+    public function getAdminProfilePhotoUrl(): ?string
+    {
+        $source = $this->foto_profil_source;
+
+        if (in_array($source, ['default', 'none'], true)) {
+            return null;
+        }
+
+        if (filled($this->foto_profil)) {
+            $path = (string) $this->foto_profil;
+
+            if ($source === 'avatar' || str_starts_with($path, 'images/avatars/')) {
+                return asset($path);
+            }
+
+            if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+                return $path;
+            }
+
+            $disk = (string) config('umatch.admin_avatar_disk', 'public');
+            if (Storage::disk($disk)->exists($path)) {
+                return route('admin.profile.photo.show', [
+                    'user' => $this->getKey(),
+                    'v' => $this->updated_at?->timestamp ?? 1,
+                ]);
+            }
+        }
+
+        if (filled($this->google_avatar)) {
+            return (string) $this->google_avatar;
+        }
+
+        return null;
+    }
+
+    /**
+     * Return the effective source key for UI state ('uploaded', 'avatar', 'google', or 'default').
+     */
+    public function getAdminProfilePhotoSource(): string
+    {
+        $source = $this->foto_profil_source;
+
+        if (in_array($source, ['default', 'none'], true)) {
+            return 'default';
+        }
+
+        if (filled($this->foto_profil)) {
+            $path = (string) $this->foto_profil;
+
+            if ($source === 'avatar' || str_starts_with($path, 'images/avatars/')) {
+                return 'avatar';
+            }
+
+            if ($source === 'google' || str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+                return 'google';
+            }
+
+            $disk = (string) config('umatch.admin_avatar_disk', 'public');
+            if (Storage::disk($disk)->exists($path)) {
+                return 'uploaded';
+            }
+        }
+
+        if (filled($this->google_avatar)) {
+            return 'google';
+        }
+
+        return 'default';
+    }
+
+    /**
+     * Return a human-readable label for the active profile photo source.
+     */
+    public function getAdminProfilePhotoSourceLabel(): string
+    {
+        return match ($this->getAdminProfilePhotoSource()) {
+            'uploaded' => 'Foto Kustom',
+            'avatar' => 'Avatar Bawaan',
+            'google' => 'Foto Google',
+            default => 'Default Inisial',
+        };
     }
 
     protected function casts(): array

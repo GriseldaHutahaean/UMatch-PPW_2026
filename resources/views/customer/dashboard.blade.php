@@ -16,6 +16,23 @@
     @endforeach
 </section>
 
+@if (($activePromotions ?? collect())->isNotEmpty())
+<section class="mt-6 rounded-2xl border border-teal-100 bg-white p-4 shadow-sm sm:p-5">
+    <div class="flex items-center justify-between gap-2">
+        <div><p class="text-xs font-bold uppercase tracking-wider text-[#087d83]">Promo aktif</p><h2 class="mt-0.5 text-base font-extrabold">Penawaran spesial untuk kamu</h2></div>
+    </div>
+    <div class="mt-3 grid gap-3 sm:grid-cols-3">
+        @foreach ($activePromotions as $promo)
+            <div class="rounded-xl border border-slate-100 bg-teal-50/50 p-3.5">
+                <span class="inline-block rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#087d83]">{{ str_replace('_', ' ', $promo->jenis ?? 'promo') }}</span>
+                <p class="mt-2 font-extrabold text-slate-900">{{ $promo->judul }}</p>
+                <p class="mt-1 text-xs font-bold text-[#087d83]">Diskon {{ rtrim(rtrim(number_format((float) $promo->diskon, 2, ',', '.'), '0'), ',') }}% · s/d {{ $promo->tanggal_selesai?->format('d M Y') }}</p>
+            </div>
+        @endforeach
+    </div>
+</section>
+@endif
+
 <section class="mt-9">
     <div class="flex flex-wrap items-end justify-between gap-2"><div><p class="text-xs font-bold uppercase tracking-[.16em] text-[#087d83]">Dipilih dari katalog</p><h2 class="mt-1 text-xl font-extrabold">Produk terbaru</h2></div><a href="{{ route('customer.products.index') }}" class="text-sm font-bold text-[#087d83] hover:underline">Lihat semua</a></div>
     @if ($recentProducts->isEmpty())

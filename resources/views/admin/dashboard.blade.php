@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Dashboard — UMatch Admin Console</title>
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet">
@@ -19,6 +20,9 @@
             background-color: #0b2427 !important;
             background-image: none !important;
             border-color: rgba(255, 255, 255, 0.08) !important;
+            border-top: 0 !important;
+            top: 0 !important;
+            bottom: 0 !important;
             color: #ffffff !important;
         }
 
@@ -110,10 +114,10 @@
             <p class="px-3 pb-1 pt-4 text-[9px] font-bold uppercase tracking-widest text-slate-400">Platform</p>
             @foreach ([
                 ['label' => 'Moderasi Konten',       'route' => route('admin.content-moderation'), 'metric' => 'pending_content_moderation_formatted', 'count' => $metrics['pending_content_moderation'], 'formatted' => $metrics['pending_content_moderation_formatted']],
-                ['label' => 'Transaksi & Investasi', 'route' => null, 'metric' => null, 'count' => null, 'formatted' => null],
-                ['label' => 'Promosi',               'route' => null, 'metric' => null, 'count' => null, 'formatted' => null],
-                ['label' => 'Pengumuman',            'route' => null, 'metric' => null, 'count' => null, 'formatted' => null],
-                ['label' => 'Laporan Platform',      'route' => null, 'metric' => null, 'count' => null, 'formatted' => null],
+                ['label' => 'Transaksi & Investasi', 'route' => route('admin.transactions'),       'metric' => null, 'count' => null, 'formatted' => null],
+                ['label' => 'Promosi',               'route' => route('admin.promotions'),         'metric' => null, 'count' => null, 'formatted' => null],
+                ['label' => 'Pengumuman',            'route' => route('admin.announcements'),      'metric' => null, 'count' => null, 'formatted' => null],
+                ['label' => 'Laporan Platform',      'route' => route('admin.reports'),            'metric' => null, 'count' => null, 'formatted' => null],
             ] as $item)
                 @if ($item['route'] !== null)
                     <a href="{{ $item['route'] }}" class="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-slate-300 transition hover:bg-white/10 hover:text-white">
@@ -137,25 +141,19 @@
         </nav>
 
         {{-- Admin identity --}}
-        <div class="border-t border-white/10 p-4">
-            <div class="flex items-center gap-3">
-                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#009e91] text-sm font-bold uppercase text-white">
-                    {{ substr($admin->getAdminDisplayName(), 0, 2) }}
-                </span>
-                <div class="min-w-0">
-                    <p class="truncate text-sm font-bold text-white">{{ $admin->getAdminDisplayName() }}</p>
-                    <p class="text-[10px] font-medium text-slate-400">Super Administrator</p>
+        <div class="mt-auto border-t border-white/10 p-3">
+            <div class="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5">
+                @include('admin.partials.admin-avatar', [
+                    'admin' => $admin,
+                    'sizeClass' => 'h-9 w-9',
+                    'textClass' => 'text-xs',
+                    'ringClass' => 'ring-white/15',
+                ])
+                <div class="min-w-0 flex-1">
+                    <p class="truncate text-sm font-bold leading-tight text-white">{{ $admin->getAdminDisplayName() }}</p>
+                    <p class="mt-0.5 truncate text-[10px] font-medium leading-tight text-slate-300">Super Administrator</p>
                 </div>
             </div>
-            {{-- Logout trigger --}}
-            <button
-                type="button"
-                id="logout-trigger"
-                class="mt-3 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white"
-            >
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                Keluar dari Admin
-            </button>
         </div>
     </aside>
 
@@ -169,20 +167,9 @@
                 <h1 class="text-xl font-extrabold text-slate-900">Dashboard</h1>
             </div>
             <div class="flex items-center gap-3">
-                <button type="button" class="relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:bg-slate-50" aria-label="Notifications">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                    <span class="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-red-500"></span>
-                </button>
+                @include('admin.partials.notification-center', ['admin' => $admin])
 
-                <div class="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5">
-                    <span class="flex h-6 w-6 items-center justify-center rounded-full bg-[#009e91] text-[10px] font-bold uppercase text-white">
-                        {{ substr($admin->getAdminDisplayName(), 0, 2) }}
-                    </span>
-                    <div>
-                        <p class="text-xs font-bold text-slate-900">{{ $admin->getAdminDisplayName() }}</p>
-                        <p class="text-[10px] text-slate-400">Admin Internal</p>
-                    </div>
-                </div>
+                @include('admin.partials.admin-account-dropdown', ['admin' => $admin, 'subtitle' => 'Admin Internal'])
             </div>
         </header>
 
@@ -200,9 +187,12 @@
 
             {{-- Welcome banner --}}
             <div class="mb-6 flex items-center gap-3 rounded-xl border border-emerald-200 bg-white px-5 py-4 shadow-sm">
-                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-[#009e91] text-sm font-bold uppercase text-white">
-                    {{ substr($admin->getAdminDisplayName(), 0, 2) }}
-                </span>
+                @include('admin.partials.admin-avatar', [
+                    'admin' => $admin,
+                    'sizeClass' => 'h-10 w-10',
+                    'textClass' => 'text-sm',
+                    'ringClass' => 'ring-emerald-500/20',
+                ])
                 <div>
                     <p class="text-sm font-bold text-slate-900">Welcome back, {{ $admin->getAdminDisplayName() }}.</p>
                     <p class="text-xs text-slate-500">Role: <span class="font-semibold text-[#009e91]">Administrator</span> · {{ '@' . $admin->username_admin }}</p>
@@ -293,6 +283,8 @@
         modal.classList.add('flex');
     }
 
+    window.admOpenLogoutModal = openModal;
+
     function closeModal() {
         modal.classList.add('hidden');
         modal.classList.remove('flex');
@@ -365,6 +357,8 @@
     });
 }());
 </script>
+
+@include('admin.partials.profile-photo-modal', ['admin' => $admin])
 
 </body>
 </html>
