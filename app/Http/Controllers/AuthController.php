@@ -9,6 +9,7 @@ use App\Models\Role;
 use App\Models\UmkmDocument;
 use App\Models\UmkmProfile;
 use App\Models\User;
+use App\Services\AdminNotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -207,6 +208,15 @@ class AuthController extends Controller
                         'file_dokumen' => $documentPath,
                         'tanggal_unggah' => now(),
                     ]);
+
+                    app(AdminNotificationService::class)->notifyAdmins(
+                        jenis: 'umkm_kyb',
+                        judul: 'Pengajuan verifikasi UMKM baru',
+                        isi: "{$umkmProfile->nama_usaha} ({$user->nama}) mengajukan verifikasi usaha dan dokumen legalitas.",
+                        senderRole: 'umkm',
+                        targetUrl: route('admin.umkm-verification'),
+                        dedupeKey: 'umkm_kyb:'.$umkmProfile->getKey(),
+                    );
                 }
 
                 if ($selectedRole === 'investor') {
@@ -238,6 +248,15 @@ class AuthController extends Controller
                             'tanggal_unggah' => now(),
                         ]);
                     }
+
+                    app(AdminNotificationService::class)->notifyAdmins(
+                        jenis: 'kyc',
+                        judul: 'Antrean verifikasi KYC',
+                        isi: "{$user->nama} mengirim data KYC untuk diperiksa.",
+                        senderRole: 'investor',
+                        targetUrl: route('admin.investor-kyc'),
+                        dedupeKey: 'kyc:'.$user->getKey(),
+                    );
                 }
 
                 return $user;

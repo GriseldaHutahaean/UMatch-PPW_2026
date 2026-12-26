@@ -8,7 +8,7 @@ use App\Models\Product;
 use App\Models\Role;
 use App\Models\UmkmProfile;
 use App\Models\User;
-use App\Services\MidtransGateway;
+use App\Models\UserNotification;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -52,7 +52,21 @@ class CustomerCheckoutController extends Controller
         $profile = $user->customerProfile;
         abort_if($profile === null, 403);
 
-        $createdOrders = DB::transaction(function () use ($profile, $gateway, $validated): array {
+        if ($validated['hasil_simulasi'] === 'gagal') {
+            $notification = new UserNotification;
+            $notification->user_id = $user->getKey();
+            $notification->jenis = 'pembayaran';
+            $notification->judul = 'Pembayaran gagal';
+            $notification->isi = 'Pembayaran simulasi belum berhasil. Pesanan belum dibuat dan isi keranjang tetap tersimpan.';
+            $notification->status_baca = false;
+            $notification->waktu = now();
+            $notification->save();
+
+            return redirect()->route('customer.checkout.create')->withInput()
+                ->withErrors(['pembayaran' => 'Pembayaran simulasi gagal. Coba kembali atau pilih metode lain.']);
+        }
+
+        $createdOrders = DB::transaction(function () use ($profile, $user, $validated): array {
             $cart = $profile->cart()->lockForUpdate()->firstOrFail();
             $cartItems = $cart->items()->orderBy('product_id')->lockForUpdate()->get();
 

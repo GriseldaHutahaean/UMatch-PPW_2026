@@ -11,6 +11,15 @@ return [
         'nicolas' => ['name' => 'Nicolas', 'email' => 'nicolas@admin.umatch.internal'],
     ],
     'admin_seed_password' => env('ADMIN_SEED_PASSWORD'),
+    'admin_avatar_disk' => env('UMATCH_AVATAR_DISK', 'public'),
+    'admin_avatars' => [
+        ['id' => 'emerald-lead', 'label' => 'Emerald Lead', 'path' => 'images/avatars/admin/avatar-1.svg'],
+        ['id' => 'mint-strategist', 'label' => 'Mint Strategist', 'path' => 'images/avatars/admin/avatar-2.svg'],
+        ['id' => 'teal-guardian', 'label' => 'Teal Guardian', 'path' => 'images/avatars/admin/avatar-3.svg'],
+        ['id' => 'forest-analyst', 'label' => 'Forest Analyst', 'path' => 'images/avatars/admin/avatar-4.svg'],
+        ['id' => 'jade-curator', 'label' => 'Jade Curator', 'path' => 'images/avatars/admin/avatar-5.svg'],
+        ['id' => 'sage-director', 'label' => 'Sage Director', 'path' => 'images/avatars/admin/avatar-6.svg'],
+    ],
     'roles' => [
         'customer' => [
             'label' => 'Customer',

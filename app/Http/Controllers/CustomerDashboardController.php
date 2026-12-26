@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\Promotion;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -30,6 +31,7 @@ class CustomerDashboardController extends Controller
                 ->orderByDesc('product_id')->limit(4)->get(),
             'favoriteIds' => $profile?->favorites()->pluck('products.product_id') ?? collect(),
             'recentNotifications' => $user->customerNotifications()->orderByDesc('waktu')->limit(3)->get(),
+            'activePromotions' => Promotion::query()->activeForCustomers()->limit(3)->get(),
         ]);
     }
 }
