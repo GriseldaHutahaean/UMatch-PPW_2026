@@ -32,6 +32,7 @@
 
 <form method="POST" action="{{ $isEditing ? route('umkm.products.update', $product) : route('umkm.products.store') }}" enctype="multipart/form-data" class="space-y-5" data-product-form>
     @csrf
+    @if(isset($product) && $product->exists)<input type="hidden" name="stok_sebelumnya" value="{{ $product->jumlah_stok }}">@endif
     @if ($isEditing)
         @method('PUT')
     @endif

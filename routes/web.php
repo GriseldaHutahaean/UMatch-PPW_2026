@@ -24,8 +24,10 @@ use App\Http\Controllers\InvestorNotificationController;
 use App\Http\Controllers\InvestorPortfolioController;
 use App\Http\Controllers\InvestorProfileController;
 use App\Http\Controllers\InvestorUmkmController;
+use App\Http\Controllers\MidtransController;
 use App\Http\Controllers\OrderChatController;
 use App\Http\Controllers\SocialAuthController;
+use App\Http\Controllers\StoreSettingsController;
 use App\Http\Controllers\UmkmDashboardController;
 use App\Http\Controllers\UmkmNotificationController;
 use App\Http\Controllers\UmkmSearchController;
@@ -186,7 +188,12 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/investors', [UmkmDashboardController::class, 'investors'])->name('investors');
         Route::patch('/investors/{offer}', [UmkmDashboardController::class, 'updateInvestmentOffer'])->name('investors.update');
         Route::get('/reports', [UmkmDashboardController::class, 'reports'])->name('reports');
-        Route::get('/store', [UmkmDashboardController::class, 'store'])->name('store');
+        Route::get('/store', [StoreSettingsController::class, 'show'])->name('store');
+        Route::put('/store/settings/{section}', [StoreSettingsController::class, 'update'])->name('store.settings');
+        Route::get('/store/preview', [CustomerStoreController::class, 'preview'])->name('store.preview');
+        Route::get('/store/documents/{document}', [StoreSettingsController::class, 'document'])->name('store.document');
         Route::put('/store', [UmkmDashboardController::class, 'updateStore'])->name('store.update');
     });
 });
+
+Route::post('/payments/midtrans/notification', MidtransController::class)->name('midtrans.notification');

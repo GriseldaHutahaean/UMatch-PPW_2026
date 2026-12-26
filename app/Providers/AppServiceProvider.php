@@ -3,8 +3,11 @@
 namespace App\Providers;
 
 use App\Models\ConversationMessage;
+use App\Models\UmkmProfile;
+use App\Models\User;
 use App\Models\UserNotification;
 use Illuminate\Contracts\View\View as ViewContract;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\View\View as ViewInstance;
@@ -24,6 +27,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::define('manage-store', fn (User $user, UmkmProfile $shop): bool => $user->hasRole('umkm') && (int) $shop->user_id === (int) $user->getKey());
         View::composer('layouts.customer', function (ViewInstance $view): void {
             $user = auth()->user();
             $profile = $user?->customerProfile;

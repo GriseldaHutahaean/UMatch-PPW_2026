@@ -1,10 +1,12 @@
 <?php
 
 use App\Models\CustomerProfile;
+use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Role;
 use App\Models\UmkmProfile;
 use App\Models\User;
+use App\Services\MidtransGateway;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -13,6 +15,10 @@ uses(TestCase::class, RefreshDatabase::class);
 
 beforeEach(function (): void {
     $this->withoutVite();
+    config(['services.midtrans.server_key' => 'isolated-test-only']);
+    $this->mock(MidtransGateway::class)->allows('create')->andReturn((object) [
+        'token' => 'fixture', 'redirect_url' => 'https://example.test/snap',
+    ]);
 });
 
 function makeUmatchUser(string $roleName, string $email): User
@@ -138,7 +144,7 @@ it('adds updates and removes cart items while enforcing the current stock', func
     $this->assertDatabaseMissing('cart_items', ['cart_id' => $cart->getKey(), 'product_id' => $product->getKey()]);
 });
 
-it('creates one paid order per seller and deducts its stock exactly once', function (): void {
+it('creates one pending order per seller and deducts its stock exactly once', function (): void {
     $customer = makeUmatchCustomer();
     $firstSeller = makeUmatchSeller('first-seller@example.test')['profile'];
     $secondSeller = makeUmatchSeller('second-seller@example.test')['profile'];
@@ -161,11 +167,11 @@ it('creates one paid order per seller and deducts its stock exactly once', funct
     $this->assertDatabaseCount('orders', 2);
     $this->assertDatabaseCount('payments', 2);
     $this->assertDatabaseCount('order_items', 2);
-    $this->assertDatabaseHas('payments', ['metode' => 'transfer_bank', 'jumlah_bayar' => 50000, 'status_bayar' => 'berhasil']);
+    $this->assertDatabaseHas('payments', ['metode' => 'midtrans', 'jumlah_bayar' => 50000, 'status_bayar' => 'pending']);
     $this->assertDatabaseHas('products', ['product_id' => $firstProduct->getKey(), 'jumlah_stok' => 2]);
     $this->assertDatabaseHas('products', ['product_id' => $secondProduct->getKey(), 'jumlah_stok' => 5]);
     $this->assertDatabaseMissing('cart_items', ['cart_id' => $cartId]);
-    $this->assertDatabaseCount('notifications', 2);
+    $this->assertDatabaseCount('notifications', 0);
 });
 
 it('shows each checkout order only to its seller and synchronizes status with the customer', function (): void {
@@ -192,6 +198,16 @@ it('shows each checkout order only to its seller and synchronizes status with th
         'alamat_pengiriman' => 'Jl. Merdeka 1, Bandung',
     ])->assertRedirect();
 
+    foreach (Payment::all() as $payment) {
+        $payload = ['order_id' => $payment->gateway_order_id, 'gross_amount' => number_format($payment->jumlah_bayar, 2, '.', ''), 'status_code' => '200'];
+        $payload['signature_key'] = hash('sha512', $payload['order_id'].'200'.$payload['gross_amount'].config('services.midtrans.server_key'));
+        $this->app->make(MidtransGateway::class)->allows('status')->with($payload['order_id'])->andReturn((object) ($payload + ['transaction_status' => 'settlement', 'payment_type' => 'bank_transfer', 'transaction_id' => $payload['order_id']]));
+        $this->postJson(route('midtrans.notification'), [...$payload, 'signature_key' => str_repeat('0', 128)])->assertForbidden();
+        $this->postJson(route('midtrans.notification'), $payload)->assertNoContent();
+        $this->postJson(route('midtrans.notification'), $payload)->assertNoContent();
+    }
+    $this->assertDatabaseCount('financial_transactions', 2);
+    $this->assertDatabaseCount('notifications', 4);
     $firstOrder = $firstSeller['profile']->orders()->firstOrFail();
     $secondOrder = $secondSeller['profile']->orders()->firstOrFail();
     $this->assertDatabaseHas('orders', [
@@ -259,7 +275,9 @@ it('shows each checkout order only to its seller and synchronizes status with th
         ->assertSee('Diproses');
 });
 
-it('keeps the cart and creates a notification when simulated payment fails', function (): void {
+it('keeps the cart without reserving stock when Snap is unavailable', function (): void {
+    $this->app->forgetInstance(MidtransGateway::class);
+    config(['services.midtrans.server_key' => null]);
     $customer = makeUmatchCustomer();
     $seller = makeUmatchSeller('seller@example.test')['profile'];
     $product = makeUmatchProduct($seller);
@@ -272,13 +290,13 @@ it('keeps the cart and creates a notification when simulated payment fails', fun
         'metode' => 'transfer_bank',
         'hasil_simulasi' => 'gagal',
         'alamat_pengiriman' => 'Jl. Merdeka 1, Bandung',
-    ])->assertRedirect(route('customer.checkout.create'))
+    ])->assertRedirect()
         ->assertSessionHasErrors('pembayaran');
 
     $this->assertDatabaseCount('orders', 0);
     $this->assertDatabaseCount('payments', 0);
     $this->assertDatabaseHas('cart_items', ['cart_id' => $cartId, 'product_id' => $product->getKey(), 'jumlah' => 1]);
-    $this->assertDatabaseHas('notifications', ['user_id' => $customer->getKey(), 'jenis' => 'pembayaran']);
+    $this->assertDatabaseCount('notifications', 0);
 });
 
 it('adds and removes a product from only the signed-in customer favorites', function (): void {
@@ -382,4 +400,42 @@ it('denies the customer dashboard to users without the customer role', function 
     $umkmUser = makeUmatchUser('umkm', 'umkm-only@example.test');
 
     $this->actingAs($umkmUser)->get(route('customer.dashboard'))->assertForbidden();
+});
+
+it('applies verified payment outcomes without duplicate stock or income', function (string $remote, string $local, int $stock): void {
+    $buyer = makeUmatchCustomer();
+    $product = makeUmatchProduct(makeUmatchSeller('seller@example.test')['profile'], 'Barang', 2);
+    $this->actingAs($buyer)->post(route('customer.cart.store', $product), ['jumlah' => 2]);
+    $form = ['alamat_pengiriman' => 'Bandung', 'total' => 1];
+    $this->post(route('customer.checkout.store'), $form)->assertRedirect('https://example.test/snap');
+    $this->post(route('customer.checkout.store'), $form)->assertSessionHasErrors('cart');
+    $payment = Payment::sole();
+    expect((int) $payment->jumlah_bayar)->toBe(50000);
+    $this->actingAs(makeUmatchCustomer('other@example.test'))->get(route('customer.orders.show', $payment->order_id))->assertNotFound();
+    $payload = ['order_id' => $payment->gateway_order_id, 'gross_amount' => '50000.00', 'status_code' => '200'];
+    $payload['signature_key'] = hash('sha512', $payload['order_id'].'20050000.00'.config('services.midtrans.server_key'));
+    $this->app->make(MidtransGateway::class)->allows('status')->andReturn((object) ($payload + ['transaction_status' => $remote, 'payment_type' => 'qris', 'transaction_id' => 'sandbox-event']));
+    $this->postJson(route('midtrans.notification'), $payload)->assertNoContent();
+    $this->postJson(route('midtrans.notification'), $payload)->assertNoContent();
+    expect($payment->refresh()->status_bayar)->toBe($local)
+        ->and((int) $product->refresh()->jumlah_stok)->toBe($stock);
+    $this->assertDatabaseCount('financial_transactions', $local === 'berhasil' ? 1 : 0);
+})->with([
+    ['pending', 'pending', 0], ['settlement', 'berhasil', 0], ['cancel', 'dibatalkan', 2],
+    ['expire', 'kedaluwarsa', 2], ['deny', 'gagal', 2],
+]);
+
+it('rejects checkout if another customer has reserved the last unit', function (): void {
+    $first = makeUmatchCustomer();
+    $second = makeUmatchCustomer('second@example.test');
+    $product = makeUmatchProduct(makeUmatchSeller('seller@example.test')['profile'], 'Unit terakhir', 1);
+    foreach ([$first, $second] as $buyer) {
+        $this->actingAs($buyer)->post(route('customer.cart.store', $product), ['jumlah' => 1])->assertRedirect();
+    }
+    $form = ['alamat_pengiriman' => 'Bandung'];
+    $this->actingAs($first)->post(route('customer.checkout.store'), $form)->assertRedirect('https://example.test/snap');
+    $this->actingAs($second)->post(route('customer.checkout.store'), $form)->assertSessionHasErrors('cart');
+    $this->assertDatabaseCount('orders', 1);
+    $this->assertDatabaseCount('payments', 1);
+    expect((int) $product->refresh()->jumlah_stok)->toBe(0);
 });

@@ -28,13 +28,33 @@ class UmkmProfile extends Model
         'catatan_verifikasi',
     ];
 
+    protected $hidden = ['bank_details', 'store_settings'];
+
     protected function casts(): array
     {
         return [
+            'bank_details' => 'encrypted:array',
+            'store_settings' => 'array',
             'terima_investasi' => 'boolean',
             'submitted_at' => 'datetime',
             'reviewed_at' => 'datetime',
         ];
+    }
+
+    public function isOpenForCheckout(): bool
+    {
+        $ops = $this->store_settings['operasional'] ?? [];
+        if (($ops['status'] ?? 'Buka') !== 'Buka') {
+            return false;
+        }
+        if (empty($ops['jam'])) {
+            return true;
+        }
+        $local = now($ops['zona'] ?? 'Asia/Jakarta');
+        $day = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'][$local->isoWeekday() - 1];
+        $hours = $ops['jam'][$day] ?? [];
+
+        return ! empty($hours['aktif']) && $local->format('H:i') >= $hours['buka'] && $local->format('H:i') < $hours['tutup'];
     }
 
     public function user(): BelongsTo

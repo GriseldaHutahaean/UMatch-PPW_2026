@@ -37,7 +37,7 @@
                         <span class="rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-xs font-semibold text-[#10B981]">Terverifikasi</span>
                     </div>
                     <h2 class="mt-4 truncate text-base font-bold text-gray-900">{{ $umkm->nama_usaha }}</h2>
-                    <p class="mt-1 text-xs text-gray-400">{{ $umkm->kategori_usaha }}@if ($umkm->alamat_usaha) <span aria-hidden="true">•</span> {{ $umkm->alamat_usaha }}@endif</p>
+                    <p class="mt-1 text-xs text-gray-400">{{ $umkm->kategori_usaha }}@if ($umkm->store_settings['alamat']['lokasi_publik']??false) <span aria-hidden="true">•</span> {{ $umkm->store_settings['alamat']['kota']??'' }}@endif</p>
                     <p class="mt-3 text-xs text-gray-400">Omzet bulan ini</p>
                     <p class="mt-0.5 text-sm font-semibold text-gray-900">{{ $umkm->monthly_revenue === null ? 'Belum ada data transaksi' : 'Rp '.number_format((float) $umkm->monthly_revenue, 0, ',', '.') }}</p>
                     <p class="mt-3 line-clamp-3 text-sm text-gray-600">{{ $umkm->deskripsi ?: 'Belum ada deskripsi usaha.' }}</p>

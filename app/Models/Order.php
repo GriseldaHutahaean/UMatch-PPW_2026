@@ -25,7 +25,7 @@ class Order extends Model
     {
         $transitions = [
             'baru' => ['diproses', 'dibatalkan'],
-            'diproses' => ['dikirim', 'dibatalkan'],
+            'diproses' => ['dikirim', 'selesai', 'dibatalkan'],
             'dikirim' => ['selesai'],
             'selesai' => [],
             'dibatalkan' => [],

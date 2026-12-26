@@ -14,7 +14,9 @@
 <details class="relative">
     <summary class="flex cursor-pointer list-none items-center gap-2 rounded-full border border-slate-200 bg-white py-1 pl-1 pr-2 transition hover:border-emerald-200 hover:bg-emerald-50/60 sm:pr-3">
         <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-emerald-700 text-sm font-extrabold text-white">
-            @if ($profileUser?->foto_profil)
+            @if ($role === 'umkm' && $profileUser?->umkmProfile)
+                <x-store-logo :store="$profileUser->umkmProfile" class="size-full"/>
+            @elseif ($profileUser?->foto_profil)
                 <img src="{{ asset('storage/'.$profileUser->foto_profil) }}" alt="Foto profil {{ $profileUser->nama }}" class="h-full w-full object-cover">
             @else
                 {{ mb_strtoupper(mb_substr($profileUser?->nama ?? 'U', 0, 1)) }}

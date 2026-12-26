@@ -148,6 +148,10 @@ class UmkmDashboardController extends Controller
         try {
             $storedPhoto = $request->file('foto')?->store('products', 'public');
             DB::transaction(function () use ($product, $validated, $pricing, $pricingInput, $salePrice, $storedPhoto, $request): void {
+                $locked = Product::whereKey($product->getKey())->lockForUpdate()->firstOrFail();
+                if (isset($validated['stok_sebelumnya']) && (int) $validated['stok_sebelumnya'] !== (int) $locked->jumlah_stok) {
+                    throw ValidationException::withMessages(['jumlah_stok' => 'Stok berubah sejak formulir dibuka. Muat ulang sebelum menyimpan.']);
+                }
                 $photo = $storedPhoto;
                 if ($photo === null && ! $request->boolean('hapus_foto')) {
                     $photo = $product->foto;
@@ -247,6 +251,7 @@ class UmkmDashboardController extends Controller
 
         $orders = $profile->orders()
             ->with([
+                'payment',
                 'customerProfile.user',
                 'items' => function (Relation $query) use ($profile): void {
                     $query->whereHas('product', fn (Builder $productQuery): Builder => $productQuery
@@ -289,6 +294,10 @@ class UmkmDashboardController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
+            if ($validated['status_pesanan'] === 'dibatalkan' && $ownedOrder->payment()->whereNotNull('gateway_order_id')->where('status_bayar', 'berhasil')->exists()) {
+                throw ValidationException::withMessages(['status_pesanan' => 'Pembayaran terverifikasi tidak dapat dibatalkan tanpa pengembalian dana.']);
+            }
+
             if (! $ownedOrder->canTransitionTo($validated['status_pesanan'])) {
                 throw ValidationException::withMessages([
                     'status_pesanan' => 'Transisi status pesanan tidak diizinkan.',
@@ -317,6 +326,13 @@ class UmkmDashboardController extends Controller
 
             $ownedOrder->status_pesanan = $validated['status_pesanan'];
             $ownedOrder->save();
+            if ($ownedOrder->status_pesanan === 'selesai') {
+                $paid = $ownedOrder->payment()->where('status_bayar', 'berhasil')->lockForUpdate()->first();
+                if ($paid && ! DB::table('financial_transactions')->where('payment_id', $paid->getKey())->exists()) {
+                    $category = FinancialCategory::firstOrCreate(['jenis' => 'pemasukan', 'nama_kategori' => 'Penjualan']);
+                    DB::table('financial_transactions')->insert(['payment_id' => $paid->getKey(), 'umkm_profile_id' => $profile->getKey(), 'fin_category_id' => $category->getKey(), 'jenis' => 'pemasukan', 'nominal' => $paid->jumlah_bayar, 'tanggal' => $paid->tanggal_bayar ?? today(), 'deskripsi' => 'Penjualan pesanan #'.$ownedOrder->getKey()]);
+                }
+            }
 
             $customerUserId = $ownedOrder->customerProfile()->value('user_id');
             if ($customerUserId !== null) {
@@ -417,7 +433,7 @@ class UmkmDashboardController extends Controller
             $insights[] = ['tone' => 'blue', 'title' => 'Pos terbesar: '.$largestExpense['label'], 'body' => 'Pos ini menyumbang Rp '.number_format($largestExpense['total'], 0, ',', '.').' dari total pengeluaran periode ini.'];
         }
 
-        return view('umkm.management', compact('income', 'expense', 'cashFlow', 'expenseDistribution', 'transactions', 'categories', 'insights') + ['page' => 'finance', 'title' => 'Keuangan', 'subtitle' => 'Catatan kas usaha kamu', 'balance' => $income - $expense, 'from' => $from->toDateString(), 'to' => $to->toDateString()]);
+        return view('umkm.management', compact('income', 'expense', 'cashFlow', 'expenseDistribution', 'transactions', 'categories', 'insights') + ['page' => 'finance', 'title' => 'Keuangan', 'subtitle' => 'Catatan internal usaha. Penjualan Sandbox bukan dana yang dicairkan ke rekening.', 'balance' => $income - $expense, 'from' => $from->toDateString(), 'to' => $to->toDateString()]);
     }
 
     public function storeTransaction(Request $request): RedirectResponse
@@ -523,19 +539,6 @@ class UmkmDashboardController extends Controller
         ]);
     }
 
-    public function store(): View
-    {
-        $profile = Auth::user()->umkmProfile;
-        abort_unless($profile, 403, 'Profil UMKM belum tersedia.');
-
-        return view('umkm.management', [
-            'page' => 'store',
-            'title' => 'Profil Toko',
-            'subtitle' => 'Kelola identitas dan informasi toko kamu',
-            'profile' => $profile->loadMissing('user'),
-        ]);
-    }
-
     public function updateStore(Request $request): RedirectResponse
     {
         $profile = $request->user()->umkmProfile;
@@ -548,6 +551,9 @@ class UmkmDashboardController extends Controller
             'alamat_usaha' => ['nullable', 'string', 'max:2000'],
             'kontak_usaha' => ['nullable', 'string', 'max:255'],
         ]);
+        if ($profile->nama_usaha !== $validated['nama_usaha'] && ($profile->documents()->exists() || in_array($profile->status_verifikasi, ['verified', 'disetujui'], true))) {
+            $validated += ['status_verifikasi' => 'pending', 'submitted_at' => now(), 'reviewed_at' => null, 'reviewed_by' => null];
+        }
         $profile->update($validated);
 
         return redirect()->route('umkm.store')->with('success', 'Informasi toko berhasil diperbarui.');

@@ -28,6 +28,7 @@ class UpdateProductRequest extends FormRequest
             'nama_produk' => ['required', 'string', 'max:255'],
             'category_id' => ['required', 'integer', Rule::exists('product_categories', 'category_id')],
             'deskripsi' => ['nullable', 'string', 'max:2000'],
+            'stok_sebelumnya' => ['sometimes', 'integer', 'min:0'],
             'jumlah_stok' => ['required', 'integer', 'min:0', 'max:4294967295'],
             'satuan' => ['required', Rule::in(['pcs', 'pack', 'kg', 'botol', 'lainnya'])],
             'berat_bersih' => ['required', 'numeric', 'min:0.0001', 'max:9999999999999.9999'],

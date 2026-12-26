@@ -192,7 +192,9 @@ it('shows whether a verified UMKM is open for funding', function (): void {
 it('filters the explore page by search keyword and category', function (): void {
     $user = createUserWithRole('investor', 'filter@example.test');
     createUmkmProfile('Dapur Batak', 'Makanan', 'verified', true, 'Balige');
-    createUmkmProfile('Tenun Ulos', 'Kerajinan', 'verified', true, 'Sibolga');
+    $publicStore = createUmkmProfile('Tenun Ulos', 'Kerajinan', 'verified', true, 'Alamat privat');
+    $publicStore->store_settings = ['alamat' => ['kota' => 'Sibolga', 'lokasi_publik' => '1']];
+    $publicStore->save();
 
     $this->actingAs($user)
         ->get(route('investor.explore', ['q' => 'Sibolga']))

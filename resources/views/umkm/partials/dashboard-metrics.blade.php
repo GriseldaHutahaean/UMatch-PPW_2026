@@ -51,6 +51,20 @@
 
     <section class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:p-6">
         <div>
+            <h2 class="text-base font-bold">Ringkasan pesanan</h2>
+            <dl class="my-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                @foreach (['menunggu_pembayaran'=>'Menunggu pembayaran','baru'=>'Masuk','diproses'=>'Diproses','selesai'=>'Selesai'] as $key=>$label)
+                    <div><dt class="text-xs text-slate-600">{{ $label }}</dt><dd class="font-bold">{{ $dashboard['orderCounts']->get($key,0) }}</dd></div>
+                @endforeach
+            </dl>
+            @foreach ($dashboard['periodSales'] as $label=>$periods)
+                <details class="mb-3 rounded-xl bg-emerald-50 p-3">
+                    <summary class="cursor-pointer font-semibold">Omzet {{ $label }}</summary>
+                    @foreach ($periods as $period=>$amount)
+                        <div class="mt-2 grid grid-cols-[6rem_1fr] gap-2 text-xs"><span>{{ $period }}</span><div>Rp {{ number_format($amount,0,',','.') }}<div class="h-2 rounded bg-emerald-600" style="width: {{ max($periods) ? $amount/max($periods)*100 : 0 }}%"></div></div></div>
+                    @endforeach
+                </details>
+            @endforeach
             <h2 class="text-base font-bold">Produk Terlaris</h2>
             <p class="mt-1 text-xs text-slate-400">Diurutkan dari jumlah unit pada pesanan yang telah dibayar</p>
         </div>

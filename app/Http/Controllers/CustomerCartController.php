@@ -36,13 +36,14 @@ class CustomerCartController extends Controller
         abort_if($profile === null, 403);
 
         DB::transaction(function () use ($profile, $product, $quantity): void {
+            $cart = $profile->cart()->firstOrCreate([], ['tanggal_dibuat' => now()]);
+            $cart = $profile->cart()->lockForUpdate()->firstOrFail();
             $lockedProduct = Product::query()->whereKey($product->getKey())->lockForUpdate()->firstOrFail();
 
             if (! Product::query()->availableForCustomers()->whereKey($lockedProduct->getKey())->exists()) {
                 throw ValidationException::withMessages(['product' => 'Produk ini sudah tidak tersedia.']);
             }
 
-            $cart = $profile->cart()->firstOrCreate([], ['tanggal_dibuat' => now()]);
             $existingItem = $cart->items()->where('product_id', $lockedProduct->getKey())->first();
             $newQuantity = ($existingItem?->jumlah ?? 0) + $quantity;
 
@@ -66,7 +67,7 @@ class CustomerCartController extends Controller
         abort_if($profile === null, 403);
 
         DB::transaction(function () use ($profile, $product, $validated): void {
-            $cart = $profile->cart()->firstOrFail();
+            $cart = $profile->cart()->lockForUpdate()->firstOrFail();
             abort_unless($cart->items()->where('product_id', $product->getKey())->exists(), 404);
             $lockedProduct = Product::query()->whereKey($product->getKey())->lockForUpdate()->firstOrFail();
 

@@ -15,6 +15,16 @@ class CustomerStoreController extends Controller
     {
         abort_unless(in_array(mb_strtolower($umkm->status_verifikasi), ['verified', 'disetujui'], true), 404);
 
+        return $this->storefront($request, $umkm);
+    }
+
+    public function preview(Request $request): View
+    {
+        return $this->storefront($request, $request->user()->umkmProfile()->firstOrFail());
+    }
+
+    private function storefront(Request $request, UmkmProfile $umkm): View
+    {
         $products = $umkm->products()
             ->published()
             ->where('jumlah_stok', '>', 0)

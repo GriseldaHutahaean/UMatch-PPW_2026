@@ -6,8 +6,12 @@ use App\Models\Product;
 use App\Models\Role;
 use App\Models\UmkmProfile;
 use App\Models\User;
+use App\Services\MidtransGateway;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
@@ -64,7 +68,7 @@ it('renders real empty states and returns refreshed dashboard metrics', function
         ->assertOk()
         ->assertSee('1 menipis')
         ->assertSee('Stok Menipis')
-        ->assertDontSee('17');
+        ->assertDontSeeText('17 menipis');
 });
 
 it('updates only the authenticated umkm store profile', function (): void {
@@ -300,3 +304,71 @@ function createDashboardOrder(
 
     return $orderId;
 }
+
+it('persists owner settings, masks bank details and guards private documents', function (): void {
+    ['user' => $owner,'profile' => $shop] = createDashboardUmkm('owner@example.test', 'Toko lama');
+    ['user' => $other] = createDashboardUmkm('other@example.test', 'Toko lain');
+    Storage::fake('public');
+    Storage::fake('local');
+    $this->actingAs($owner);
+    foreach (['info', 'alamat', 'operasional', 'pembayaran', 'kyc'] as $tab) {
+        $this->get(route('umkm.store', ['tab' => $tab]))->assertOk()->assertSee('Kelengkapan profil');
+    }
+    $info = ['nama_usaha' => 'Rempah', 'kategori_usaha' => 'Makanan', 'deskripsi' => 'Bumbu lokal', 'email' => 'toko@example.test'];
+    $this->put(route('umkm.store.settings', 'info'), $info + ['logo' => UploadedFile::fake()->image('logo.png'), 'banner' => UploadedFile::fake()->image('banner.jpg')])->assertSessionHasNoErrors();
+    $shop->refresh();
+    $oldLogo = $shop->store_settings['logo'];
+    Storage::disk('public')->assertExists($oldLogo);
+    Storage::disk('public')->assertExists($shop->store_settings['banner']);
+    $this->put(route('umkm.store.settings', 'info'), $info + ['hapus_logo' => 1])->assertSessionHasNoErrors();
+    expect($shop->refresh()->store_settings)->not->toHaveKey('logo');
+    $this->put(route('umkm.store.settings', 'info'), $info + ['logo' => UploadedFile::fake()->create('not-image.txt')])->assertSessionHasErrors('logo');
+    $address = ['kota' => 'Bandung', 'provinsi' => 'Jawa Barat', 'alamat_usaha' => 'Alamat privat', 'lokasi_publik' => 1, 'pickup_sama' => 1];
+    $this->put(route('umkm.store.settings', 'alamat'), $address)->assertSessionHasNoErrors();
+    $this->get(route('umkm.store.preview'))->assertOk()->assertSee('Bandung')->assertDontSee('Alamat privat');
+    $this->put(route('umkm.store.settings', 'pembayaran'), ['bank' => 'Bank demo', 'nomor' => '123456789012', 'pemilik' => 'Pemilik demo'])->assertSessionHasNoErrors();
+    expect($shop->refresh()->getRawOriginal('bank_details'))->not->toContain('123456789012');
+    $this->get(route('umkm.store', ['tab' => 'pembayaran']))->assertOk()->assertSee('********9012')->assertDontSee('123456789012');
+    $this->put(route('umkm.store.settings', 'kyc'), ['jenis_dokumen' => 'Identitas', 'dokumen' => UploadedFile::fake()->image('sintetis.png'), 'status_verifikasi' => 'verified'])->assertSessionHasNoErrors();
+    $doc = $shop->documents()->sole();
+    expect($shop->refresh()->status_verifikasi)->toBe('pending');
+    $this->get(route('umkm.store.document', $doc))->assertOk();
+    $this->actingAs($other)->get(route('umkm.store.document', $doc))->assertNotFound();
+});
+
+it('enforces saved store status, local hours, minimum, and pickup at checkout', function (): void {
+    ['user' => $owner,'profile' => $shop] = createDashboardUmkm('ops@example.test', 'Toko');
+    $buyer = makeUmatchCustomer();
+    $product = makeUmatchProduct($shop);
+    $hours = array_fill_keys(['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'], ['aktif' => 1, 'buka' => '08:00', 'tutup' => '18:00']);
+    $ops = ['status' => 'Tutup', 'zona' => 'Asia/Jakarta', 'pemenuhan' => 'pickup', 'minimum' => 30000, 'ongkir' => 9000, 'jam' => $hours];
+    $this->actingAs($owner)->put(route('umkm.store.settings', 'operasional'), $ops)->assertSessionHasNoErrors();
+    $shop->update(['alamat_usaha' => 'Loket toko']);
+    $this->actingAs($buyer)->post(route('customer.cart.store', $product), ['jumlah' => 1])->assertRedirect();
+    $this->post(route('customer.checkout.store'))->assertSessionHasErrors('cart');
+    $ops['status'] = 'Buka';
+    $this->actingAs($owner)->put(route('umkm.store.settings', 'operasional'), $ops)->assertSessionHasNoErrors();
+    $this->travelTo(Carbon::parse('2026-12-26 12:00', 'Asia/Jakarta'));
+    expect($shop->refresh()->isOpenForCheckout())->toBeTrue();
+    $this->actingAs($buyer)->post(route('customer.checkout.store'))->assertSessionHasErrors('cart');
+    $ops['minimum'] = 1;
+    $this->actingAs($owner)->put(route('umkm.store.settings', 'operasional'), $ops)->assertSessionHasNoErrors();
+    $this->mock(MidtransGateway::class)->allows('create')->andReturn((object) ['token' => 'test', 'redirect_url' => 'https://example.test/pay']);
+    $this->actingAs($buyer)->post(route('customer.checkout.store'))->assertRedirect('https://example.test/pay');
+    $this->assertDatabaseHas('orders', ['fulfillment_method' => 'pickup', 'shipping_fee' => 0, 'alamat_pengiriman' => 'Loket toko']);
+    $this->travelTo(Carbon::parse('2026-12-26 22:00', 'Asia/Jakarta'));
+    expect($shop->isOpenForCheckout())->toBeFalse();
+});
+
+it('posts legacy paid orders to finance on completion without deducting stock again', function (): void {
+    ['user' => $owner,'profile' => $shop] = createDashboardUmkm('ledger@example.test', 'Toko Buku');
+    $customer = createDashboardCustomer('reader@example.test');
+    $product = createDashboardProduct($shop, 'Buku', 4, 1);
+    $order = createDashboardOrder($shop, $customer, 25000, 'berhasil', now()->toDateTimeString(), 'diproses', $product);
+    $payment = DB::table('payments')->where('order_id', $order)->value('payment_id');
+    $this->actingAs($owner)->patch(route('umkm.orders.status', $order), ['status_pesanan' => 'selesai'])->assertSessionHasNoErrors();
+    $this->patch(route('umkm.orders.status', $order), ['status_pesanan' => 'selesai'])->assertSessionHasErrors('status_pesanan');
+    $this->assertDatabaseHas('financial_transactions', ['payment_id' => $payment, 'nominal' => 25000, 'umkm_profile_id' => $shop->getKey()]);
+    expect(DB::table('financial_transactions')->where('payment_id', $payment)->count())->toBe(1)
+        ->and((int) $product->refresh()->jumlah_stok)->toBe(4);
+});

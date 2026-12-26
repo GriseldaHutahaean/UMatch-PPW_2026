@@ -1,0 +1,94 @@
+@php
+    $tabs=['info'=>'Informasi Toko','alamat'=>'Alamat & Lokasi','operasional'=>'Operasional','pembayaran'=>'Pembayaran','kyc'=>'Verifikasi KYC'];
+    $sectionData=$settings[$tab]??[];
+    $verificationLabel=match(strtolower($profile->status_verifikasi??'')){
+        'verified','disetujui','terverifikasi'=>'Terverifikasi',
+        'rejected','ditolak'=>'Ditolak',
+        'revision_required','perlu_perbaikan'=>'Perlu perbaikan',
+        default=>$profile->submitted_at || $profile->documents->isNotEmpty()?'Menunggu verifikasi':'Belum diajukan',
+    };
+@endphp
+<style>
+.store-fields label{display:block;font-size:.875rem;font-weight:600;color:#334155}.store-fields input:not([type=checkbox]):not([type=hidden]),.store-fields textarea,.store-fields select{width:100%;margin-top:.35rem;padding:.65rem;border:1px solid #cbd5e1;border-radius:.65rem;background:white;color:#0f172a}.store-fields :is(input,textarea,select):focus-visible{outline:2px solid #059669}.store-fields output{display:block;text-align:right;color:#64748b;font-size:.75rem}
+</style>
+<section class="overflow-hidden rounded-3xl border border-emerald-100 bg-white/95 shadow-sm">
+    <div class="relative h-20 bg-gradient-to-r from-emerald-900 via-emerald-700 to-teal-400">
+        @if ($settings['banner']??null)<img src="{{ Storage::disk(config('filesystems.store_media'))->url($settings['banner']) }}" class="size-full object-cover" alt="" onerror="this.hidden=true">@endif
+    </div>
+    <div class="grid gap-5 p-5 md:grid-cols-[1fr_auto]">
+        <div class="flex min-w-0 gap-4"><x-store-logo :store="$profile" class="size-16 text-2xl"/><div class="min-w-0">
+            <h2 class="break-words text-xl font-bold">{{ $profile->nama_usaha }}</h2><p>{{ $profile->user->nama }} · {{ $profile->kategori_usaha }}</p>
+            <p class="text-sm text-slate-600">{{ $settings['alamat']['kota']??'Lokasi belum diisi' }} · {{ $settings['operasional']['status']??'Buka' }} · <span class="rounded-full bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-900">{{ $verificationLabel }}</span></p>
+            @if($profile->user->created_at)<small>Bergabung {{ $profile->user->created_at->format('d/m/Y') }}</small>@endif
+        </div></div>
+        <div class="flex flex-wrap items-center gap-4 text-sm font-bold text-emerald-800"><a href="{{ route('umkm.store',['tab'=>'info']) }}#store-form">Edit profil</a><a href="{{ route('umkm.store.preview') }}">Lihat toko →</a></div>
+        <div><strong>Kelengkapan profil {{ $completion }}%</strong><progress class="block w-full accent-emerald-600" value="{{ $completion }}" max="100"></progress>
+        @if ($missing)<a class="text-sm text-emerald-800" href="{{ route('umkm.store',['tab'=>$missing[0]]) }}#store-form">Lengkapi sekarang: {{ $tabs[$missing[0]] }}</a>@endif</div>
+        <p class="text-sm">{{ $activeProducts }} produk aktif · {{ $sold }} terjual<br>Rating: belum ada · 0 ulasan</p>
+    </div>
+</section>
+@if($profile->catatan_verifikasi)<p role="status" class="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Catatan verifikasi: {{ $profile->catatan_verifikasi }}</p>@endif
+<nav class="flex flex-wrap gap-2" aria-label="Pengaturan toko">@foreach ($tabs as $key=>$label)
+<a href="{{ route('umkm.store',['tab'=>$key]) }}" @if($key===$tab) aria-current="page" @endif class="rounded-xl px-4 py-2 text-sm font-bold {{ $key===$tab?'bg-emerald-700 text-white':'bg-white text-slate-700' }}">{{ $label }}</a>@endforeach</nav>
+<form id="store-form" method="POST" action="{{ route('umkm.store.settings',$tab) }}" enctype="multipart/form-data" class="store-fields rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm" onsubmit="if(this.dataset.confirm && !confirm(this.dataset.confirm))return false;const btn=this.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Menyimpan…'" @if(in_array($tab,['kyc','pembayaran'])) data-confirm="Simpan perubahan {{ $tabs[$tab] }}?" @endif>
+@csrf @method('PUT')
+<h2 class="mb-4 text-lg font-bold">{{ $tabs[$tab] }}</h2>
+@if ($errors->any())<div role="alert" class="mb-4 rounded-xl bg-red-50 p-3 text-red-800">{{ $errors->first() }}</div>@endif
+<div class="grid gap-4 md:grid-cols-2">
+@if ($tab==='info')
+@foreach (['logo'=>'Logo (2 MB)','banner'=>'Banner (5 MB)'] as $key=>$label)<label>{{ $label }}<input type="file" name="{{ $key }}" accept="image/jpeg,image/png,image/webp" onchange="const img=this.nextElementSibling;if(this.files[0]){img.src=URL.createObjectURL(this.files[0]);img.hidden=false}"><img hidden alt="Pratinjau" class="mt-2 h-16 rounded object-cover">@if($settings[$key]??null)<input type="checkbox" name="hapus_{{ $key }}" value="1"> Hapus gambar @endif</label>@endforeach
+<label>Nama toko<input type="text" name="nama_usaha" value="{{ old('nama_usaha', $sectionData['nama_usaha'] ?? $profile->nama_usaha) }}">@error('nama_usaha')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Kategori usaha<select name="kategori_usaha">@foreach ($categories as $option)<option @selected(old('kategori_usaha', $sectionData['kategori_usaha'] ?? $profile->kategori_usaha) == $option)>{{ $option }}</option>@endforeach</select>@error('kategori_usaha')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Deskripsi<textarea name="deskripsi" maxlength="5000" oninput="this.nextElementSibling.value=this.value.length+' / 5000'">{{ old('deskripsi', $sectionData['deskripsi'] ?? $profile->deskripsi) }}</textarea><output>{{ mb_strlen(old('deskripsi',$profile->deskripsi ?? '')) }} / 5000</output>@error('deskripsi')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Tahun berdiri<input type="number" name="tahun" value="{{ old('tahun', $sectionData['tahun'] ?? $profile->tahun) }}">@error('tahun')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Skala usaha<select name="skala">@foreach (['','Mikro','Kecil','Menengah'] as $option)<option @selected(old('skala', $sectionData['skala'] ?? $profile->skala) == $option)>{{ $option }}</option>@endforeach</select>@error('skala')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>WhatsApp bisnis<input type="tel" name="kontak_usaha" value="{{ old('kontak_usaha', $sectionData['kontak_usaha'] ?? $profile->kontak_usaha) }}">@error('kontak_usaha')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Email bisnis<input type="email" name="email" value="{{ old('email', $sectionData['email'] ?? $profile->email) }}">@error('email')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Instagram<input type="text" name="instagram" value="{{ old('instagram', $sectionData['instagram'] ?? $profile->instagram) }}">@error('instagram')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Website<input type="url" name="website" value="{{ old('website', $sectionData['website'] ?? $profile->website) }}">@error('website')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+@elseif ($tab==='alamat')
+<label>Provinsi<input type="text" name="provinsi" value="{{ old('provinsi', $sectionData['provinsi'] ?? $profile->provinsi) }}">@error('provinsi')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Kabupaten/kota<input type="text" name="kota" value="{{ old('kota', $sectionData['kota'] ?? $profile->kota) }}">@error('kota')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Kecamatan<input type="text" name="kecamatan" value="{{ old('kecamatan', $sectionData['kecamatan'] ?? $profile->kecamatan) }}">@error('kecamatan')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Desa/kelurahan<input type="text" name="kelurahan" value="{{ old('kelurahan', $sectionData['kelurahan'] ?? $profile->kelurahan) }}">@error('kelurahan')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Kode pos<input type="text" name="kode_pos" value="{{ old('kode_pos', $sectionData['kode_pos'] ?? $profile->kode_pos) }}">@error('kode_pos')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Alamat lengkap<textarea name="alamat_usaha" >{{ old('alamat_usaha', $sectionData['alamat_usaha'] ?? $profile->alamat_usaha) }}</textarea>@error('alamat_usaha')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Patokan lokasi<input type="text" name="patokan" value="{{ old('patokan', $sectionData['patokan'] ?? $profile->patokan) }}">@error('patokan')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Latitude<input type="text" name="lat" value="{{ old('lat', $sectionData['lat'] ?? $profile->lat) }}">@error('lat')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Longitude<input type="text" name="lng" value="{{ old('lng', $sectionData['lng'] ?? $profile->lng) }}">@error('lng')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Tautan Google Maps<input type="url" name="maps" value="{{ old('maps', $sectionData['maps'] ?? $profile->maps) }}">@error('maps')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Alamat pengambilan<input type="text" name="pickup" value="{{ old('pickup', $sectionData['pickup'] ?? $profile->pickup) }}">@error('pickup')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label><input type="hidden" name="pickup_sama" value="0"><input type="checkbox" value="1" name="pickup_sama" @checked(old('pickup_sama', $sectionData['pickup_sama'] ?? true))> Gunakan alamat toko sebagai alamat pengambilan produk</label>
+<label><input type="hidden" name="lokasi_publik" value="0"><input type="checkbox" value="1" name="lokasi_publik" @checked(old('lokasi_publik', $sectionData['lokasi_publik'] ?? false))> Tampilkan kota dan provinsi kepada publik</label>
+@elseif ($tab==='operasional')
+<label>Status toko<select name="status">@foreach (['Buka','Tutup','Libur'] as $option)<option @selected(old('status', $sectionData['status'] ?? $profile->status) == $option)>{{ $option }}</option>@endforeach</select>@error('status')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Zona waktu<select name="zona">@foreach (['Asia/Jakarta','Asia/Makassar','Asia/Jayapura'] as $option)<option @selected(old('zona', $sectionData['zona'] ?? $profile->zona) == $option)>{{ $option }}</option>@endforeach</select>@error('zona')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Pemenuhan pesanan<select name="pemenuhan">@foreach (['delivery','pickup','keduanya'] as $option)<option @selected(old('pemenuhan', $sectionData['pemenuhan'] ?? $profile->pemenuhan) == $option)>{{ $option }}</option>@endforeach</select>@error('pemenuhan')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Estimasi pemrosesan<input type="text" name="estimasi" value="{{ old('estimasi', $sectionData['estimasi'] ?? $profile->estimasi) }}">@error('estimasi')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Jangkauan pengiriman<input type="text" name="jangkauan" value="{{ old('jangkauan', $sectionData['jangkauan'] ?? $profile->jangkauan) }}">@error('jangkauan')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Minimum pembelian (Rp)<input type="number" name="minimum" value="{{ old('minimum', $sectionData['minimum'] ?? $profile->minimum ?? 0) }}">@error('minimum')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Ongkir internal (Rp)<input type="number" name="ongkir" value="{{ old('ongkir', $sectionData['ongkir'] ?? $profile->ongkir ?? 0) }}">@error('ongkir')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Kebijakan pembatalan<textarea name="pembatalan" >{{ old('pembatalan', $sectionData['pembatalan'] ?? $profile->pembatalan) }}</textarea>@error('pembatalan')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Kebijakan pengembalian<textarea name="pengembalian" >{{ old('pengembalian', $sectionData['pengembalian'] ?? $profile->pengembalian) }}</textarea>@error('pengembalian')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<fieldset class="md:col-span-2"><legend class="font-bold">Jam operasional</legend>
+@foreach (['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'] as $day)
+<div class="grid grid-cols-3 items-center gap-2" data-day><label><input type="hidden" name="jam[{{ $day }}][aktif]" value="0"><input type="checkbox" name="jam[{{ $day }}][aktif]" value="1" @checked(old("jam.$day.aktif",$sectionData['jam'][$day]['aktif']??false))> {{ $day }}</label>
+@foreach(['buka','tutup'] as $time)<input aria-label="{{ $day }} {{ $time }}" type="time" name="jam[{{ $day }}][{{ $time }}]" value="{{ old('jam.'.$day.'.'.$time,$sectionData['jam'][$day][$time]??'') }}">@endforeach</div>@endforeach
+<button type="button" class="mt-3 text-sm font-bold text-emerald-800" onclick="const rows=this.parentElement.querySelectorAll('[data-day]');for(const row of Array.from(rows).slice(1)){row.querySelector('[type=checkbox]').checked=rows[0].querySelector('[type=checkbox]').checked;row.querySelectorAll('[type=time]').forEach((el,i)=>el.value=rows[0].querySelectorAll('[type=time]')[i].value)}">Terapkan jam Senin ke semua hari</button></fieldset>
+@elseif ($tab==='pembayaran')
+<div class="md:col-span-2 rounded-xl bg-emerald-50 p-4"><strong>Midtrans Snap · Sandbox</strong><p>{{ config('services.midtrans.server_key') && !config('services.midtrans.production')?'Kunci dikonfigurasi; kanal tersedia ditampilkan oleh Snap.':'Gateway belum siap.' }}</p><p>Penjualan Rp {{ number_format($revenue,0,',','.') }} · Saldo internal Rp {{ number_format($balance,0,',','.') }} · {{ $paidCount }} berhasil · {{ $pendingCount }} pending</p><a href="{{ route('umkm.finance') }}" class="font-bold text-emerald-800">Riwayat keuangan →</a></div>
+<p class="md:col-span-2">Rekening opsional. Tidak ada pencairan dana. @if($bank=$profile->bank_details){{ $bank['bank'] }} · ********{{ substr($bank['nomor'],-4) }} · Belum diverifikasi @endif</p>
+<label class="md:col-span-2"><input type="checkbox" name="dipahami" value="1" @checked($sectionData['dipahami']??false)> Saya memahami bahwa saldo Sandbox adalah simulasi, bukan dana yang dicairkan.</label>
+<label>Nama bank<input type="text" name="bank" value="{{ old('bank', $sectionData['bank'] ?? $profile->bank) }}">@error('bank')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Nomor rekening<input type="text" name="nomor" autocomplete="off" inputmode="numeric">@error('nomor')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Nama pemilik rekening<input type="text" name="pemilik" value="{{ old('pemilik', $sectionData['pemilik'] ?? $profile->pemilik) }}">@error('pemilik')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+@else
+<p class="md:col-span-2">{{ $profile->user->nama }} · <span class="rounded-full bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-900">{{ $verificationLabel }}</span> · {{ $profile->submitted_at?->format('d/m/Y')??'Belum diajukan' }}<br>{{ $profile->catatan_verifikasi }}</p>
+@foreach($profile->documents as $document)<a class="text-emerald-800" href="{{ route('umkm.store.document',$document) }}">{{ $document->jenis_dokumen }} · {{ $document->tanggal_unggah }}</a>@endforeach
+<label>Jenis dokumen<select name="jenis_dokumen">@foreach (['NIB','NPWP','Identitas','Sertifikat halal','PIRT/BPOM','Tempat usaha','Dokumen usaha'] as $option)<option @selected(old('jenis_dokumen', $sectionData['jenis_dokumen'] ?? $profile->jenis_dokumen) == $option)>{{ $option }}</option>@endforeach</select>@error('jenis_dokumen')<small class="text-red-700">{{ $message }}</small>@enderror</label>
+<label>Dokumen privat (PDF, JPG, PNG · 5 MB)<input type="file" name="dokumen" required accept="application/pdf,image/jpeg,image/png"></label>
+@endif
+</div><div class="mt-6 flex flex-wrap justify-end gap-3"><a href="{{ route('umkm.store',['tab'=>$tab]) }}" class="rounded-xl border px-4 py-2">Batalkan</a><button type="submit" class="rounded-xl bg-emerald-700 px-5 py-2 font-bold text-white disabled:opacity-50">{{ $tab==='kyc'?($profile->submitted_at?'Ajukan ulang':'Ajukan verifikasi'):'Simpan perubahan' }}</button></div></form>
+@if(session('success') || $errors->any())
+<script>document.addEventListener('DOMContentLoaded',()=>showToast(@js(session('success') ?: $errors->first())))</script>
+@endif

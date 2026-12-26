@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -34,10 +35,16 @@ class CustomerOrderController extends Controller
         ]);
     }
 
-    public function show(Request $request, Order $order): View
+    public function show(Request $request, Order $order): View|JsonResponse
     {
         $profile = $request->user()->customerProfile;
         abort_if($profile === null, 404);
+
+        if ($request->expectsJson()) {
+            abort_unless((int) $order->customer_profile_id === (int) $profile->getKey(), 404);
+
+            return response()->json(['payment' => $order->payment()->value('status_bayar')])->header('Cache-Control', 'private, no-store');
+        }
 
         $order = $profile->orders()->with(['items.product.category', 'umkmProfile', 'payment'])
             ->whereKey($order->getKey())->firstOrFail();

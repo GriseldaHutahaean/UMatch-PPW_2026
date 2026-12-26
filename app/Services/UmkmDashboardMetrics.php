@@ -89,6 +89,20 @@ class UmkmDashboardMetrics
             ->map(fn (array $day): array => [...$day, 'height' => $maxWeeklyRevenue > 0 ? ($day['amount'] / $maxWeeklyRevenue) * 100 : 0])
             ->all();
 
+        $historyStart = $today->copy()->startOfMonth()->subMonths(5);
+        $historyRows = (clone $paidOrders)->whereBetween('tanggal_bayar', [$historyStart->copy()->utc(), $now->copy()->utc()])
+            ->get(['tanggal_bayar', 'jumlah_bayar']);
+        $periodSales = [];
+        foreach (['Mingguan' => 'o-W', 'Bulanan' => 'Y-m'] as $label => $format) {
+            $amounts = $historyRows->groupBy(fn (object $row): string => Carbon::parse($row->tanggal_bayar, 'UTC')->timezone('Asia/Jakarta')->format($format))
+                ->map(fn (Collection $rows): float => (float) $rows->sum('jumlah_bayar'));
+            for ($offset = 5; $offset >= 0; $offset--) {
+                $date = $label === 'Mingguan' ? $today->copy()->startOfWeek()->subWeeks($offset) : $today->copy()->startOfMonth()->subMonths($offset);
+                $periodSales[$label][$date->format('d M Y')] = $amounts->get($date->format($format), 0);
+            }
+        }
+        $orderCounts = $profile->orders()->selectRaw('status_pesanan, count(*) as jumlah')->groupBy('status_pesanan')->pluck('jumlah', 'status_pesanan');
+
         $bestSellingProducts = DB::table('order_items')
             ->join('products', 'order_items.product_id', '=', 'products.product_id')
             ->join('orders', 'order_items.order_id', '=', 'orders.order_id')
@@ -137,6 +151,8 @@ class UmkmDashboardMetrics
             'totalCustomers' => $totalCustomers,
             'lowStockProducts' => (int) ($stock->low_stock ?? 0),
             'outOfStockProducts' => (int) ($stock->out_of_stock ?? 0),
+            'periodSales' => $periodSales,
+            'orderCounts' => $orderCounts,
             'weeklySales' => $weeklySales,
             'hasWeeklySales' => $weeklyPaymentRows->isNotEmpty(),
             'recentActivity' => $recentActivity,

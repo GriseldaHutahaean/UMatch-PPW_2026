@@ -2,6 +2,7 @@
 @php($other = $conversation->otherParticipant($currentUser))
 @php($otherRole = $conversation->otherParticipantRole($currentUser))
 <div class="mx-auto max-w-6xl space-y-5">
+    @if($otherRole==='umkm' && $other?->umkmProfile)<div class="flex items-center gap-2"><x-store-logo :store="$other->umkmProfile" class="size-9"/>{{ $other->umkmProfile->nama_usaha }}</div>@endif
     <a href="{{ route('chat.index') }}" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 transition hover:text-emerald-800"><x-icon name="arrow-left" size="16" /> Kembali ke pesan</a>
 
     <section class="grid min-h-[min(720px,calc(100vh-150px))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:grid-cols-[minmax(260px,0.36fr)_minmax(0,1fr)]">

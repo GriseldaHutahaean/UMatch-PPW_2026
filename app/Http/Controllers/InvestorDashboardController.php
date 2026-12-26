@@ -60,7 +60,7 @@ class InvestorDashboardController extends Controller
         $umkms = (clone $verifiedUmkms)
             ->when($search, fn (Builder $query, string $search) => $query->where(function (Builder $query) use ($search): void {
                 $query->where('nama_usaha', 'like', "%{$search}%")
-                    ->orWhere('alamat_usaha', 'like', "%{$search}%");
+                    ->orWhere(fn (Builder $location) => $location->where('store_settings->alamat->lokasi_publik', '1')->where('store_settings->alamat->kota', 'like', "%{$search}%"));
             }))
             ->when($category, fn (Builder $query, string $category) => $query->where('kategori_usaha', $category))
             ->withSum(['financialTransactions as monthly_revenue' => fn (Builder $query) => $query

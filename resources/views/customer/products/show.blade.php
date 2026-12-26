@@ -8,7 +8,7 @@
     <div class="aspect-square overflow-hidden rounded-2xl bg-gradient-to-br from-teal-50 via-sky-50 to-amber-50">@if ($product->foto)<img src="{{ asset('storage/'.$product->foto) }}" alt="{{ $product->nama_produk }}" class="h-full w-full object-cover">@else<div class="flex h-full items-center justify-center text-[#087d83]/35"><x-icon name="package" size="64"/></div>@endif</div>
     <div class="flex flex-col py-1 md:py-3">
         <p class="text-xs font-bold uppercase tracking-wider text-[#087d83]">{{ $product->category?->nama_kategori ?? 'Produk UMKM' }}</p><h1 class="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">{{ $product->nama_produk }}</h1>
-        <p class="mt-3 text-sm text-slate-500">Dijual oleh <strong class="text-slate-700">{{ $product->umkmProfile?->nama_usaha ?? 'UMKM' }}</strong></p>
+        <p class="mt-3 text-sm text-slate-500">@if($product->umkmProfile)<x-store-logo :store="$product->umkmProfile" class="size-7"/> @endif Dijual oleh <strong class="text-slate-700">{{ $product->umkmProfile?->nama_usaha ?? 'UMKM' }}</strong></p>
         <p class="mt-5 text-2xl font-extrabold text-[#087d83]">Rp {{ number_format((float) $product->harga, 0, ',', '.') }}</p>
         <p class="mt-2 text-sm font-medium text-slate-600">Stok tersedia: {{ number_format($product->jumlah_stok, 0, ',', '.') }} {{ $product->satuan ?? 'unit' }}</p>
         <div class="mt-5 border-t border-slate-100 pt-5"><h2 class="text-sm font-bold">Deskripsi produk</h2><p class="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600">{{ $product->deskripsi ?: 'Belum ada deskripsi untuk produk ini.' }}</p></div>

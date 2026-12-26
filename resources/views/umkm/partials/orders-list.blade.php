@@ -51,6 +51,13 @@
                             <span class="w-fit rounded-full px-3 py-1.5 text-[10px] font-bold {{ $statusClass }}">
                                 {{ $statusLabel }}
                             </span>
+                            @if ($order->payment)
+                                <x-payment-badge :status="$order->payment->status_bayar" />
+                            @endif
+                            @php
+                                $nextStatuses = collect($statuses)->filter(fn ($label,$status) => $order->canTransitionTo($status) && !($status === 'dibatalkan' && $order->payment?->gateway_order_id && $order->payment?->status_bayar === 'berhasil'));
+                            @endphp
+                            @if ($nextStatuses->isNotEmpty())
                             <form method="POST" action="{{ route('umkm.orders.status', $order) }}" class="flex items-center gap-2">
                                 @csrf
                                 @method('PATCH')
@@ -59,7 +66,7 @@
                                     @if (! array_key_exists($order->status_pesanan, $statuses))
                                         <option value="{{ $order->status_pesanan }}" selected>{{ $statusLabel }}</option>
                                     @endif
-                                    @foreach ($statuses as $status => $label)
+                                    @foreach ($nextStatuses as $status => $label)
                                         <option value="{{ $status }}" @selected($order->status_pesanan === $status)>{{ $label }}</option>
                                     @endforeach
                                 </select>
@@ -67,6 +74,7 @@
                                     Perbarui
                                 </button>
                             </form>
+                            @endif
                         </div>
                     </article>
                 @endforeach
