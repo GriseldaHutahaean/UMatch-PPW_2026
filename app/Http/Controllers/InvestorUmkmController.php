@@ -19,7 +19,7 @@ class InvestorUmkmController extends Controller
 
     public function show(Request $request, UmkmProfile $umkm): View
     {
-        abort_unless(in_array(mb_strtolower($umkm->status_verifikasi), ['verified', 'disetujui'], true), 404);
+        abort_unless($umkm->isVerified(), 404);
 
         $validated = $request->validate([
             'periode' => ['nullable', 'string', Rule::in(self::PERIODS)],
@@ -27,6 +27,8 @@ class InvestorUmkmController extends Controller
 
         $period = $validated['periode'] ?? 'bulanan';
         [$from, $to] = $this->rangeOf($period);
+
+        $investorProfile = $request->user()->investorProfile;
 
         $products = $umkm->products()
             ->published()
@@ -46,6 +48,11 @@ class InvestorUmkmController extends Controller
             'cashFlow' => $this->cashFlow($umkm),
             'stockProducts' => $stockProducts,
             'stockCounts' => $stockProducts->countBy(fn ($product) => $product->stockStatus()),
+            'investorProfile' => $investorProfile,
+            'pendingOffer' => $investorProfile?->offers()
+                ->where('umkm_profile_id', $umkm->getKey())
+                ->where('status_penawaran', 'menunggu')
+                ->first(),
         ]);
     }
 

@@ -38,6 +38,44 @@
         </div>
     </section>
 
+    <section id="tawaran" class="{{ $cardClass }}" aria-label="Kirim tawaran investasi">
+        <p class="text-xs font-bold uppercase tracking-[.16em] text-emerald-700">Tawaran investasi</p>
+        <h2 class="mt-1 text-xl font-extrabold">Ajukan tawaran ke {{ $umkm->nama_usaha }}</h2>
+
+        @if (! $investorProfile)
+            <p class="mt-3 rounded-xl bg-gray-50 p-4 text-sm text-gray-600">Profil investor belum tersedia, jadi kamu belum bisa mengirim tawaran.</p>
+        @elseif (! $investorProfile->isVerified())
+            <div class="mt-3 flex flex-col gap-3 rounded-xl border border-amber-100 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <p class="text-sm text-amber-800">Tawaran hanya bisa dikirim setelah verifikasi KYC kamu disetujui. Status KYC saat ini: <strong>{{ ucfirst($investorProfile->status_verifikasi) }}</strong>.</p>
+                <a href="{{ route('investor.kyc') }}" class="inline-flex shrink-0 items-center justify-center rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-amber-700">Lihat status KYC</a>
+            </div>
+        @elseif (! $umkm->terima_investasi)
+            <p class="mt-3 rounded-xl bg-gray-50 p-4 text-sm text-gray-600">UMKM ini sedang tidak membuka pendanaan, jadi belum bisa menerima tawaran baru.</p>
+        @elseif ($pendingOffer)
+            <div class="mt-3 flex flex-col gap-3 rounded-xl border border-emerald-100 bg-emerald-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <p class="text-sm text-emerald-800">Tawaranmu sebesar <strong>{{ $rupiah((float) $pendingOffer->jumlah_penawaran) }}</strong> untuk <strong>{{ $pendingOffer->skema_investasi }}</strong> masih menunggu tanggapan UMKM.</p>
+                <a href="{{ route('investor.offers') }}" class="inline-flex shrink-0 items-center justify-center rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-800">Lihat Tawaran Saya</a>
+            </div>
+        @else
+            <form method="POST" action="{{ route('investor.umkms.offers.store', $umkm) }}" class="mt-4 space-y-4">
+                @csrf
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="jumlah_penawaran" class="text-sm font-semibold text-gray-700">Jumlah tawaran (Rp)</label>
+                        <input id="jumlah_penawaran" name="jumlah_penawaran" type="number" inputmode="numeric" min="{{ \App\Http\Requests\StoreInvestmentOfferRequest::MIN_AMOUNT }}" step="1" value="{{ old('jumlah_penawaran') }}" required placeholder="Contoh: 50000000" class="mt-1.5 w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 @error('jumlah_penawaran') border-red-300 @enderror">
+                        @error('jumlah_penawaran')<p class="mt-1.5 text-xs font-semibold text-red-600">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="persentase_ekuitas" class="text-sm font-semibold text-gray-700">Ekuitas yang diminta (%)</label>
+                        <input id="persentase_ekuitas" name="persentase_ekuitas" type="number" inputmode="numeric" min="1" max="99" step="1" value="{{ old('persentase_ekuitas') }}" required placeholder="Contoh: 15" class="mt-1.5 w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 @error('persentase_ekuitas') border-red-300 @enderror">
+                        @error('persentase_ekuitas')<p class="mt-1.5 text-xs font-semibold text-red-600">{{ $message }}</p>@enderror
+                    </div>
+                </div>
+                <p class="text-xs leading-5 text-gray-500">Tawaran akan dikirim ke UMKM untuk ditinjau. Setelah UMKM menerima, kamu bisa melanjutkan ke pembayaran dari halaman Tawaran Saya. Pastikan kamu sudah mempelajari keuangan dan stok usaha di bawah.</p>
+                <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-800"><x-icon name="send" size="17" /> Kirim Tawaran</button>
+            </form>
+        @endif
+    </section>
     <section id="keuangan" class="space-y-4" aria-label="Ringkasan keuangan">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div><p class="text-xs font-bold uppercase tracking-[.16em] text-emerald-700">Keuangan usaha</p><h2 class="mt-1 text-xl font-extrabold">Ringkasan {{ $periodNames[$period] }} <span class="text-sm font-semibold text-gray-400">· {{ $periodLabel }}</span></h2></div>

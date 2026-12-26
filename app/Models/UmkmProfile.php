@@ -57,6 +57,14 @@ class UmkmProfile extends Model
         return ! empty($hours['aktif']) && $local->format('H:i') >= $hours['buka'] && $local->format('H:i') < $hours['tutup'];
     }
 
+    /**
+     * Usaha yang sudah lolos verifikasi admin dan boleh tampil ke investor.
+     */
+    public function isVerified(): bool
+    {
+        return in_array(mb_strtolower((string) $this->status_verifikasi), ['verified', 'disetujui'], true);
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id', 'user_id');

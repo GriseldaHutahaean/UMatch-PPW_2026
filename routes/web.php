@@ -27,6 +27,7 @@ use App\Http\Controllers\DirectChatController;
 use App\Http\Controllers\InvestorDashboardController;
 use App\Http\Controllers\InvestorKycController;
 use App\Http\Controllers\InvestorNotificationController;
+use App\Http\Controllers\InvestorOfferController;
 use App\Http\Controllers\InvestorPortfolioController;
 use App\Http\Controllers\InvestorProfileController;
 use App\Http\Controllers\InvestorUmkmController;
@@ -189,6 +190,7 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/dashboard', [InvestorDashboardController::class, 'index'])->name('dashboard');
         Route::get('/explore', [InvestorDashboardController::class, 'explore'])->name('explore');
         Route::get('/umkms/{umkm}', [InvestorUmkmController::class, 'show'])->name('umkms.show');
+        Route::post('/umkms/{umkm}/offers', [InvestorOfferController::class, 'store'])->name('umkms.offers.store');
         Route::get('/offers', [InvestorDashboardController::class, 'offers'])->name('offers');
         Route::post('/offers/{offer}/invest', [InvestorPortfolioController::class, 'store'])->name('offers.invest');
         Route::get('/portfolio', [InvestorPortfolioController::class, 'index'])->name('portfolio');

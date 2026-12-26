@@ -35,6 +35,14 @@ class InvestorProfile extends Model
         ];
     }
 
+    /**
+     * KYC sudah diverifikasi admin, syarat untuk mengirim tawaran investasi.
+     */
+    public function isVerified(): bool
+    {
+        return mb_strtolower((string) $this->status_verifikasi) === 'verified';
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id', 'user_id');
@@ -43,6 +51,11 @@ class InvestorProfile extends Model
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by', 'user_id');
+    }
+
+    public function offers(): HasMany
+    {
+        return $this->hasMany(InvestmentOffer::class, 'investor_profile_id', 'investor_profile_id');
     }
 
     public function documents(): HasMany
