@@ -45,7 +45,7 @@ class FaqSeeder extends Seeder
             ['Investasi', 'investor', 'Apa syarat mengirim tawaran investasi?', 'UMKM tujuan harus terverifikasi, sedang membuka ketersediaan pendanaan, dan kamu belum punya tawaran yang masih menunggu tanggapan UMKM tersebut.'],
             ['Investasi', 'investor', 'Apa arti status pada tawaran investasi?', 'Menunggu berarti UMKM belum memberi keputusan. Diterima berarti UMKM menyetujui tawaran. Ditolak berarti UMKM tidak menerima tawaran.'],
             ['Investasi', 'investor', 'Apa yang terjadi setelah tawaran diterima?', 'Investor mengonfirmasi dan membayar investasi. Setelah itu investasi dicatat dan portofolio investor diperbarui.'],
-            ['Investasi', 'investor', 'Apakah pembayaran investasi menggunakan uang sungguhan?', 'Tidak. Pembayaran disimulasikan dan tidak terhubung dengan payment gateway maupun rekening nyata. UMatch adalah prototipe akademik dan belum mencakup kepatuhan terhadap regulasi urun dana OJK.'],
+            ['Investasi', 'investor', 'Apakah pembayaran investasi menggunakan uang sungguhan?', 'Tidak. Pembayaran memakai Midtrans Sandbox, yaitu lingkungan uji coba tanpa rekening nyata dan tanpa pencairan dana sungguhan. UMatch adalah prototipe akademik dan tidak memproses transaksi keuangan nyata. Investasi baru tercatat di portofolio setelah pembayaran berhasil.'],
         ];
     }
 }

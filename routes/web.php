@@ -31,6 +31,7 @@ use App\Http\Controllers\InvestorProfileController;
 use App\Http\Controllers\InvestorUmkmController;
 use App\Http\Controllers\MidtransController;
 use App\Http\Controllers\OrderChatController;
+use App\Http\Controllers\PublicHelpController;
 use App\Http\Controllers\SocialAuthController;
 use App\Http\Controllers\StoreSettingsController;
 use App\Http\Controllers\UmkmDashboardController;
@@ -109,6 +110,8 @@ Route::get('/', function () {
 })->name('landing');
 
 Route::view('/onboarding', 'onboarding')->name('onboarding');
+
+Route::get('/bantuan', PublicHelpController::class)->name('help.public');
 
 Route::get('/roles', fn () => view('auth.choose-role', [
     'selectedRole' => session('selected_role'),
