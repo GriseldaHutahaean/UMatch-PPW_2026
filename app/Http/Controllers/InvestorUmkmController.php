@@ -17,14 +17,20 @@ class InvestorUmkmController extends Controller
 {
     private const PERIODS = ['harian', 'mingguan', 'bulanan', 'tahunan'];
 
+    /** Pilihan rentang grafik arus kas, dalam bulan. */
+    private const CASH_FLOW_MONTHS = [3, 6, 12];
+
+    private const DEFAULT_CASH_FLOW_MONTHS = 6;
+
     public function show(Request $request, UmkmProfile $umkm): View
     {
-
         $validated = $request->validate([
             'periode' => ['nullable', 'string', Rule::in(self::PERIODS)],
+            'rentang' => ['nullable', 'integer', Rule::in(self::CASH_FLOW_MONTHS)],
         ]);
 
         $period = $validated['periode'] ?? 'bulanan';
+        $cashFlowMonths = (int) ($validated['rentang'] ?? self::DEFAULT_CASH_FLOW_MONTHS);
         [$from, $to] = $this->rangeOf($period);
 
         $investorProfile = $request->user()->investorProfile;
@@ -44,7 +50,9 @@ class InvestorUmkmController extends Controller
             'periodLabel' => $this->labelOf($period, $from, $to),
             'summary' => $umkm->financialSummary($from, $to),
             'expenseDistribution' => $this->expenseDistribution($umkm, $from, $to),
-            'cashFlow' => $this->cashFlow($umkm),
+            'cashFlow' => $this->cashFlow($umkm, $cashFlowMonths),
+            'cashFlowMonths' => $cashFlowMonths,
+            'cashFlowRanges' => self::CASH_FLOW_MONTHS,
             'stockProducts' => $stockProducts,
             'stockCounts' => $stockProducts->countBy(fn ($product) => $product->stockStatus()),
             'investorProfile' => $investorProfile,
@@ -114,15 +122,15 @@ class InvestorUmkmController extends Controller
      *
      * @return Collection<int, array{month: string, income: float, expense: float, incomeHeight: int, expenseHeight: int}>
      */
-    private function cashFlow(UmkmProfile $umkm): Collection
+    private function cashFlow(UmkmProfile $umkm, int $monthCount): Collection
     {
-        $start = now()->startOfMonth()->subMonths(5);
+        $start = now()->startOfMonth()->subMonths($monthCount - 1);
         $transactions = $umkm->financialTransactions()
             ->where('tanggal', '>=', $start->toDateString())
             ->get(['tanggal', 'jenis', 'nominal'])
             ->groupBy(fn ($transaction) => $transaction->tanggal->format('Y-m'));
 
-        $months = collect(range(0, 5))->map(function (int $offset) use ($start, $transactions): array {
+        $months = collect(range(0, $monthCount - 1))->map(function (int $offset) use ($start, $transactions): array {
             $month = $start->copy()->addMonths($offset);
             $items = $transactions->get($month->format('Y-m'), collect());
 

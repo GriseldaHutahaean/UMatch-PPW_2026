@@ -76,7 +76,7 @@
             <div><p class="text-xs font-bold uppercase tracking-[.16em] text-emerald-700">Keuangan usaha</p><h2 class="mt-1 text-xl font-extrabold">Ringkasan {{ $periodNames[$period] }} <span class="text-sm font-semibold text-gray-400">· {{ $periodLabel }}</span></h2></div>
             <nav class="flex flex-wrap gap-2" aria-label="Periode laporan">
                 @foreach ($periods as $option)
-                    <a href="{{ route('investor.umkms.show', ['umkm' => $umkm, 'periode' => $option]) }}#keuangan" @if ($period === $option) aria-current="page" @endif class="rounded-full border px-4 py-1.5 text-xs font-bold transition {{ $period === $option ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-gray-200 bg-white text-gray-600 hover:bg-emerald-50' }}">{{ $periodNames[$option] }}</a>
+                    <a href="{{ route('investor.umkms.show', ['umkm' => $umkm, 'periode' => $option, 'rentang' => $cashFlowMonths]) }}#keuangan" @if ($period === $option) aria-current="page" @endif class="rounded-full border px-4 py-1.5 text-xs font-bold transition {{ $period === $option ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-gray-200 bg-white text-gray-600 hover:bg-emerald-50' }}">{{ $periodNames[$option] }}</a>
                 @endforeach
             </nav>
         </div>
@@ -94,9 +94,14 @@
 
         <div class="grid grid-cols-1 gap-4 xl:grid-cols-3">
             <article class="{{ $cardClass }} xl:col-span-2">
-                <div class="flex items-center justify-between gap-3"><h3 class="text-base font-extrabold">Arus Kas 6 Bulan Terakhir</h3><p class="flex items-center gap-3 text-[11px] font-semibold text-gray-500"><span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-emerald-600"></span>Pemasukan</span><span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-red-400"></span>Pengeluaran</span></p></div>
+                <div class="flex flex-wrap items-center justify-between gap-3"><h3 class="text-base font-extrabold">Arus Kas {{ $cashFlowMonths }} Bulan Terakhir</h3><p class="flex items-center gap-3 text-[11px] font-semibold text-gray-500"><span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-emerald-600"></span>Pemasukan</span><span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-red-400"></span>Pengeluaran</span></p></div>
+                <nav class="mt-3 flex flex-wrap gap-2" aria-label="Rentang arus kas">
+                    @foreach ($cashFlowRanges as $range)
+                        <a href="{{ route('investor.umkms.show', ['umkm' => $umkm, 'periode' => $period, 'rentang' => $range]) }}#keuangan" @if ($cashFlowMonths === $range) aria-current="page" @endif class="rounded-full border px-3 py-1 text-[11px] font-bold transition {{ $cashFlowMonths === $range ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-gray-200 bg-white text-gray-600 hover:bg-emerald-50' }}">{{ $range }} bulan</a>
+                    @endforeach
+                </nav>
                 @if ($hasCashFlow)
-                    <div class="mt-6 flex h-44 items-end gap-3 border-b border-gray-100 sm:gap-5">
+                    <div class="mt-6 flex h-44 items-end border-b border-gray-100 {{ $cashFlowMonths > 6 ? 'gap-1.5 sm:gap-3' : 'gap-3 sm:gap-5' }}">
                         @foreach ($cashFlow as $month)
                             <div class="flex h-full min-w-0 flex-1 flex-col justify-end">
                                 <div class="flex h-36 items-end justify-center gap-1">

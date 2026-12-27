@@ -222,3 +222,43 @@ it('computes the stock status on the product', function (int $stock, int $minimu
     'above the minimum' => [6, 5, 'aman'],
     'no minimum configured' => [1, 0, 'aman'],
 ]);
+
+it('lets the investor pick how many months the cash flow covers', function (): void {
+    $investor = detailInvestor();
+    $umkm = detailUmkm('Dapur Batak');
+    detailTransaction($umkm, 'pemasukan', 1111111, '2026-05-10');
+    detailTransaction($umkm, 'pemasukan', 3333333, '2026-02-10');
+    detailTransaction($umkm, 'pemasukan', 7777777, '2025-08-10');
+
+    viewDetail($investor, $umkm, ['rentang' => 3])
+        ->assertOk()
+        ->assertSee('Arus Kas 3 Bulan Terakhir')
+        ->assertSee('title="Pemasukan Rp 1.111.111"', false)
+        ->assertDontSee('title="Pemasukan Rp 3.333.333"', false)
+        ->assertDontSee('title="Pemasukan Rp 7.777.777"', false);
+
+    viewDetail($investor, $umkm)
+        ->assertSee('Arus Kas 6 Bulan Terakhir')
+        ->assertSee('title="Pemasukan Rp 3.333.333"', false)
+        ->assertDontSee('title="Pemasukan Rp 7.777.777"', false);
+
+    viewDetail($investor, $umkm, ['rentang' => 12])
+        ->assertSee('Arus Kas 12 Bulan Terakhir')
+        ->assertSee('title="Pemasukan Rp 7.777.777"', false)
+        ->assertSeeInOrder(['Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun']);
+});
+
+it('keeps the financial period and the cash flow range when switching either one', function (): void {
+    $umkm = detailUmkm('Dapur Batak');
+
+    $response = viewDetail(detailInvestor(), $umkm, ['periode' => 'tahunan', 'rentang' => 12])->assertOk();
+
+    $response->assertSee(e(route('investor.umkms.show', ['umkm' => $umkm, 'periode' => 'harian', 'rentang' => 12]).'#keuangan'), false)
+        ->assertSee(e(route('investor.umkms.show', ['umkm' => $umkm, 'periode' => 'tahunan', 'rentang' => 3]).'#keuangan'), false)
+        ->assertSee(e(route('investor.umkms.show', ['umkm' => $umkm, 'periode' => 'tahunan', 'rentang' => 6]).'#keuangan'), false);
+    expect(substr_count($response->getContent(), 'aria-label="Rentang arus kas"'))->toBe(1);
+});
+
+it('rejects a cash flow range that is not offered', function (mixed $range): void {
+    viewDetail(detailInvestor(), detailUmkm('Dapur Batak'), ['rentang' => $range])->assertSessionHasErrors('rentang');
+})->with(['five' => 5, 'zero' => 0, 'negative' => -6, 'text' => 'setahun', 'twenty four' => 24]);
