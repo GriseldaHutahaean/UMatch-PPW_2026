@@ -13,7 +13,6 @@ class CustomerStoreController extends Controller
 {
     public function show(Request $request, UmkmProfile $umkm): View
     {
-        abort_unless(in_array(mb_strtolower($umkm->status_verifikasi), ['verified', 'disetujui'], true), 404);
 
         return $this->storefront($request, $umkm);
     }

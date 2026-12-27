@@ -141,14 +141,6 @@ class AdminVerificationService
      */
     public function sidebarCounts(): array
     {
-        $pendingUmkm = UmkmProfile::query()
-            ->whereRaw('LOWER(status_verifikasi) IN (?, ?)', ['pending', 'menunggu'])
-            ->count();
-
-        $pendingInvestor = InvestorProfile::query()
-            ->whereRaw('LOWER(status_verifikasi) IN (?, ?)', ['pending', 'menunggu'])
-            ->count();
-
         $pendingProducts = Product::query()
             ->whereRaw('LOWER(status_moderasi) IN (?, ?)', ['pending', 'menunggu'])
             ->count();
@@ -158,8 +150,6 @@ class AdminVerificationService
             ->count();
 
         return [
-            'pending_umkm_kyb' => $pendingUmkm,
-            'pending_investor_kyc' => $pendingInvestor,
             'pending_content_moderation' => $pendingProducts + $pendingSocialPosts,
         ];
     }

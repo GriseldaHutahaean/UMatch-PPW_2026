@@ -12,7 +12,7 @@
             <h1 class="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">{{ $store->nama_usaha }}</h1>
             <p class="mt-2 text-sm text-slate-500">{{ $store->kategori_usaha }} · {{ $store->deskripsi ?: 'Usaha lokal di UMatch.' }}</p>
         </div>
-                <div class="text-sm text-slate-600"><p>{{ $store->status_verifikasi }} · {{ $store->isOpenForCheckout()?'Buka':'Tutup' }}</p>
+                <div class="text-sm text-slate-600"><p>{{ $store->isOpenForCheckout()?'Buka':'Tutup' }}</p>
             @if ($store->store_settings['alamat']['lokasi_publik']??false){{ $store->store_settings['alamat']['kota'] }} · {{ $store->store_settings['alamat']['provinsi'] }}@endif
             @foreach($store->store_settings['operasional']['jam']??[] as $day=>$hours)
                 <p>{{ $day }}: {{ $hours['aktif']?$hours['buka'].'–'.$hours['tutup']:'Tutup' }}</p>

@@ -133,8 +133,6 @@ class AdminNotificationController extends Controller
     private function inferTargetUrl(?string $jenis): ?string
     {
         return match (strtolower((string) $jenis)) {
-            'kyc' => route('admin.investor-kyc'),
-            'umkm_kyb' => route('admin.umkm-verification'),
             'moderasi' => route('admin.content-moderation'),
             'transaksi_gagal', 'sistem_flag', 'pesanan', 'pembayaran' => route('admin.transactions'),
             'promosi' => route('admin.promotions'),

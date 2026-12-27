@@ -158,12 +158,16 @@ it('creates one pending order per seller and deducts its stock exactly once', fu
         ['cart_id' => $cartId, 'product_id' => $secondProduct->getKey(), 'jumlah' => 1],
     ]);
 
+    DB::enableQueryLog();
     $this->actingAs($customer)->post(route('customer.checkout.store'), [
         'metode' => 'transfer_bank',
         'hasil_simulasi' => 'berhasil',
         'alamat_pengiriman' => 'Jl. Merdeka 1, Bandung',
     ])->assertRedirect();
 
+    $checkoutQueries = DB::getQueryLog();
+    DB::disableQueryLog();
+    expect(count($checkoutQueries))->toBeLessThanOrEqual(14);
     $this->assertDatabaseCount('orders', 2);
     $this->assertDatabaseCount('payments', 2);
     $this->assertDatabaseCount('order_items', 2);

@@ -66,18 +66,13 @@ it('creates a user with the selected public role and logs them in', function (st
             'alamat_usaha' => 'Bandung',
             'kontak_usaha' => '+62 812-0000-0000',
             'terima_investasi' => '1',
-            'jenis_dokumen' => 'NIB',
-            'dokumen_usaha' => UploadedFile::fake()->create('nib.pdf', 150, 'application/pdf'),
         ],
         'investor' => [
-            'nik' => '3201011234567890',
             'pekerjaan' => 'Wiraswasta',
             'penghasilan' => '15000000',
             'jenis_investor' => 'Individu',
             'tingkat_risiko' => 'Moderat',
             'tujuan_investasi' => 'Mendukung usaha lokal',
-            'ktp' => UploadedFile::fake()->create('ktp.pdf', 200, 'application/pdf'),
-            'selfie' => UploadedFile::fake()->image('selfie.png'),
         ],
     };
 
@@ -109,23 +104,15 @@ it('creates a user with the selected public role and logs them in', function (st
     if ($role === 'umkm') {
         $this->assertDatabaseHas('umkm_profiles', [
             'user_id' => $user->getKey(),
-            'status_verifikasi' => 'pending',
         ]);
-        $this->assertDatabaseHas('umkm_documents', ['jenis_dokumen' => 'NIB']);
-        $storedPath = DB::table('umkm_documents')->value('file_dokumen');
-        Storage::disk('local')->assertExists($storedPath);
+        $this->assertDatabaseCount('umkm_documents', 0);
     }
 
     if ($role === 'investor') {
         $this->assertDatabaseHas('investor_profiles', [
             'user_id' => $user->getKey(),
-            'nik' => '3201011234567890',
-            'status_verifikasi' => 'pending',
         ]);
-        $this->assertDatabaseCount('investor_documents', 2);
-        foreach (DB::table('investor_documents')->pluck('file_dokumen') as $storedPath) {
-            Storage::disk('local')->assertExists($storedPath);
-        }
+        $this->assertDatabaseCount('investor_documents', 0);
     }
 })->with(['customer', 'umkm', 'investor']);
 

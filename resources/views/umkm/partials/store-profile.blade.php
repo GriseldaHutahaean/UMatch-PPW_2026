@@ -1,24 +1,18 @@
 @php
-    $tabs=['info'=>'Informasi Toko','alamat'=>'Alamat & Lokasi','operasional'=>'Operasional','pembayaran'=>'Pembayaran','kyc'=>'Verifikasi KYC'];
+    $tabs=['info'=>'Informasi Toko','alamat'=>'Alamat & Lokasi','operasional'=>'Operasional','pembayaran'=>'Pembayaran'];
     $sectionData=$settings[$tab]??[];
-    $verificationLabel=match(strtolower($profile->status_verifikasi??'')){
-        'verified','disetujui','terverifikasi'=>'Terverifikasi',
-        'rejected','ditolak'=>'Ditolak',
-        'revision_required','perlu_perbaikan'=>'Perlu perbaikan',
-        default=>$profile->submitted_at || $profile->documents->isNotEmpty()?'Menunggu verifikasi':'Belum diajukan',
-    };
 @endphp
 <style>
 .store-fields label{display:block;font-size:.875rem;font-weight:600;color:#334155}.store-fields input:not([type=checkbox]):not([type=hidden]),.store-fields textarea,.store-fields select{width:100%;margin-top:.35rem;padding:.65rem;border:1px solid #cbd5e1;border-radius:.65rem;background:white;color:#0f172a}.store-fields :is(input,textarea,select):focus-visible{outline:2px solid #059669}.store-fields output{display:block;text-align:right;color:#64748b;font-size:.75rem}
 </style>
 <section class="overflow-hidden rounded-3xl border border-emerald-100 bg-white/95 shadow-sm">
-    <div class="relative h-20 bg-gradient-to-r from-emerald-900 via-emerald-700 to-teal-400">
-        @if ($settings['banner']??null)<img src="{{ Storage::disk(config('filesystems.store_media'))->url($settings['banner']) }}" class="size-full object-cover" alt="" onerror="this.hidden=true">@endif
+    <div class="relative aspect-[4/1] w-full bg-gradient-to-r from-emerald-900 via-emerald-700 to-teal-400">
+        @if ($settings['banner']??null)<img src="{{ Storage::disk(config('filesystems.store_media'))->url($settings['banner']) }}" class="absolute inset-0 h-full w-full object-cover object-center" alt="" onerror="this.hidden=true">@endif
     </div>
     <div class="grid gap-5 p-5 md:grid-cols-[1fr_auto]">
         <div class="flex min-w-0 gap-4"><x-store-logo :store="$profile" class="size-16 text-2xl"/><div class="min-w-0">
             <h2 class="break-words text-xl font-bold">{{ $profile->nama_usaha }}</h2><p>{{ $profile->user->nama }} · {{ $profile->kategori_usaha }}</p>
-            <p class="text-sm text-slate-600">{{ $settings['alamat']['kota']??'Lokasi belum diisi' }} · {{ $settings['operasional']['status']??'Buka' }} · <span class="rounded-full bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-900">{{ $verificationLabel }}</span></p>
+            <p class="text-sm text-slate-600">{{ $settings['alamat']['kota']??'Lokasi belum diisi' }} · {{ $settings['operasional']['status']??'Buka' }}</p>
             @if($profile->user->created_at)<small>Bergabung {{ $profile->user->created_at->format('d/m/Y') }}</small>@endif
         </div></div>
         <div class="flex flex-wrap items-center gap-4 text-sm font-bold text-emerald-800"><a href="{{ route('umkm.store',['tab'=>'info']) }}#store-form">Edit profil</a><a href="{{ route('umkm.store.preview') }}">Lihat toko →</a></div>
@@ -27,16 +21,97 @@
         <p class="text-sm">{{ $activeProducts }} produk aktif · {{ $sold }} terjual<br>Rating: belum ada · 0 ulasan</p>
     </div>
 </section>
-@if($profile->catatan_verifikasi)<p role="status" class="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Catatan verifikasi: {{ $profile->catatan_verifikasi }}</p>@endif
 <nav class="flex flex-wrap gap-2" aria-label="Pengaturan toko">@foreach ($tabs as $key=>$label)
 <a href="{{ route('umkm.store',['tab'=>$key]) }}" @if($key===$tab) aria-current="page" @endif class="rounded-xl px-4 py-2 text-sm font-bold {{ $key===$tab?'bg-emerald-700 text-white':'bg-white text-slate-700' }}">{{ $label }}</a>@endforeach</nav>
-<form id="store-form" method="POST" action="{{ route('umkm.store.settings',$tab) }}" enctype="multipart/form-data" class="store-fields rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm" onsubmit="if(this.dataset.confirm && !confirm(this.dataset.confirm))return false;const btn=this.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Menyimpan…'" @if(in_array($tab,['kyc','pembayaran'])) data-confirm="Simpan perubahan {{ $tabs[$tab] }}?" @endif>
+<form id="store-form" method="POST" action="{{ route('umkm.store.settings',$tab) }}" enctype="multipart/form-data" class="store-fields rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm" onsubmit="if(this.dataset.confirm && !confirm(this.dataset.confirm))return false;const btn=this.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Menyimpan…'" @if($tab==='pembayaran') data-confirm="Simpan perubahan {{ $tabs[$tab] }}?" @endif>
 @csrf @method('PUT')
 <h2 class="mb-4 text-lg font-bold">{{ $tabs[$tab] }}</h2>
 @if ($errors->any())<div role="alert" class="mb-4 rounded-xl bg-red-50 p-3 text-red-800">{{ $errors->first() }}</div>@endif
 <div class="grid gap-4 md:grid-cols-2">
 @if ($tab==='info')
-@foreach (['logo'=>'Logo (2 MB)','banner'=>'Banner (5 MB)'] as $key=>$label)<label>{{ $label }}<input type="file" name="{{ $key }}" accept="image/jpeg,image/png,image/webp" onchange="const img=this.nextElementSibling;if(this.files[0]){img.src=URL.createObjectURL(this.files[0]);img.hidden=false}"><img hidden alt="Pratinjau" class="mt-2 h-16 rounded object-cover">@if($settings[$key]??null)<input type="checkbox" name="hapus_{{ $key }}" value="1"> Hapus gambar @endif</label>@endforeach
+@foreach (['logo' => 10, 'banner' => 2] as $key => $limit)
+<label>{{ ucfirst($key) }} ({{ $limit }} MB)
+    @if ($key === 'banner')
+        <span class="block text-sm text-slate-600">Rekomendasi: 1600 × 400 px (4:1). JPG, PNG, atau WebP, maksimal 2 MB.</span>
+    @endif
+    <input type="file" name="{{ $key }}" data-image-limit="{{ $limit }}" accept="image/jpeg,image/png,image/webp">
+    <small aria-live="polite" class="text-red-700"></small>
+    <img hidden alt="Pratinjau {{ $key }}" class="mt-2 rounded {{ $key === 'banner' ? 'aspect-[4/1] w-full bg-emerald-50 object-contain' : 'h-16 object-cover' }}">
+    @if($settings[$key]??null)<input type="checkbox" name="hapus_{{ $key }}" value="1"> Hapus gambar @endif
+</label>
+@endforeach
+<fieldset id="banner-crop" hidden class="min-w-0 rounded-xl border border-emerald-100 bg-emerald-50/50 p-4 md:col-span-2">
+    <legend class="px-2 font-bold text-emerald-900">Atur potongan banner</legend>
+    <canvas width="1600" height="400" class="block aspect-[4/1] w-full rounded-lg" aria-label="Pratinjau potongan banner"></canvas>
+    <div class="mt-3 grid gap-3 sm:grid-cols-3">
+        <label>Perbesar<input type="range" data-axis="zoom" min="1" max="3" step="0.01" value="1"></label>
+        <label>Posisi horizontal<input type="range" data-axis="x" min="0" max="100" value="50"></label>
+        <label>Posisi vertikal<input type="range" data-axis="y" min="0" max="100" value="50"></label>
+    </div>
+</fieldset>
+<script>
+document.querySelectorAll('[data-image-limit]').forEach(input => {
+    input.addEventListener('change', () => {
+        const file = input.files[0];
+        const limit = Number(input.dataset.imageLimit);
+        const message = file && file.size > limit * 1024 * 1024
+            ? 'Ukuran ' + input.name + ' melebihi ' + limit + ' MB. Pilih gambar yang lebih kecil.'
+            : '';
+        input.setCustomValidity(message);
+        input.nextElementSibling.textContent = message;
+        const preview = input.parentElement.querySelector('img');
+        if (preview.hasAttribute('src')) URL.revokeObjectURL(preview.src);
+        preview.removeAttribute('src');
+        preview.hidden = !file || Boolean(message);
+        if (input.name !== 'banner') {
+            if (!preview.hidden) preview.src = URL.createObjectURL(file);
+            return;
+        }
+        preview.hidden = true;
+        const editor = document.querySelector('#banner-crop');
+        editor.hidden = true;
+        if (!file || message) return;
+        input.setCustomValidity('Tunggu hingga pratinjau banner siap.');
+        preview.onload = () => {
+            if (file !== input.files[0]) return;
+            editor.querySelectorAll('input').forEach(control => control.value = control.defaultValue);
+            editor.hidden = false;
+            input.setCustomValidity('');
+            editor.dispatchEvent(new Event('input'));
+        };
+        preview.onerror = () => {
+            input.setCustomValidity('Gambar banner tidak dapat dibaca.');
+            input.nextElementSibling.textContent = input.validationMessage;
+        };
+        preview.src = URL.createObjectURL(file);
+    });
+});
+{
+    const editor = document.querySelector('#banner-crop');
+    const canvas = editor.querySelector('canvas');
+    const source = document.querySelector('[name="banner"]').parentElement.querySelector('img');
+    const zoom = editor.querySelector('[data-axis="zoom"]');
+    const horizontal = editor.querySelector('[data-axis="x"]');
+    const vertical = editor.querySelector('[data-axis="y"]');
+    editor.addEventListener('input', () => {
+        const scale = Math.max(canvas.width / source.naturalWidth, canvas.height / source.naturalHeight) * zoom.valueAsNumber;
+        const width = canvas.width / scale;
+        const height = canvas.height / scale;
+        const left = (source.naturalWidth - width) * horizontal.valueAsNumber / 100;
+        const top = (source.naturalHeight - height) * vertical.valueAsNumber / 100;
+        const context = canvas.getContext('2d');
+        context.fillStyle = '#fff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(source, left, top, width, height, 0, 0, canvas.width, canvas.height);
+    });
+    editor.form.addEventListener('formdata', event => {
+        if (editor.hidden) return;
+        const encoded = canvas.toDataURL('image/jpeg', 0.9).split(',')[1];
+        const bytes = Uint8Array.from(atob(encoded), character => character.charCodeAt(0));
+        event.formData.set('banner', new Blob([bytes], {type: 'image/jpeg'}), 'banner.jpg');
+    });
+}
+</script>
 <label>Nama toko<input type="text" name="nama_usaha" value="{{ old('nama_usaha', $sectionData['nama_usaha'] ?? $profile->nama_usaha) }}">@error('nama_usaha')<small class="text-red-700">{{ $message }}</small>@enderror</label>
 <label>Kategori usaha<select name="kategori_usaha">@foreach ($categories as $option)<option @selected(old('kategori_usaha', $sectionData['kategori_usaha'] ?? $profile->kategori_usaha) == $option)>{{ $option }}</option>@endforeach</select>@error('kategori_usaha')<small class="text-red-700">{{ $message }}</small>@enderror</label>
 <label>Deskripsi<textarea name="deskripsi" maxlength="5000" oninput="this.nextElementSibling.value=this.value.length+' / 5000'">{{ old('deskripsi', $sectionData['deskripsi'] ?? $profile->deskripsi) }}</textarea><output>{{ mb_strlen(old('deskripsi',$profile->deskripsi ?? '')) }} / 5000</output>@error('deskripsi')<small class="text-red-700">{{ $message }}</small>@enderror</label>
@@ -82,13 +157,8 @@
 <label>Nama bank<input type="text" name="bank" value="{{ old('bank', $sectionData['bank'] ?? $profile->bank) }}">@error('bank')<small class="text-red-700">{{ $message }}</small>@enderror</label>
 <label>Nomor rekening<input type="text" name="nomor" autocomplete="off" inputmode="numeric">@error('nomor')<small class="text-red-700">{{ $message }}</small>@enderror</label>
 <label>Nama pemilik rekening<input type="text" name="pemilik" value="{{ old('pemilik', $sectionData['pemilik'] ?? $profile->pemilik) }}">@error('pemilik')<small class="text-red-700">{{ $message }}</small>@enderror</label>
-@else
-<p class="md:col-span-2">{{ $profile->user->nama }} · <span class="rounded-full bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-900">{{ $verificationLabel }}</span> · {{ $profile->submitted_at?->format('d/m/Y')??'Belum diajukan' }}<br>{{ $profile->catatan_verifikasi }}</p>
-@foreach($profile->documents as $document)<a class="text-emerald-800" href="{{ route('umkm.store.document',$document) }}">{{ $document->jenis_dokumen }} · {{ $document->tanggal_unggah }}</a>@endforeach
-<label>Jenis dokumen<select name="jenis_dokumen">@foreach (['NIB','NPWP','Identitas','Sertifikat halal','PIRT/BPOM','Tempat usaha','Dokumen usaha'] as $option)<option @selected(old('jenis_dokumen', $sectionData['jenis_dokumen'] ?? $profile->jenis_dokumen) == $option)>{{ $option }}</option>@endforeach</select>@error('jenis_dokumen')<small class="text-red-700">{{ $message }}</small>@enderror</label>
-<label>Dokumen privat (PDF, JPG, PNG · 5 MB)<input type="file" name="dokumen" required accept="application/pdf,image/jpeg,image/png"></label>
 @endif
-</div><div class="mt-6 flex flex-wrap justify-end gap-3"><a href="{{ route('umkm.store',['tab'=>$tab]) }}" class="rounded-xl border px-4 py-2">Batalkan</a><button type="submit" class="rounded-xl bg-emerald-700 px-5 py-2 font-bold text-white disabled:opacity-50">{{ $tab==='kyc'?($profile->submitted_at?'Ajukan ulang':'Ajukan verifikasi'):'Simpan perubahan' }}</button></div></form>
+</div><div class="mt-6 flex flex-wrap justify-end gap-3"><a href="{{ route('umkm.store',['tab'=>$tab]) }}" class="rounded-xl border px-4 py-2">Batalkan</a><button type="submit" class="rounded-xl bg-emerald-700 px-5 py-2 font-bold text-white disabled:opacity-50">Simpan perubahan</button></div></form>
 @if(session('success') || $errors->any())
 <script>document.addEventListener('DOMContentLoaded',()=>showToast(@js(session('success') ?: $errors->first())))</script>
 @endif

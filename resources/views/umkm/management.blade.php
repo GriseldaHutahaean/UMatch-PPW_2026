@@ -4,7 +4,7 @@
 <div class="mx-auto max-w-7xl space-y-6">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div class="flex items-start gap-3"><a href="{{ route('umkm.dashboard') }}" class="mt-1 rounded-lg p-1 text-slate-500 hover:bg-slate-100" aria-label="Kembali"><x-icon name="arrow-left" size="20" /></a><div><h1 class="text-2xl font-extrabold tracking-tight">{{ $title }}</h1><p class="mt-1 text-sm text-slate-400">{{ $subtitle }}</p></div></div>@if($page === 'finance')<button type="button" data-finance-modal-open class="inline-flex items-center gap-2 self-start rounded-xl bg-[#FF7043] px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-orange-600"><x-icon name="plus" size="17" />Catat Transaksi</button>@endif</div>
     @if ($errors->any())<div role="alert" class="rounded-xl bg-red-50 p-3 text-red-800">{{ $errors->first() }}</div>@endif
-    @if (session('success'))<div role="status" class="rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{{ session('success') }}</div>@endif
+    @if (session('success') || session('status'))<div role="status" class="rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{{ session('success') ?? session('status') }}</div>@endif
     @if($page === 'orders')
         @include('umkm.partials.orders-list')
         <script>

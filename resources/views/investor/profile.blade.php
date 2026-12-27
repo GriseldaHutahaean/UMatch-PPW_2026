@@ -5,7 +5,6 @@
 @php
     $cardClass = 'rounded-2xl border border-[#F1F5F9] bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] sm:p-6';
     $inputClass = 'mt-1.5 w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-[#1E4E8C] focus:ring-2 focus:ring-blue-100 read-only:bg-gray-50 read-only:text-gray-500';
-    $kycLabel = ['verified' => 'Terverifikasi', 'pending' => 'Menunggu Verifikasi', 'rejected' => 'Ditolak'][$profile?->status_verifikasi] ?? 'Belum Diajukan';
 @endphp
 
 @section('content')
@@ -48,10 +47,8 @@
     <section class="{{ $cardClass }}">
         <div class="flex items-center justify-between gap-3">
             <h2 class="text-base font-bold text-gray-900">Profil Investor</h2>
-            <a href="{{ route('investor.kyc') }}" class="text-xs font-semibold text-[#1E4E8C] hover:underline">Lihat KYC</a>
         </div>
         <dl class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div><dt class="text-xs text-gray-400">Status KYC</dt><dd class="mt-1 text-sm font-semibold text-gray-900">{{ $kycLabel }}</dd></div>
             <div><dt class="text-xs text-gray-400">Jenis Investor</dt><dd class="mt-1 text-sm font-semibold text-gray-900">{{ $profile?->jenis_investor ?? '-' }}</dd></div>
             <div><dt class="text-xs text-gray-400">Profil Risiko</dt><dd class="mt-1 text-sm font-semibold text-gray-900">{{ $profile?->tingkat_risiko ?? '-' }}</dd></div>
         </dl>

@@ -17,14 +17,13 @@ class InvestorOfferController extends Controller
 {
     public function store(StoreInvestmentOfferRequest $request, UmkmProfile $umkm): RedirectResponse
     {
-        abort_unless($umkm->isVerified(), 404);
 
         $detailUrl = route('investor.umkms.show', $umkm).'#tawaran';
         $investor = $request->user();
         $investorProfile = $investor->investorProfile;
 
-        if (! $investorProfile?->isVerified()) {
-            return redirect($detailUrl)->with('error', 'Tawaran hanya bisa dikirim setelah verifikasi KYC kamu disetujui.');
+        if (! $investorProfile) {
+            return redirect($detailUrl)->with('error', 'Profil investor belum tersedia.');
         }
 
         if (! $umkm->terima_investasi) {

@@ -17,7 +17,7 @@
                 <span aria-hidden="true">›</span>
                 <span class="font-semibold text-slate-700">Laporan Platform</span>
             </nav>
-            <p class="text-sm text-slate-500">Analisis pertumbuhan pengguna, verifikasi mitra, dan aktivitas transaksi platform berdasarkan data aktual.</p>
+            <p class="text-sm text-slate-500">Analisis pertumbuhan pengguna, dan aktivitas transaksi platform berdasarkan data aktual.</p>
         </div>
 
         {{-- Date Range Filter & Export --}}
@@ -49,16 +49,6 @@
             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Pengguna</p>
             <p id="rep-total-users" class="mt-2 text-3xl font-extrabold text-slate-900">{{ $report['summary']['total_users_formatted'] }}</p>
             <p class="mt-1 text-[11px] text-slate-400">Akun pengguna terdaftar (kumulatif)</p>
-        </div>
-        <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">UMKM Terverifikasi</p>
-            <p id="rep-verified-umkm" class="mt-2 text-3xl font-extrabold text-[#009e91]">{{ $report['summary']['verified_umkm_formatted'] }}</p>
-            <p id="rep-umkm-rate" class="mt-1 text-[11px] font-semibold text-emerald-700">Tingkat verifikasi {{ $report['summary']['umkm_verification_rate'] }}%</p>
-        </div>
-        <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Investor Terverifikasi</p>
-            <p id="rep-verified-investor" class="mt-2 text-3xl font-extrabold text-blue-600">{{ $report['summary']['verified_investor_formatted'] }}</p>
-            <p id="rep-investor-rate" class="mt-1 text-[11px] font-semibold text-blue-600">Tingkat KYC {{ $report['summary']['investor_verification_rate'] }}%</p>
         </div>
         <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Nilai Investasi</p>
@@ -170,10 +160,6 @@
             const r = data.report;
 
             document.getElementById('rep-total-users').textContent = r.summary.total_users_formatted;
-            document.getElementById('rep-verified-umkm').textContent = r.summary.verified_umkm_formatted;
-            document.getElementById('rep-umkm-rate').textContent = 'Tingkat verifikasi ' + r.summary.umkm_verification_rate + '%';
-            document.getElementById('rep-verified-investor').textContent = r.summary.verified_investor_formatted;
-            document.getElementById('rep-investor-rate').textContent = 'Tingkat KYC ' + r.summary.investor_verification_rate + '%';
             document.getElementById('rep-investment-total').textContent = r.summary.completed_investment_formatted;
             document.getElementById('rep-period-label').textContent = 'Pendaftaran baru periode ' + r.period_label;
 

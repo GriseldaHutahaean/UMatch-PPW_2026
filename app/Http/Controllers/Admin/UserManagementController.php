@@ -138,13 +138,11 @@ class UserManagementController extends Controller
                 'nama_usaha' => $user->umkmProfile->nama_usaha,
                 'kategori_usaha' => $user->umkmProfile->kategori_usaha,
                 'alamat_usaha' => $user->umkmProfile->alamat_usaha ?: 'Belum diisi',
-                'status_verifikasi' => $this->verificationService->statusMeta($user->umkmProfile->status_verifikasi)['label'],
             ] : null,
             'investor_profile' => $user->investorProfile ? [
                 'jenis_investor' => $user->investorProfile->jenis_investor,
                 'pekerjaan' => $user->investorProfile->pekerjaan,
                 'tingkat_risiko' => $user->investorProfile->tingkat_risiko,
-                'status_verifikasi' => $this->verificationService->statusMeta($user->investorProfile->status_verifikasi)['label'],
             ] : null,
             'history' => $user->accountLogs->map(fn (VerificationLog $log): array => [
                 'id' => $log->getKey(),

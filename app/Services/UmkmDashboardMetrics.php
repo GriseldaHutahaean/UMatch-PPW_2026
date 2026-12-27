@@ -62,16 +62,17 @@ class UmkmDashboardMetrics
 
         $today = $now->copy()->startOfDay();
         $weekStart = $today->copy()->subDays(6);
-        $weeklyPaymentRows = (clone $paidOrders)
-            ->whereBetween('payments.tanggal_bayar', [$weekStart->copy()->utc(), $today->copy()->endOfDay()->utc()])
-            ->get(['payments.tanggal_bayar', 'payments.jumlah_bayar']);
-
-        $dailyRevenue = $weeklyPaymentRows
-            ->groupBy(fn (object $payment): string => Carbon::parse($payment->tanggal_bayar, 'UTC')
-                ->setTimezone('Asia/Jakarta')
-                ->toDateString())
-            ->map(fn (Collection $payments): float => (float) $payments->sum('jumlah_bayar'));
-
+        $historyStart = $today->copy()->startOfMonth()->subMonths(5);
+        $localDay = match (DB::connection()->getDriverName()) {
+            'sqlite' => "date(tanggal_bayar, '+7 hours')",
+            'pgsql' => "CAST(tanggal_bayar + interval '7 hours' AS date)",
+            'sqlsrv' => 'CAST(DATEADD(hour, 7, tanggal_bayar) AS date)',
+            default => 'DATE(DATE_ADD(tanggal_bayar, INTERVAL 7 HOUR))',
+        };
+        $dailyRevenue = (clone $paidOrders)
+            ->whereBetween('tanggal_bayar', [$historyStart->copy()->utc(), $today->copy()->endOfDay()->utc()])
+            ->selectRaw("$localDay as sales_day, SUM(jumlah_bayar) as amount")
+            ->groupByRaw($localDay)->pluck('amount', 'sales_day');
         $weekdayLabels = [1 => 'Sen', 2 => 'Sel', 3 => 'Rab', 4 => 'Kam', 5 => 'Jum', 6 => 'Sab', 7 => 'Min'];
         $weeklyTotals = collect(range(0, 6))
             ->map(function (int $offset) use ($weekStart, $dailyRevenue, $weekdayLabels): array {
@@ -89,13 +90,10 @@ class UmkmDashboardMetrics
             ->map(fn (array $day): array => [...$day, 'height' => $maxWeeklyRevenue > 0 ? ($day['amount'] / $maxWeeklyRevenue) * 100 : 0])
             ->all();
 
-        $historyStart = $today->copy()->startOfMonth()->subMonths(5);
-        $historyRows = (clone $paidOrders)->whereBetween('tanggal_bayar', [$historyStart->copy()->utc(), $now->copy()->utc()])
-            ->get(['tanggal_bayar', 'jumlah_bayar']);
         $periodSales = [];
         foreach (['Mingguan' => 'o-W', 'Bulanan' => 'Y-m'] as $label => $format) {
-            $amounts = $historyRows->groupBy(fn (object $row): string => Carbon::parse($row->tanggal_bayar, 'UTC')->timezone('Asia/Jakarta')->format($format))
-                ->map(fn (Collection $rows): float => (float) $rows->sum('jumlah_bayar'));
+            $amounts = $dailyRevenue->groupBy(fn ($amount, string $day): string => Carbon::parse($day)->format($format))
+                ->map(fn (Collection $days): float => (float) $days->sum());
             for ($offset = 5; $offset >= 0; $offset--) {
                 $date = $label === 'Mingguan' ? $today->copy()->startOfWeek()->subWeeks($offset) : $today->copy()->startOfMonth()->subMonths($offset);
                 $periodSales[$label][$date->format('d M Y')] = $amounts->get($date->format($format), 0);
@@ -147,14 +145,14 @@ class UmkmDashboardMetrics
             'revenueGrowth' => $previousMonthRevenue > 0
                 ? (((float) ($month->revenue ?? 0) - $previousMonthRevenue) / $previousMonthRevenue) * 100
                 : null,
-            'totalOrders' => $profile->orders()->count(),
+            'totalOrders' => $orderCounts->sum(),
             'totalCustomers' => $totalCustomers,
             'lowStockProducts' => (int) ($stock->low_stock ?? 0),
             'outOfStockProducts' => (int) ($stock->out_of_stock ?? 0),
             'periodSales' => $periodSales,
             'orderCounts' => $orderCounts,
             'weeklySales' => $weeklySales,
-            'hasWeeklySales' => $weeklyPaymentRows->isNotEmpty(),
+            'hasWeeklySales' => $dailyRevenue->keys()->contains(fn (string $day): bool => $day >= $weekStart->toDateString()),
             'recentActivity' => $recentActivity,
             'bestSellingProducts' => $bestSellingProducts
                 ->map(fn (object $product): array => [

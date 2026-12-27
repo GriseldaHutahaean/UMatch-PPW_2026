@@ -377,7 +377,6 @@
                         <dl class="mt-2 grid grid-cols-2 gap-2">
                             <div><dt class="text-slate-400">Nama Usaha</dt><dd class="font-semibold text-slate-800">${esc(data.umkm_profile.nama_usaha)}</dd></div>
                             <div><dt class="text-slate-400">Kategori</dt><dd class="font-semibold text-slate-800">${esc(data.umkm_profile.kategori_usaha)}</dd></div>
-                            <div><dt class="text-slate-400">Verifikasi</dt><dd class="font-semibold text-slate-800">${esc(data.umkm_profile.status_verifikasi)}</dd></div>
                             <div><dt class="text-slate-400">Alamat</dt><dd class="font-semibold text-slate-800">${esc(data.umkm_profile.alamat_usaha)}</dd></div>
                         </dl>
                     </div>
@@ -393,7 +392,6 @@
                             <div><dt class="text-slate-400">Jenis</dt><dd class="font-semibold text-slate-800">${esc(data.investor_profile.jenis_investor)}</dd></div>
                             <div><dt class="text-slate-400">Pekerjaan</dt><dd class="font-semibold text-slate-800">${esc(data.investor_profile.pekerjaan)}</dd></div>
                             <div><dt class="text-slate-400">Profil Risiko</dt><dd class="font-semibold text-slate-800">${esc(data.investor_profile.tingkat_risiko)}</dd></div>
-                            <div><dt class="text-slate-400">KYC</dt><dd class="font-semibold text-slate-800">${esc(data.investor_profile.status_verifikasi)}</dd></div>
                         </dl>
                     </div>
                 `;

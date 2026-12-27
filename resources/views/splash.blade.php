@@ -41,12 +41,6 @@
 
 @push('scripts')
 <script>
-setTimeout(() => {
-    const splash = document.getElementById('splash');
-    splash.classList.add('opacity-0');
-    setTimeout(() => {
-        window.location.href = @json(route('onboarding'));
-    }, 500);
-}, 1800);
+window.location.replace(@json(route('onboarding')));
 </script>
 @endpush

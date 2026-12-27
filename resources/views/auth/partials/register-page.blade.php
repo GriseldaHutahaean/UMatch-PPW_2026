@@ -148,7 +148,6 @@
                     @elseif ($selectedRole === 'umkm')
                         <div class="border-t border-slate-100 pt-5">
                             <h3 class="text-lg font-extrabold text-slate-900">Profil Usaha</h3>
-                            <p class="mt-1 text-sm text-slate-500">Data usaha dan dokumen akan dikirim untuk verifikasi Admin.</p>
                         </div>
                         <div>
                             <label for="nama_usaha" class="mb-2 block text-sm font-bold text-slate-700">Nama Usaha</label>
@@ -174,28 +173,9 @@
  <input type="checkbox" name="terima_investasi" value="1" @checked(old('terima_investasi')) class="rounded border-slate-300 text-emerald-700 focus:ring-emerald-500">
                             Saya terbuka menerima penawaran investasi
                         </label>
-                        <div>
-                            <label for="jenis_dokumen" class="mb-2 block text-sm font-bold text-slate-700">Jenis Dokumen Usaha</label>
-                            <select id="jenis_dokumen" name="jenis_dokumen" required class="h-14 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-slate-900 outline-none transition focus:border-slate-400 focus:bg-white focus:ring-4 focus:ring-slate-100">
-                                <option value="">Pilih jenis dokumen</option>
-                                @foreach (['NIB', 'Surat Izin Usaha', 'Lainnya'] as $documentType)
-                                    <option value="{{ $documentType }}" @selected(old('jenis_dokumen') === $documentType)>{{ $documentType }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <label for="dokumen_usaha" class="mb-2 block text-sm font-bold text-slate-700">Unggah Dokumen Usaha</label>
- <input id="dokumen_usaha" name="dokumen_usaha" type="file" accept=".pdf,.jpg,.jpeg,.png" required class="block w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600 file:mr-4 file:rounded-xl file:border-0 file:bg-emerald-50 file:px-4 file:py-2 file:font-bold file:text-emerald-700">
-                            <p class="mt-2 text-xs text-slate-500">PDF/JPG/PNG, maksimal 5 MB. File disimpan secara privat.</p>
-                        </div>
                     @else
                         <div class="border-t border-slate-100 pt-5">
-                            <h3 class="text-lg font-extrabold text-slate-900">Profil dan Verifikasi Investor</h3>
-                            <p class="mt-1 text-sm text-slate-500">Pengajuan akan berstatus Pending sampai diperiksa secara manual oleh Admin.</p>
-                        </div>
-                        <div>
-                            <label for="nik" class="mb-2 block text-sm font-bold text-slate-700">NIK</label>
-                            <input id="nik" name="nik" value="{{ old('nik') }}" inputmode="numeric" pattern="[0-9]{16}" minlength="16" maxlength="16" required class="h-14 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-slate-900 outline-none transition focus:border-slate-400 focus:bg-white focus:ring-4 focus:ring-slate-100">
+                            <h3 class="text-lg font-extrabold text-slate-900">Profil Investor</h3>
                         </div>
                         <div>
                             <label for="pekerjaan" class="mb-2 block text-sm font-bold text-slate-700">Pekerjaan</label>
@@ -226,16 +206,6 @@
                         <div>
                             <label for="tujuan_investasi" class="mb-2 block text-sm font-bold text-slate-700">Tujuan Investasi</label>
                             <textarea id="tujuan_investasi" name="tujuan_investasi" rows="3" required class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition focus:border-slate-400 focus:bg-white focus:ring-4 focus:ring-slate-100">{{ old('tujuan_investasi') }}</textarea>
-                        </div>
-                        <div>
-                            <label for="ktp" class="mb-2 block text-sm font-bold text-slate-700">Unggah KTP</label>
- <input id="ktp" name="ktp" type="file" accept=".pdf,.jpg,.jpeg,.png" required class="block w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600 file:mr-4 file:rounded-xl file:border-0 file:bg-emerald-50 file:px-4 file:py-2 file:font-bold file:text-emerald-700">
-                            <p class="mt-2 text-xs text-slate-500">PDF/JPG/PNG, maksimal 5 MB. Disimpan privat untuk pemeriksaan manual.</p>
-                        </div>
-                        <div>
-                            <label for="selfie" class="mb-2 block text-sm font-bold text-slate-700">Unggah Selfie untuk Verifikasi Manual</label>
- <input id="selfie" name="selfie" type="file" accept=".jpg,.jpeg,.png,.webp" required class="block w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600 file:mr-4 file:rounded-xl file:border-0 file:bg-emerald-50 file:px-4 file:py-2 file:font-bold file:text-emerald-700">
-                            <p class="mt-2 text-xs text-slate-500">JPG/PNG/WEBP, maksimal 5 MB. Pemeriksaan dilakukan Admin, bukan face recognition otomatis.</p>
                         </div>
                     @endif
 

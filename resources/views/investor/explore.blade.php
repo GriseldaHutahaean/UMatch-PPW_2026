@@ -6,7 +6,7 @@
 <div class="mx-auto max-w-7xl space-y-7">
     <section>
         <h1 class="text-2xl font-bold tracking-tight text-gray-900">Jelajahi UMKM</h1>
-        <p class="mt-0.5 text-sm text-gray-400">{{ $umkms->count() }} UMKM terverifikasi ditemukan</p>
+        <p class="mt-0.5 text-sm text-gray-400">{{ $umkms->count() }} UMKM ditemukan</p>
     </section>
 
     <form method="GET" action="{{ route('investor.explore') }}" class="flex flex-col gap-3 sm:flex-row">
@@ -29,12 +29,11 @@
             <p class="mt-1 text-xs text-gray-400">Coba ubah kata kunci atau kategori pencarian.</p>
         </section>
     @else
-        <section class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3" aria-label="Daftar UMKM terverifikasi">
+        <section class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3" aria-label="Daftar UMKM">
             @foreach ($umkms as $umkm)
                 <article class="flex flex-col rounded-2xl border border-[#F1F5F9] bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition hover:-translate-y-0.5 hover:shadow-md">
                     <div class="flex items-start justify-between gap-3">
                         <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF1FA] text-[#1E4E8C]"><x-icon name="store" size="20" /></span>
-                        <span class="rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-xs font-semibold text-[#10B981]">Terverifikasi</span>
                     </div>
                     <h2 class="mt-4 truncate text-base font-bold text-gray-900">{{ $umkm->nama_usaha }}</h2>
                     <p class="mt-1 text-xs text-gray-400">{{ $umkm->kategori_usaha }}@if ($umkm->store_settings['alamat']['lokasi_publik']??false) <span aria-hidden="true">•</span> {{ $umkm->store_settings['alamat']['kota']??'' }}@endif</p>

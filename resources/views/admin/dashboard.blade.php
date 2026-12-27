@@ -70,11 +70,8 @@
                 Dashboard
             </a>
 
-            <p class="px-3 pb-1 pt-4 text-[9px] font-bold uppercase tracking-widest text-slate-400">Verifikasi</p>
 
             @foreach ([
-                ['label' => 'Verifikasi UMKM',   'icon' => 'store', 'route' => route('admin.umkm-verification'), 'metric' => 'pending_umkm_kyb_formatted',   'count' => $metrics['pending_umkm_kyb'],   'formatted' => $metrics['pending_umkm_kyb_formatted']],
-                ['label' => 'KYC Investor',      'icon' => 'users', 'route' => route('admin.investor-kyc'),      'metric' => 'pending_investor_kyc_formatted', 'count' => $metrics['pending_investor_kyc'], 'formatted' => $metrics['pending_investor_kyc_formatted']],
                 ['label' => 'Manajemen Pengguna','icon' => 'user',  'route' => route('admin.users'),             'metric' => null, 'count' => null, 'formatted' => null],
                 ['label' => 'Manajemen Kategori','icon' => 'tag',   'route' => route('admin.categories'),        'metric' => null, 'count' => null, 'formatted' => null],
             ] as $item)
@@ -204,8 +201,8 @@
                 @foreach ([
                     ['label' => 'Total Pengguna', 'value_key' => 'total_users_formatted',     'value' => $metrics['total_users_formatted'],     'sub_key' => 'users_growth_text',     'sub' => $metrics['users_growth_text'],     'color' => 'text-emerald-700', 'bg' => 'bg-emerald-50'],
                     ['label' => 'Customer',       'value_key' => 'total_customers_formatted', 'value' => $metrics['total_customers_formatted'], 'sub_key' => 'customer_share_text',   'sub' => $metrics['customer_share_text'],   'color' => 'text-emerald-700', 'bg' => 'bg-emerald-50'],
-                    ['label' => 'UMKM',           'value_key' => 'total_umkm_formatted',      'value' => $metrics['total_umkm_formatted'],      'sub_key' => 'verified_umkm_text',    'sub' => $metrics['verified_umkm_text'],    'color' => 'text-emerald-700', 'bg' => 'bg-emerald-50'],
-                    ['label' => 'Investor',       'value_key' => 'total_investor_formatted',  'value' => $metrics['total_investor_formatted'],  'sub_key' => 'verified_investor_text','sub' => $metrics['verified_investor_text'],'color' => 'text-[#2563eb]',   'bg' => 'bg-blue-50'],
+                    ['label' => 'UMKM',           'value_key' => 'total_umkm_formatted',      'value' => $metrics['total_umkm_formatted'],      'sub_key' => 'verified_umkm_text',    'sub' => '',    'color' => 'text-emerald-700', 'bg' => 'bg-emerald-50'],
+                    ['label' => 'Investor',       'value_key' => 'total_investor_formatted',  'value' => $metrics['total_investor_formatted'],  'sub_key' => 'verified_investor_text','sub' => '','color' => 'text-[#2563eb]',   'bg' => 'bg-blue-50'],
                 ] as $kpi)
                     <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
                         <div class="flex items-start justify-between">
@@ -223,8 +220,6 @@
             {{-- Pending action cards --}}
             <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
                 @foreach ([
-                    ['label' => 'KYB Menunggu',        'value_key' => 'pending_umkm_kyb_formatted',           'value' => $metrics['pending_umkm_kyb_formatted'],           'color' => 'text-amber-600', 'bg' => 'bg-amber-50', 'border' => 'border-amber-200'],
-                    ['label' => 'KYC Menunggu',        'value_key' => 'pending_investor_kyc_formatted',       'value' => $metrics['pending_investor_kyc_formatted'],       'color' => 'text-blue-600',  'bg' => 'bg-blue-50',  'border' => 'border-blue-200'],
                     ['label' => 'Konten Perlu Review', 'value_key' => 'pending_content_moderation_formatted', 'value' => $metrics['pending_content_moderation_formatted'], 'color' => 'text-rose-600',  'bg' => 'bg-rose-50',  'border' => 'border-rose-200'],
                 ] as $item)
                     <div class="flex items-center gap-4 rounded-2xl border {{ $item['border'] }} {{ $item['bg'] }} p-5">

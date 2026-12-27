@@ -23,7 +23,6 @@ class InvestorDashboardController extends Controller
 
         return view('investor.dashboard', [
             'user' => $user,
-            'kycStatus' => $profile?->status_verifikasi ?? 'pending',
             'riskProfile' => $profile?->tingkat_risiko,
             'today' => now()->locale('id')->translatedFormat('l, d M Y'),
             'offers' => [
@@ -35,7 +34,6 @@ class InvestorDashboardController extends Controller
                 ['label' => 'Jelajahi UMKM', 'icon' => 'search', 'iconClass' => 'bg-[#EAF1FA] text-[#1E4E8C]', 'route' => 'investor.explore'],
                 ['label' => 'Portofolio', 'icon' => 'briefcase', 'iconClass' => 'bg-[#E6F7F4] text-[#00A88F]', 'route' => 'investor.portfolio'],
                 ['label' => 'Tawaran Saya', 'icon' => 'file-text', 'iconClass' => 'bg-[#FFFBEB] text-[#F59E0B]', 'route' => 'investor.offers'],
-                ['label' => 'Verifikasi KYC', 'icon' => 'shield', 'iconClass' => 'bg-[#E6F7F4] text-[#00A88F]', 'route' => 'investor.kyc'],
                 ['label' => 'Bantuan', 'icon' => 'help-circle', 'iconClass' => 'bg-[#FFF1EB] text-[#FF7043]', 'route' => 'investor.help'],
             ],
         ]);
@@ -55,9 +53,9 @@ class InvestorDashboardController extends Controller
         $search = $validated['q'] ?? null;
         $category = $validated['kategori'] ?? null;
 
-        $verifiedUmkms = UmkmProfile::query()->where('status_verifikasi', 'verified');
+        $storeQuery = UmkmProfile::query();
 
-        $umkms = (clone $verifiedUmkms)
+        $umkms = (clone $storeQuery)
             ->when($search, fn (Builder $query, string $search) => $query->where(function (Builder $query) use ($search): void {
                 $query->where('nama_usaha', 'like', "%{$search}%")
                     ->orWhere(fn (Builder $location) => $location->where('store_settings->alamat->lokasi_publik', '1')->where('store_settings->alamat->kota', 'like', "%{$search}%"));
@@ -73,7 +71,7 @@ class InvestorDashboardController extends Controller
 
         return view('investor.explore', [
             'umkms' => $umkms,
-            'categories' => $verifiedUmkms->distinct()->orderBy('kategori_usaha')->pluck('kategori_usaha'),
+            'categories' => $storeQuery->distinct()->orderBy('kategori_usaha')->pluck('kategori_usaha'),
             'search' => $search,
             'category' => $category,
         ]);

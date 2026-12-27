@@ -8,7 +8,7 @@ use App\Models\Product;
 use App\Models\Role;
 use App\Models\UmkmProfile;
 use App\Models\User;
-use App\Models\UserNotification;
+use App\Services\MidtransGateway;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -52,21 +52,7 @@ class CustomerCheckoutController extends Controller
         $profile = $user->customerProfile;
         abort_if($profile === null, 403);
 
-        if ($validated['hasil_simulasi'] === 'gagal') {
-            $notification = new UserNotification;
-            $notification->user_id = $user->getKey();
-            $notification->jenis = 'pembayaran';
-            $notification->judul = 'Pembayaran gagal';
-            $notification->isi = 'Pembayaran simulasi belum berhasil. Pesanan belum dibuat dan isi keranjang tetap tersimpan.';
-            $notification->status_baca = false;
-            $notification->waktu = now();
-            $notification->save();
-
-            return redirect()->route('customer.checkout.create')->withInput()
-                ->withErrors(['pembayaran' => 'Pembayaran simulasi gagal. Coba kembali atau pilih metode lain.']);
-        }
-
-        $createdOrders = DB::transaction(function () use ($profile, $user, $validated): array {
+        $createdOrders = DB::transaction(function () use ($profile, $gateway, $validated): array {
             $cart = $profile->cart()->lockForUpdate()->firstOrFail();
             $cartItems = $cart->items()->orderBy('product_id')->lockForUpdate()->get();
 
@@ -74,12 +60,13 @@ class CustomerCheckoutController extends Controller
                 throw ValidationException::withMessages(['cart' => 'Keranjang kosong. Tambahkan produk sebelum checkout.']);
             }
 
+            $products = Product::query()->availableForCustomers()
+                ->whereKey($cartItems->pluck('product_id')->all())
+                ->orderBy('product_id')->lockForUpdate()->get()->keyBy('product_id');
             $itemsBySeller = [];
-
             foreach ($cartItems as $cartItem) {
-                $product = Product::query()->whereKey($cartItem->product_id)->lockForUpdate()->first();
-
-                if ($product === null || ! Product::query()->availableForCustomers()->whereKey($cartItem->product_id)->exists()) {
+                $product = $products->get($cartItem->product_id);
+                if ($product === null) {
                     throw ValidationException::withMessages(['cart' => 'Ada produk di keranjang yang sudah tidak tersedia. Periksa kembali keranjangmu.']);
                 }
 
@@ -96,9 +83,11 @@ class CustomerCheckoutController extends Controller
             $orders = [];
 
             ksort($itemsBySeller);
+            $shops = UmkmProfile::query()->whereKey(array_keys($itemsBySeller))
+                ->orderBy('umkm_profile_id')->lockForUpdate()->get()->keyBy('umkm_profile_id');
             foreach ($itemsBySeller as $sellerId => $sellerItems) {
                 $total = collect($sellerItems)->sum(fn (array $item) => $item['quantity'] * (float) $item['product']->harga);
-                $shop = UmkmProfile::whereKey($sellerId)->lockForUpdate()->firstOrFail();
+                $shop = $shops->get($sellerId);
                 $ops = $shop->store_settings['operasional'] ?? [];
                 $mode = $ops['pemenuhan'] ?? 'delivery';
                 $chosen = $validated['fulfillment'][$sellerId] ?? ($mode === 'pickup' ? 'pickup' : 'delivery');

@@ -13,7 +13,7 @@
             <div class="ml-auto flex items-center gap-2 sm:gap-3">
                 <a href="{{ route('customer.notifications.index') }}" class="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50" aria-label="Notifikasi"><x-icon name="bell" size="18"/>@if ($unreadNotifications > 0)<span class="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#f9b21b]"></span>@endif</a>
                 <a href="{{ route('customer.cart.index') }}" class="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50" aria-label="Keranjang"><x-icon name="shopping-bag" size="18"/>@if (isset($cartCount) && $cartCount > 0)<span class="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#f9b21b] px-1 text-[10px] font-bold text-slate-900">{{ $cartCount }}</span>@endif</a>
-                <x-profile-menu role="customer" profile-route="customer.profile.edit" />
+                <x-profile-menu :active-roles="$activeRoles ?? null" role="customer" profile-route="customer.profile.edit" />
                 {{--
                 <details class="relative">
                     <summary class="flex cursor-pointer list-none items-center gap-2 rounded-full border border-slate-200 py-1 pl-1 pr-3 transition hover:bg-slate-50">

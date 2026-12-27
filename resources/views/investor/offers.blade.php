@@ -27,7 +27,7 @@
     @if ($offers->isEmpty())
         <section class="rounded-2xl border border-[#F1F5F9] bg-white p-10 text-center shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
             <p class="text-sm font-semibold text-gray-900">{{ $status ? 'Tidak ada tawaran dengan status ini' : 'Kamu belum mengirim tawaran' }}</p>
-            <p class="mt-1 text-xs text-gray-400">Temukan UMKM terverifikasi yang membuka peluang pendanaan.</p>
+            <p class="mt-1 text-xs text-gray-400">Temukan UMKM yang membuka peluang pendanaan.</p>
             <a href="{{ route('investor.explore') }}" class="mt-5 inline-flex rounded-xl bg-[#1E4E8C] px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-[#173F73]">Jelajahi UMKM</a>
         </section>
     @else

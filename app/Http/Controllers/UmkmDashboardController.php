@@ -563,9 +563,6 @@ class UmkmDashboardController extends Controller
             'alamat_usaha' => ['nullable', 'string', 'max:2000'],
             'kontak_usaha' => ['nullable', 'string', 'max:255'],
         ]);
-        if ($profile->nama_usaha !== $validated['nama_usaha'] && ($profile->documents()->exists() || in_array($profile->status_verifikasi, ['verified', 'disetujui'], true))) {
-            $validated += ['status_verifikasi' => 'pending', 'submitted_at' => now(), 'reviewed_at' => null, 'reviewed_by' => null];
-        }
         $profile->update($validated);
 
         return redirect()->route('umkm.store')->with('success', 'Informasi toko berhasil diperbarui.');

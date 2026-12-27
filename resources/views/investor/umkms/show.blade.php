@@ -20,7 +20,7 @@
     <section class="rounded-3xl border border-emerald-100 bg-gradient-to-br from-emerald-50 via-white to-teal-50 p-6 shadow-sm sm:p-8">
         <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <p class="text-xs font-bold uppercase tracking-[.16em] text-emerald-700">Profil UMKM terverifikasi</p>
+                <p class="text-xs font-bold uppercase tracking-[.16em] text-emerald-700">Profil UMKM</p>
                 <x-store-logo :store="$umkm" class="size-12"/><p>{{ $umkm->store_settings['info']['tahun']??'' }} {{ $umkm->store_settings['info']['skala']??'' }}</p><h1 class="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">{{ $umkm->nama_usaha }}</h1>
                 <p class="mt-2 max-w-2xl text-sm leading-6 text-gray-600">{{ $umkm->deskripsi ?: 'Profil usaha belum memiliki deskripsi.' }}</p>
                 <p class="mt-3 text-xs text-gray-500">{{ $umkm->kategori_usaha }}@if ($umkm->store_settings['alamat']['lokasi_publik']??false) · {{ $umkm->store_settings['alamat']['kota']??'' }}@endif</p>
@@ -44,11 +44,6 @@
 
         @if (! $investorProfile)
             <p class="mt-3 rounded-xl bg-gray-50 p-4 text-sm text-gray-600">Profil investor belum tersedia, jadi kamu belum bisa mengirim tawaran.</p>
-        @elseif (! $investorProfile->isVerified())
-            <div class="mt-3 flex flex-col gap-3 rounded-xl border border-amber-100 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between">
-                <p class="text-sm text-amber-800">Tawaran hanya bisa dikirim setelah verifikasi KYC kamu disetujui. Status KYC saat ini: <strong>{{ ucfirst($investorProfile->status_verifikasi) }}</strong>.</p>
-                <a href="{{ route('investor.kyc') }}" class="inline-flex shrink-0 items-center justify-center rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-amber-700">Lihat status KYC</a>
-            </div>
         @elseif (! $umkm->terima_investasi)
             <p class="mt-3 rounded-xl bg-gray-50 p-4 text-sm text-gray-600">UMKM ini sedang tidak membuka pendanaan, jadi belum bisa menerima tawaran baru.</p>
         @elseif ($pendingOffer)

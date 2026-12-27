@@ -3,23 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\CustomerProfile;
-use App\Models\InvestorDocument;
 use App\Models\InvestorProfile;
 use App\Models\Role;
-use App\Models\UmkmDocument;
 use App\Models\UmkmProfile;
 use App\Models\User;
-use App\Services\AdminNotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use RuntimeException;
-use Throwable;
 
 class AuthController extends Controller
 {
@@ -135,137 +129,74 @@ class AuthController extends Controller
                 'alamat_usaha' => ['nullable', 'string', 'max:2000'],
                 'kontak_usaha' => ['nullable', 'string', 'max:50'],
                 'terima_investasi' => ['sometimes', 'boolean'],
-                'jenis_dokumen' => ['required', 'string', Rule::in(['NIB', 'Surat Izin Usaha', 'Lainnya'])],
-                'dokumen_usaha' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
             ],
             'investor' => [
-                'nik' => ['required', 'digits:16'],
                 'pekerjaan' => ['required', 'string', 'max:255'],
                 'penghasilan' => ['required', 'numeric', 'min:0', 'max:9999999999999.99'],
                 'jenis_investor' => ['required', 'string', Rule::in(['Individu', 'Institusi'])],
                 'tingkat_risiko' => ['required', 'string', Rule::in(['Konservatif', 'Moderat', 'Agresif'])],
                 'tujuan_investasi' => ['required', 'string', 'max:5000'],
-                'ktp' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
-                'selfie' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             ],
         });
 
         $validated = $request->validate($rules);
-        $storedPaths = [];
+        $user = DB::transaction(function () use ($validated, $selectedRole, $existingUser): User {
+            $user = $existingUser ?? User::query()->create([
+                'nama' => $validated['name'],
+                'email' => $validated['email'],
+                'no_hp' => $validated['no_hp'],
+                'password' => $validated['password'],
+                'status_akun' => 'aktif',
+            ]);
 
-        try {
-            $user = DB::transaction(function () use ($validated, $selectedRole, $existingUser, &$storedPaths): User {
-                $user = $existingUser ?? User::query()->create([
-                    'nama' => $validated['name'],
-                    'email' => $validated['email'],
-                    'no_hp' => $validated['no_hp'],
-                    'password' => $validated['password'],
-                    'status_akun' => 'aktif',
+            if ($existingUser !== null && isset($validated['no_hp'])) {
+                $user->forceFill(['no_hp' => $validated['no_hp']])->save();
+            }
+
+            $role = Role::query()->firstOrCreate(['nama_role' => $selectedRole]);
+
+            if (! $user->roles()->whereKey($role->getKey())->exists()) {
+                $user->roles()->attach($role->getKey(), ['tanggal_aktif' => now()]);
+            }
+
+            if ($selectedRole === 'customer') {
+                CustomerProfile::query()->create([
+                    'user_id' => $user->getKey(),
+                    'alamat' => $validated['alamat'] ?? null,
+                    'kota' => $validated['kota'] ?? null,
+                ]);
+            }
+
+            if ($selectedRole === 'umkm') {
+                UmkmProfile::query()->create([
+                    'status_verifikasi' => 'tidak_diperlukan',
+                    'user_id' => $user->getKey(),
+                    'nama_usaha' => $validated['nama_usaha'],
+                    'kategori_usaha' => $validated['kategori_usaha'],
+                    'deskripsi' => $validated['deskripsi'] ?? null,
+                    'alamat_usaha' => $validated['alamat_usaha'] ?? null,
+                    'kontak_usaha' => $validated['kontak_usaha'] ?? null,
+                    'terima_investasi' => $validated['terima_investasi'] ?? false,
                 ]);
 
-                if ($existingUser !== null && isset($validated['no_hp'])) {
-                    $user->forceFill(['no_hp' => $validated['no_hp']])->save();
-                }
+            }
 
-                $role = Role::query()->firstOrCreate(['nama_role' => $selectedRole]);
+            if ($selectedRole === 'investor') {
+                InvestorProfile::query()->create([
+                    'status_verifikasi' => 'tidak_diperlukan',
+                    'user_id' => $user->getKey(),
+                    'nik' => '',
+                    'pekerjaan' => $validated['pekerjaan'],
+                    'penghasilan' => $validated['penghasilan'],
+                    'jenis_investor' => $validated['jenis_investor'],
+                    'tingkat_risiko' => $validated['tingkat_risiko'],
+                    'tujuan_investasi' => $validated['tujuan_investasi'],
+                ]);
 
-                if (! $user->roles()->whereKey($role->getKey())->exists()) {
-                    $user->roles()->attach($role->getKey(), ['tanggal_aktif' => now()]);
-                }
+            }
 
-                if ($selectedRole === 'customer') {
-                    CustomerProfile::query()->create([
-                        'user_id' => $user->getKey(),
-                        'alamat' => $validated['alamat'] ?? null,
-                        'kota' => $validated['kota'] ?? null,
-                    ]);
-                }
-
-                if ($selectedRole === 'umkm') {
-                    $umkmProfile = UmkmProfile::query()->create([
-                        'user_id' => $user->getKey(),
-                        'nama_usaha' => $validated['nama_usaha'],
-                        'kategori_usaha' => $validated['kategori_usaha'],
-                        'deskripsi' => $validated['deskripsi'] ?? null,
-                        'alamat_usaha' => $validated['alamat_usaha'] ?? null,
-                        'kontak_usaha' => $validated['kontak_usaha'] ?? null,
-                        'status_verifikasi' => 'pending',
-                        'terima_investasi' => $validated['terima_investasi'] ?? false,
-                        'submitted_at' => now(),
-                    ]);
-
-                    $documentPath = $validated['dokumen_usaha']->store("documents/umkm/{$user->getKey()}", 'local');
-
-                    if (! is_string($documentPath)) {
-                        throw new RuntimeException('Dokumen usaha gagal disimpan.');
-                    }
-
-                    $storedPaths[] = $documentPath;
-
-                    UmkmDocument::query()->create([
-                        'umkm_profile_id' => $umkmProfile->getKey(),
-                        'jenis_dokumen' => $validated['jenis_dokumen'],
-                        'file_dokumen' => $documentPath,
-                        'tanggal_unggah' => now(),
-                    ]);
-
-                    app(AdminNotificationService::class)->notifyAdmins(
-                        jenis: 'umkm_kyb',
-                        judul: 'Pengajuan verifikasi UMKM baru',
-                        isi: "{$umkmProfile->nama_usaha} ({$user->nama}) mengajukan verifikasi usaha dan dokumen legalitas.",
-                        senderRole: 'umkm',
-                        targetUrl: route('admin.umkm-verification'),
-                        dedupeKey: 'umkm_kyb:'.$umkmProfile->getKey(),
-                    );
-                }
-
-                if ($selectedRole === 'investor') {
-                    $investorProfile = InvestorProfile::query()->create([
-                        'user_id' => $user->getKey(),
-                        'nik' => $validated['nik'],
-                        'pekerjaan' => $validated['pekerjaan'],
-                        'penghasilan' => $validated['penghasilan'],
-                        'jenis_investor' => $validated['jenis_investor'],
-                        'tingkat_risiko' => $validated['tingkat_risiko'],
-                        'tujuan_investasi' => $validated['tujuan_investasi'],
-                        'status_verifikasi' => 'pending',
-                        'submitted_at' => now(),
-                    ]);
-
-                    foreach (['KTP' => 'ktp', 'Selfie' => 'selfie'] as $documentType => $inputName) {
-                        $documentPath = $validated[$inputName]->store("documents/investor/{$user->getKey()}", 'local');
-
-                        if (! is_string($documentPath)) {
-                            throw new RuntimeException('Dokumen KYC gagal disimpan.');
-                        }
-
-                        $storedPaths[] = $documentPath;
-
-                        InvestorDocument::query()->create([
-                            'investor_profile_id' => $investorProfile->getKey(),
-                            'jenis_dokumen' => $documentType,
-                            'file_dokumen' => $documentPath,
-                            'tanggal_unggah' => now(),
-                        ]);
-                    }
-
-                    app(AdminNotificationService::class)->notifyAdmins(
-                        jenis: 'kyc',
-                        judul: 'Antrean verifikasi KYC',
-                        isi: "{$user->nama} mengirim data KYC untuk diperiksa.",
-                        senderRole: 'investor',
-                        targetUrl: route('admin.investor-kyc'),
-                        dedupeKey: 'kyc:'.$user->getKey(),
-                    );
-                }
-
-                return $user;
-            });
-        } catch (Throwable $exception) {
-            Storage::disk('local')->delete($storedPaths);
-
-            throw $exception;
-        }
+            return $user;
+        });
 
         if (! Auth::check()) {
             Auth::login($user);

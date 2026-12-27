@@ -4,9 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Investment;
-use App\Models\InvestorProfile;
 use App\Models\Order;
-use App\Models\UmkmProfile;
 use App\Models\User;
 use App\Services\AdminVerificationService;
 use Illuminate\Http\JsonResponse;
@@ -69,8 +67,6 @@ class PlatformReportController extends Controller
 
             fputcsv($handle, ['Ringkasan Kumulatif Platform', 'Nilai', 'Keterangan']);
             fputcsv($handle, ['Total Pengguna', $report['summary']['total_users'], 'Akun non-admin terdaftar']);
-            fputcsv($handle, ['UMKM Terverifikasi', $report['summary']['verified_umkm'], $report['summary']['umkm_verification_rate'].'% dari total UMKM']);
-            fputcsv($handle, ['Investor Terverifikasi', $report['summary']['verified_investor'], $report['summary']['investor_verification_rate'].'% dari total Investor']);
             fputcsv($handle, ['Total Nilai Investasi Selesai', $report['summary']['completed_investment_formatted'], 'Akumulasi investasi selesai']);
             fputcsv($handle, []);
 
@@ -123,20 +119,9 @@ class PlatformReportController extends Controller
 
         // Cumulative Summary Indicators
         $totalUsers = User::query()->whereNull('username_admin')->count();
-        $totalUmkm = UmkmProfile::query()->count();
-        $verifiedUmkm = UmkmProfile::query()
-            ->whereRaw('LOWER(status_verifikasi) IN (?, ?)', ['verified', 'terverifikasi'])
-            ->count();
-        $totalInvestor = InvestorProfile::query()->count();
-        $verifiedInvestor = InvestorProfile::query()
-            ->whereRaw('LOWER(status_verifikasi) IN (?, ?)', ['verified', 'terverifikasi'])
-            ->count();
         $completedInvestmentTotal = (float) Investment::query()
             ->whereRaw('LOWER(status_investasi) IN (?, ?, ?, ?)', ['selesai', 'completed', 'active', 'aktif'])
             ->sum('nominal');
-
-        $umkmRate = $totalUmkm > 0 ? round(($verifiedUmkm / $totalUmkm) * 100, 1) : 0.0;
-        $investorRate = $totalInvestor > 0 ? round(($verifiedInvestor / $totalInvestor) * 100, 1) : 0.0;
 
         // Role Distribution (filtered by registration date within selected period)
         $customersInPeriod = $this->countRoleUsers('customer', 'customerProfile', $start, $end);
@@ -166,12 +151,6 @@ class PlatformReportController extends Controller
             'summary' => [
                 'total_users' => $totalUsers,
                 'total_users_formatted' => number_format($totalUsers, 0, ',', '.'),
-                'verified_umkm' => $verifiedUmkm,
-                'verified_umkm_formatted' => number_format($verifiedUmkm, 0, ',', '.'),
-                'umkm_verification_rate' => number_format($umkmRate, 1, ',', '.'),
-                'verified_investor' => $verifiedInvestor,
-                'verified_investor_formatted' => number_format($verifiedInvestor, 0, ',', '.'),
-                'investor_verification_rate' => number_format($investorRate, 1, ',', '.'),
                 'completed_investment_total' => $completedInvestmentTotal,
                 'completed_investment_formatted' => 'Rp '.number_format($completedInvestmentTotal, 0, ',', '.'),
             ],

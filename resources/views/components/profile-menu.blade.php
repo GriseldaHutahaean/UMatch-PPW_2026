@@ -1,14 +1,13 @@
 @props([
     'role' => auth()->user()?->getPrimaryRole() ?? 'customer',
     'profileRoute' => null,
+    'activeRoles' => null,
 ])
 
 @php
     $profileUser = auth()->user();
     $roleConfig = config('umatch.roles.'.$role, ['label' => ucfirst($role)]);
-    $availableRoles = $profileUser?->roles()
-        ->whereIn('nama_role', array_keys(config('umatch.roles', [])))
-        ->get() ?? collect();
+    $availableRoles = $activeRoles ?? $profileUser?->roles->whereIn('nama_role', array_keys(config('umatch.roles', []))) ?? collect();
 @endphp
 
 <details class="relative">

@@ -4,10 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Investment;
-use App\Models\InvestorProfile;
 use App\Models\Order;
 use App\Models\Product;
-use App\Models\UmkmProfile;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
@@ -65,22 +63,6 @@ class AdminDashboardController extends Controller
             ? number_format(($totalCustomers / $totalUsers) * 100, 1, ',', '.').'% pengguna'
             : '0% pengguna';
 
-        $verifiedUmkm = UmkmProfile::query()
-            ->whereRaw('LOWER(status_verifikasi) IN (?, ?)', ['verified', 'terverifikasi'])
-            ->count();
-
-        $verifiedInvestor = InvestorProfile::query()
-            ->whereRaw('LOWER(status_verifikasi) IN (?, ?)', ['verified', 'terverifikasi'])
-            ->count();
-
-        $pendingUmkmKyb = UmkmProfile::query()
-            ->whereRaw('LOWER(status_verifikasi) IN (?, ?)', ['pending', 'menunggu'])
-            ->count();
-
-        $pendingInvestorKyc = InvestorProfile::query()
-            ->whereRaw('LOWER(status_verifikasi) IN (?, ?)', ['pending', 'menunggu'])
-            ->count();
-
         $pendingProducts = Product::query()
             ->whereRaw('LOWER(status_moderasi) IN (?, ?)', ['pending', 'menunggu'])
             ->count();
@@ -103,16 +85,8 @@ class AdminDashboardController extends Controller
             'customer_share_text' => $customerShare,
             'total_umkm' => $totalUmkm,
             'total_umkm_formatted' => number_format($totalUmkm, 0, ',', '.'),
-            'verified_umkm' => $verifiedUmkm,
-            'verified_umkm_text' => number_format($verifiedUmkm, 0, ',', '.').' terverifikasi',
             'total_investor' => $totalInvestor,
             'total_investor_formatted' => number_format($totalInvestor, 0, ',', '.'),
-            'verified_investor' => $verifiedInvestor,
-            'verified_investor_text' => number_format($verifiedInvestor, 0, ',', '.').' terverifikasi',
-            'pending_umkm_kyb' => $pendingUmkmKyb,
-            'pending_umkm_kyb_formatted' => number_format($pendingUmkmKyb, 0, ',', '.'),
-            'pending_investor_kyc' => $pendingInvestorKyc,
-            'pending_investor_kyc_formatted' => number_format($pendingInvestorKyc, 0, ',', '.'),
             'pending_content_moderation' => $pendingContentModeration,
             'pending_content_moderation_formatted' => number_format($pendingContentModeration, 0, ',', '.'),
             'total_orders' => $totalOrders,

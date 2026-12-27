@@ -19,7 +19,6 @@ class InvestorUmkmController extends Controller
 
     public function show(Request $request, UmkmProfile $umkm): View
     {
-        abort_unless($umkm->isVerified(), 404);
 
         $validated = $request->validate([
             'periode' => ['nullable', 'string', Rule::in(self::PERIODS)],
