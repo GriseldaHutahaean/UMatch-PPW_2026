@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UpdateInvestmentReturnRequest;
 use App\Models\Investment;
 use App\Models\InvestmentOffer;
 use App\Models\UserNotification;
@@ -53,6 +54,32 @@ class InvestorPortfolioController extends Controller
                 ->sortByDesc('amount')
                 ->values(),
         ]);
+    }
+
+    /**
+     * Investor mencatat total return yang sudah ia terima dari investasi yang
+     * masih aktif, dan boleh menandai investasi selesai sekaligus.
+     */
+    public function updateReturn(UpdateInvestmentReturnRequest $request, Investment $investment): RedirectResponse
+    {
+        $investment->loadMissing('offer.investorProfile', 'offer.umkmProfile');
+
+        abort_unless((int) $investment->offer->investorProfile->user_id === (int) $request->user()->getKey(), 404);
+
+        if ($investment->status_investasi !== 'aktif') {
+            return redirect()->route('investor.portfolio')->with('error', 'Investasi yang sudah selesai tidak bisa diubah lagi.');
+        }
+
+        $investment->update([
+            'return_diterima' => $request->validated('return_diterima'),
+            'status_investasi' => $request->boolean('tandai_selesai') ? 'selesai' : 'aktif',
+        ]);
+
+        $message = $investment->status_investasi === 'selesai'
+            ? "Return dicatat dan investasi di {$investment->offer->umkmProfile->nama_usaha} ditandai selesai."
+            : "Return investasi di {$investment->offer->umkmProfile->nama_usaha} berhasil dicatat.";
+
+        return redirect()->route('investor.portfolio')->with('status', $message);
     }
 
     /**

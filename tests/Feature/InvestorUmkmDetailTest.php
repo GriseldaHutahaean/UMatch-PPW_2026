@@ -199,8 +199,8 @@ it('shows whether the UMKM is open for funding', function (): void {
     viewDetail($investor, detailUmkm('Dapur Tertutup', 'verified', false))->assertSee('Pendanaan tertutup');
 });
 
-it('does not show an UMKM that is not verified', function (): void {
-    viewDetail(detailInvestor(), detailUmkm('Toko Pending', 'pending'))->assertNotFound();
+it('shows an UMKM regardless of legacy verification status', function (): void {
+    viewDetail(detailInvestor(), detailUmkm('Toko Pending', 'pending'))->assertOk()->assertSee('Toko Pending');
 });
 
 it('forbids users without the investor role', function (): void {

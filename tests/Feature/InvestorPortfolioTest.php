@@ -213,3 +213,132 @@ it('seeds one active investment per accepted offer without duplicates', function
     expect(Investment::query()->count())->toBe(1)
         ->and(Investment::query()->first()->status_investasi)->toBe('aktif');
 });
+
+it('records the return received on an active investment and keeps it active', function (): void {
+    $user = portfolioInvestor('record-return@example.test');
+    $investment = Investment::factory()->create(['offer_id' => portfolioOffer($user, 'Dapur Batak', 'diterima', 50000000)->getKey(), 'nominal' => 50000000]);
+
+    $this->actingAs($user)
+        ->patch(route('investor.portfolio.return', $investment), ['return_diterima' => 8500000])
+        ->assertRedirect(route('investor.portfolio'))
+        ->assertSessionHas('status');
+
+    expect((float) $investment->refresh()->return_diterima)->toBe(8500000.0)
+        ->and($investment->status_investasi)->toBe('aktif');
+
+    $this->actingAs($user)
+        ->get(route('investor.portfolio'))
+        ->assertOk()
+        ->assertSee('Rp 8.500.000')
+        ->assertDontSee('Belum ada return');
+});
+
+it('treats the entered amount as the new running total of the return', function (): void {
+    $user = portfolioInvestor('running-total@example.test');
+    $investment = Investment::factory()->create(['offer_id' => portfolioOffer($user, 'Dapur Batak')->getKey(), 'return_diterima' => 2000000]);
+
+    $this->actingAs($user)->patch(route('investor.portfolio.return', $investment), ['return_diterima' => 5000000]);
+
+    expect((float) $investment->refresh()->return_diterima)->toBe(5000000.0);
+});
+
+it('accepts zero as a recorded return', function (): void {
+    $user = portfolioInvestor('zero-return@example.test');
+    $investment = Investment::factory()->create(['offer_id' => portfolioOffer($user, 'Dapur Batak')->getKey()]);
+
+    $this->actingAs($user)->patch(route('investor.portfolio.return', $investment), ['return_diterima' => 0])->assertSessionHasNoErrors();
+
+    expect((float) $investment->refresh()->return_diterima)->toBe(0.0);
+});
+
+it('marks the investment as finished together with the final return', function (): void {
+    $user = portfolioInvestor('finish@example.test');
+    $investment = Investment::factory()->create(['offer_id' => portfolioOffer($user, 'Dapur Batak')->getKey()]);
+
+    $this->actingAs($user)
+        ->patch(route('investor.portfolio.return', $investment), ['return_diterima' => 12000000, 'tandai_selesai' => '1'])
+        ->assertRedirect(route('investor.portfolio'))
+        ->assertSessionHas('status');
+
+    expect($investment->refresh()->status_investasi)->toBe('selesai')
+        ->and((float) $investment->return_diterima)->toBe(12000000.0);
+});
+
+it('does not change a finished investment anymore', function (): void {
+    $user = portfolioInvestor('locked@example.test');
+    $investment = Investment::factory()->completed()->create(['offer_id' => portfolioOffer($user, 'Toko Selesai')->getKey(), 'return_diterima' => 3000000]);
+
+    $this->actingAs($user)
+        ->patch(route('investor.portfolio.return', $investment), ['return_diterima' => 9000000])
+        ->assertRedirect(route('investor.portfolio'))
+        ->assertSessionHas('error');
+
+    expect((float) $investment->refresh()->return_diterima)->toBe(3000000.0);
+});
+
+it('shows the record return form only on active investments', function (): void {
+    $user = portfolioInvestor('form-visibility@example.test');
+    $active = Investment::factory()->create(['offer_id' => portfolioOffer($user, 'Dapur Aktif')->getKey()]);
+    $finished = Investment::factory()->completed()->create(['offer_id' => portfolioOffer($user, 'Toko Selesai')->getKey()]);
+
+    $this->actingAs($user)
+        ->get(route('investor.portfolio'))
+        ->assertOk()
+        ->assertSee('action="'.route('investor.portfolio.return', $active).'"', false)
+        ->assertDontSee('action="'.route('investor.portfolio.return', $finished).'"', false);
+});
+
+it('does not let an investor record the return of another investor', function (): void {
+    $owner = portfolioInvestor('owner-return@example.test');
+    $intruder = portfolioInvestor('intruder-return@example.test');
+    $investment = Investment::factory()->create(['offer_id' => portfolioOffer($owner, 'Dapur Batak')->getKey()]);
+
+    $this->actingAs($intruder)
+        ->patch(route('investor.portfolio.return', $investment), ['return_diterima' => 9000000])
+        ->assertNotFound();
+
+    expect($investment->refresh()->return_diterima)->toBeNull();
+});
+
+it('validates the recorded return', function (mixed $value): void {
+    $user = portfolioInvestor('validate-return@example.test');
+    $investment = Investment::factory()->create(['offer_id' => portfolioOffer($user, 'Dapur Batak')->getKey()]);
+
+    $this->actingAs($user)
+        ->patch(route('investor.portfolio.return', $investment), ['return_diterima' => $value])
+        ->assertRedirect(route('investor.portfolio'))
+        ->assertSessionHasErrors('return_diterima');
+
+    expect($investment->refresh()->return_diterima)->toBeNull();
+})->with([
+    'empty' => [''],
+    'negative' => [-1],
+    'text' => ['banyak'],
+    'decimal' => ['1500.5'],
+    'above the maximum' => [1_000_000_000_001],
+]);
+
+it('only lets investors record returns', function (): void {
+    $user = portfolioInvestor('return-owner@example.test');
+    $investment = Investment::factory()->create(['offer_id' => portfolioOffer($user, 'Dapur Batak')->getKey()]);
+    $customer = portfolioInvestor('return-customer@example.test', 'customer');
+
+    $this->actingAs($customer)
+        ->patch(route('investor.portfolio.return', $investment), ['return_diterima' => 1000000])
+        ->assertForbidden();
+
+    expect($investment->refresh()->return_diterima)->toBeNull();
+});
+
+it('updates the portfolio totals after a return is recorded', function (): void {
+    $user = portfolioInvestor('totals@example.test');
+    $investment = Investment::factory()->create(['offer_id' => portfolioOffer($user, 'Dapur Batak', 'diterima', 50000000)->getKey(), 'nominal' => 50000000]);
+
+    $this->actingAs($user)->patch(route('investor.portfolio.return', $investment), ['return_diterima' => 5000000]);
+
+    $this->actingAs($user)
+        ->get(route('investor.portfolio'))
+        ->assertOk()
+        ->assertSee('Rp 5.000.000')
+        ->assertSee('10,0%');
+});

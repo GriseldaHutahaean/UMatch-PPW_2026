@@ -90,6 +90,23 @@
                         <div><dt class="text-xs text-gray-400">Tanggal Investasi</dt><dd class="mt-1 text-sm font-semibold text-gray-900">{{ $investment->tanggal_investasi->locale('id')->translatedFormat('d M Y') }}</dd></div>
                         <div><dt class="text-xs text-gray-400">Return Diterima</dt><dd class="mt-1 text-sm font-semibold text-gray-900">{{ $investment->return_diterima === null ? 'Belum ada return' : $rupiah((float) $investment->return_diterima) }}</dd></div>
                     </dl>
+                    @if ($investment->status_investasi === 'aktif')
+                        <details class="mt-4 border-t border-gray-100 pt-4" @if ($errors->has('return_diterima') && (int) old('investment') === $investment->getKey()) open @endif>
+                            <summary class="cursor-pointer text-sm font-semibold text-[#1E4E8C] hover:underline">Catat return</summary>
+                            <form method="POST" action="{{ route('investor.portfolio.return', $investment) }}" class="mt-3 space-y-3">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="investment" value="{{ $investment->getKey() }}">
+                                <div>
+                                    <label for="return-{{ $investment->getKey() }}" class="text-xs font-semibold text-gray-600">Total return yang sudah kamu terima (Rp)</label>
+                                    <input id="return-{{ $investment->getKey() }}" name="return_diterima" type="number" inputmode="numeric" min="0" step="1" required value="{{ (int) old('investment') === $investment->getKey() ? old('return_diterima') : (int) $investment->return_diterima }}" class="mt-1.5 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm focus:border-[#1E4E8C] focus:outline-none focus:ring-2 focus:ring-blue-100">
+                                    @if ($errors->has('return_diterima') && (int) old('investment') === $investment->getKey())<p class="mt-1.5 text-xs font-semibold text-red-600">{{ $errors->first('return_diterima') }}</p>@endif
+                                </div>
+                                <label class="flex items-start gap-2 text-xs text-gray-600"><input type="checkbox" name="tandai_selesai" value="1" class="mt-0.5 rounded border-gray-300"> <span>Tandai investasi ini selesai. Setelah selesai, return tidak bisa diubah lagi.</span></label>
+                                <button type="submit" class="rounded-xl bg-[#1E4E8C] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#173F73]">Simpan Return</button>
+                            </form>
+                        </details>
+                    @endif
                 </article>
             @empty
                 <div class="{{ $cardClass }} text-center"><p class="text-sm font-semibold text-gray-900">Tidak ada investasi dengan status ini</p></div>

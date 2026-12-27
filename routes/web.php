@@ -179,6 +179,7 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/offers', [InvestorDashboardController::class, 'offers'])->name('offers');
         Route::post('/offers/{offer}/invest', [InvestorPortfolioController::class, 'store'])->name('offers.invest');
         Route::get('/portfolio', [InvestorPortfolioController::class, 'index'])->name('portfolio');
+        Route::patch('/portfolio/{investment}/return', [InvestorPortfolioController::class, 'updateReturn'])->name('portfolio.return');
         Route::get('/help', [InvestorDashboardController::class, 'help'])->name('help');
         Route::get('/notifications', [InvestorNotificationController::class, 'index'])->name('notifications');
         Route::patch('/notifications/read-all', [InvestorNotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
