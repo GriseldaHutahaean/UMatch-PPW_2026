@@ -394,3 +394,52 @@ it('does not seed the FAQ when there is no admin account', function (): void {
 
     expect(Faq::query()->count())->toBe(0);
 });
+
+it('shows the three latest real offers of the investor on the dashboard', function (): void {
+    $user = createUserWithRole('investor', 'dash-offers@example.test');
+    $other = createUserWithRole('investor', 'dash-other@example.test');
+    $profileId = createInvestorProfile($user)->getKey();
+
+    foreach ([
+        ['Usaha Terlama', 'menunggu', '-4 days', 10000000, '5% ekuitas'],
+        ['Dapur Batak', 'menunggu', '-3 days', 50000000, '15% ekuitas'],
+        ['Batik Toba', 'diterima', '-2 days', 30000000, '10% ekuitas'],
+        ['Kerajinan Nusantara', 'ditolak', '-1 day', 15000000, '8% ekuitas'],
+    ] as [$name, $status, $when, $amount, $scheme]) {
+        InvestmentOffer::factory()->create([
+            'investor_profile_id' => $profileId,
+            'umkm_profile_id' => createUmkmProfile($name, 'Makanan', 'verified')->getKey(),
+            'status_penawaran' => $status,
+            'tanggal_pengajuan' => now()->modify($when),
+            'jumlah_penawaran' => $amount,
+            'skema_investasi' => $scheme,
+        ]);
+    }
+    InvestmentOffer::factory()->create([
+        'investor_profile_id' => createInvestorProfile($other)->getKey(),
+        'umkm_profile_id' => createUmkmProfile('Toko Orang Lain', 'Makanan', 'verified')->getKey(),
+        'tanggal_pengajuan' => now(),
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('investor.dashboard'))
+        ->assertOk()
+        ->assertSeeInOrder(['Kerajinan Nusantara', 'Rp 15.000.000', '8% ekuitas', 'Ditolak', 'Batik Toba', 'Rp 30.000.000', '10% ekuitas', 'Diterima', 'Dapur Batak', 'Rp 50.000.000', '15% ekuitas', 'Menunggu'])
+        ->assertDontSee('Usaha Terlama')
+        ->assertDontSee('Toko Orang Lain')
+        ->assertDontSee('Belum ada tawaran investasi');
+});
+
+it('shows an empty state instead of sample offers when the investor has no offers', function (): void {
+    $user = createUserWithRole('investor', 'dash-empty@example.test');
+    createInvestorProfile($user);
+
+    $this->actingAs($user)
+        ->get(route('investor.dashboard'))
+        ->assertOk()
+        ->assertSee('Belum ada tawaran investasi')
+        ->assertSee('href="'.route('investor.explore').'"', false)
+        ->assertDontSee('Dapur Batak')
+        ->assertDontSee('Batik Toba')
+        ->assertDontSee('Kerajinan Nusantara');
+});

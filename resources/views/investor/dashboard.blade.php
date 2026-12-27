@@ -3,6 +3,11 @@
 @section('title', 'Dashboard Investor — UMatch')
 
 @php
+    $offerStatuses = [
+        'menunggu' => ['label' => 'Menunggu', 'class' => 'bg-[#FFFBEB] text-[#D97706]'],
+        'diterima' => ['label' => 'Diterima', 'class' => 'bg-[#ECFDF5] text-[#10B981]'],
+        'ditolak' => ['label' => 'Ditolak', 'class' => 'bg-[#FEF2F2] text-[#EF4444]'],
+    ];
     $cardClass = 'rounded-2xl border border-[#F1F5F9] bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] sm:p-6';
     $menuClass = 'flex min-h-28 flex-col items-center justify-center gap-3 rounded-2xl border border-gray-100 p-4 text-center transition hover:-translate-y-0.5 hover:border-blue-200 hover:bg-blue-50/40 hover:shadow-sm';
 @endphp
@@ -28,12 +33,19 @@
             <a href="{{ route('investor.offers') }}" class="text-xs font-semibold text-[#1E4E8C] hover:underline">Lihat Semua</a>
         </div>
         <div class="mt-5 space-y-2">
-            @foreach ($offers as $offer)
-                <div class="flex items-center justify-between gap-3 rounded-xl px-2 py-2.5 transition hover:bg-gray-50">
-                    <div class="min-w-0"><p class="truncate text-sm font-semibold text-gray-900">{{ $offer['name'] }}</p><p class="mt-1 text-xs text-gray-400">{{ $offer['detail'] }}</p></div>
-                    <span class="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $offer['statusClass'] }}">{{ $offer['status'] }}</span>
+            @forelse ($offers as $offer)
+                @php($offerStatus = $offerStatuses[$offer->status_penawaran] ?? ['label' => ucfirst($offer->status_penawaran), 'class' => 'bg-gray-100 text-gray-600'])
+                <a href="{{ route('investor.offers') }}" class="flex items-center justify-between gap-3 rounded-xl px-2 py-2.5 transition hover:bg-gray-50">
+                    <div class="min-w-0"><p class="truncate text-sm font-semibold text-gray-900">{{ $offer->umkmProfile->nama_usaha }}</p><p class="mt-1 text-xs text-gray-400">Rp {{ number_format((float) $offer->jumlah_penawaran, 0, ',', '.') }} <span aria-hidden="true">•</span> {{ $offer->skema_investasi }} <span aria-hidden="true">•</span> {{ $offer->tanggal_pengajuan->format('d M Y') }}</p></div>
+                    <span class="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $offerStatus['class'] }}">{{ $offerStatus['label'] }}</span>
+                </a>
+            @empty
+                <div class="rounded-xl border border-dashed border-gray-200 px-4 py-8 text-center">
+                    <p class="text-sm font-semibold text-gray-700">Belum ada tawaran investasi</p>
+                    <p class="mt-1 text-xs text-gray-400">Pilih UMKM yang membuka pendanaan, lalu kirim tawaran pertamamu.</p>
+                    <a href="{{ route('investor.explore') }}" class="mt-4 inline-flex rounded-xl bg-[#1E4E8C] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#173F73]">Jelajahi UMKM</a>
                 </div>
-            @endforeach
+            @endforelse
         </div>
     </section>
 
