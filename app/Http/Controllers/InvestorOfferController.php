@@ -23,8 +23,8 @@ class InvestorOfferController extends Controller
         $investor = $request->user();
         $investorProfile = $investor->investorProfile;
 
-        if (! $investorProfile?->isVerified()) {
-            return redirect($detailUrl)->with('error', 'Tawaran hanya bisa dikirim setelah verifikasi KYC kamu disetujui.');
+        if (! $investorProfile) {
+            return redirect($detailUrl)->with('error', 'Profil investor belum tersedia, jadi kamu belum bisa mengirim tawaran.');
         }
 
         if (! $umkm->terima_investasi) {

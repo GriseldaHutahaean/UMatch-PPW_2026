@@ -22,7 +22,7 @@ class FaqFactory extends Factory
         return [
             'pertanyaan' => rtrim(fake()->sentence(), '.').'?',
             'jawaban' => fake()->paragraph(),
-            'kategori' => fake()->randomElement(['Akun', 'Verifikasi KYC', 'Investasi']),
+            'kategori' => fake()->randomElement(['Akun', 'Tawaran', 'Investasi']),
             'target_role' => null,
         ];
     }

@@ -9,7 +9,6 @@ use App\Models\User;
 use App\Models\UserNotification;
 use App\Models\VerificationLog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -351,28 +350,8 @@ it('approves, rejects, and supports investor KYC resubmission with full audit tr
 
     expect($investor->refresh()->status_verifikasi)->toBe('revision_required');
 
-    // Investor sees reason & can resubmit KYC
-    $this->actingAs($invUser)
-        ->get(route('investor.kyc'))
-        ->assertOk()
-        ->assertSee('Status: Perlu Perbaikan')
-        ->assertSee('Foto selfie kurang terang, silakan ulangi dengan pencahayaan cukup.')
-        ->assertSee('Kirim Data KYC');
-
-    $this->actingAs($invUser)
-        ->post(route('investor.kyc.store'), [
-            'nik' => '3201010101900001',
-            'pekerjaan' => 'Analis Investasi',
-            'penghasilan' => 25000000,
-            'jenis_investor' => 'Individu',
-            'tingkat_risiko' => 'Moderat',
-            'tujuan_investasi' => 'Mendukung UMKM lokal',
-            'ktp' => UploadedFile::fake()->create('ktp-new.jpg', 100, 'image/jpeg'),
-            'selfie' => UploadedFile::fake()->create('selfie-new.jpg', 100, 'image/jpeg'),
-        ])
-        ->assertRedirect(route('investor.kyc'));
-
-    expect($investor->refresh()->status_verifikasi)->toBe('pending');
+    // Pengajuan ulang oleh investor disimulasikan: halaman KYC sisi investor sudah dihapus.
+    $investor->update(['status_verifikasi' => 'pending']);
 
     // Admin approves resubmitted KYC
     $this->actingAs($admin)
@@ -385,10 +364,7 @@ it('approves, rejects, and supports investor KYC resubmission with full audit tr
 
     expect(VerificationLog::query()->where('verifiable_type', 'investor')->where('verifiable_id', $investor->getKey())->count())->toBe(2);
 
-    $this->actingAs($invUser)
-        ->get(route('investor.kyc'))
-        ->assertOk()
-        ->assertSee('Status: Terverifikasi');
+    expect($investor->refresh()->status_verifikasi)->toBe('verified');
 });
 
 it('handles missing local document gracefully with 404', function (): void {

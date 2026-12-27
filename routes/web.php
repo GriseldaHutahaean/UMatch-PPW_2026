@@ -25,7 +25,6 @@ use App\Http\Controllers\CustomerProfileController;
 use App\Http\Controllers\CustomerStoreController;
 use App\Http\Controllers\DirectChatController;
 use App\Http\Controllers\InvestorDashboardController;
-use App\Http\Controllers\InvestorKycController;
 use App\Http\Controllers\InvestorNotificationController;
 use App\Http\Controllers\InvestorOfferController;
 use App\Http\Controllers\InvestorPortfolioController;
@@ -198,8 +197,6 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/notifications', [InvestorNotificationController::class, 'index'])->name('notifications');
         Route::patch('/notifications/read-all', [InvestorNotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
         Route::patch('/notifications/{notification}/read', [InvestorNotificationController::class, 'markAsRead'])->name('notifications.read');
-        Route::get('/kyc', [InvestorKycController::class, 'show'])->name('kyc');
-        Route::post('/kyc', [InvestorKycController::class, 'store'])->name('kyc.store');
         Route::get('/profile', [InvestorProfileController::class, 'edit'])->name('profile');
         Route::put('/profile', [InvestorProfileController::class, 'update'])->name('profile.update');
     });

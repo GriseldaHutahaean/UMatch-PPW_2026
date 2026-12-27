@@ -13,7 +13,7 @@ use Illuminate\Validation\Rule;
 class InvestorDashboardController extends Controller
 {
     /**
-     * Dashboard Investor. Status KYC dan profil risiko diambil dari profil investor,
+     * Dashboard Investor. Profil risiko diambil dari profil investor,
      * sedangkan daftar tawaran masih berupa data contoh seperti dashboard UMKM.
      */
     public function index(Request $request): View
@@ -23,7 +23,6 @@ class InvestorDashboardController extends Controller
 
         return view('investor.dashboard', [
             'user' => $user,
-            'kycStatus' => $profile?->status_verifikasi ?? 'pending',
             'riskProfile' => $profile?->tingkat_risiko,
             'today' => now()->locale('id')->translatedFormat('l, d M Y'),
             'offers' => [
@@ -35,7 +34,6 @@ class InvestorDashboardController extends Controller
                 ['label' => 'Jelajahi UMKM', 'icon' => 'search', 'iconClass' => 'bg-[#EAF1FA] text-[#1E4E8C]', 'route' => 'investor.explore'],
                 ['label' => 'Portofolio', 'icon' => 'briefcase', 'iconClass' => 'bg-[#E6F7F4] text-[#00A88F]', 'route' => 'investor.portfolio'],
                 ['label' => 'Tawaran Saya', 'icon' => 'file-text', 'iconClass' => 'bg-[#FFFBEB] text-[#F59E0B]', 'route' => 'investor.offers'],
-                ['label' => 'Verifikasi KYC', 'icon' => 'shield', 'iconClass' => 'bg-[#E6F7F4] text-[#00A88F]', 'route' => 'investor.kyc'],
                 ['label' => 'Bantuan', 'icon' => 'help-circle', 'iconClass' => 'bg-[#FFF1EB] text-[#FF7043]', 'route' => 'investor.help'],
             ],
         ]);

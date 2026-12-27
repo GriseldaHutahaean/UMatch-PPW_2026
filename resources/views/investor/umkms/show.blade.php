@@ -44,11 +44,6 @@
 
         @if (! $investorProfile)
             <p class="mt-3 rounded-xl bg-gray-50 p-4 text-sm text-gray-600">Profil investor belum tersedia, jadi kamu belum bisa mengirim tawaran.</p>
-        @elseif (! $investorProfile->isVerified())
-            <div class="mt-3 flex flex-col gap-3 rounded-xl border border-amber-100 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between">
-                <p class="text-sm text-amber-800">Tawaran hanya bisa dikirim setelah verifikasi KYC kamu disetujui. Status KYC saat ini: <strong>{{ ucfirst($investorProfile->status_verifikasi) }}</strong>.</p>
-                <a href="{{ route('investor.kyc') }}" class="inline-flex shrink-0 items-center justify-center rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-amber-700">Lihat status KYC</a>
-            </div>
         @elseif (! $umkm->terima_investasi)
             <p class="mt-3 rounded-xl bg-gray-50 p-4 text-sm text-gray-600">UMKM ini sedang tidak membuka pendanaan, jadi belum bisa menerima tawaran baru.</p>
         @elseif ($pendingOffer)

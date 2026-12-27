@@ -8,7 +8,6 @@
         ['Pesan', 'message-circle', 'chat.index'],
         ['Notifikasi', 'bell', 'investor.notifications'],
         ['Profil', 'user', 'investor.profile'],
-        ['KYC', 'shield', 'investor.kyc'],
         ['Bantuan', 'help-circle', 'investor.help'],
     ])
     @foreach ($items as [$label, $icon, $route])

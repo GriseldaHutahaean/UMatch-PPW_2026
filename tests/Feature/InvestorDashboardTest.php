@@ -34,7 +34,7 @@ function createUserWithRole(string $roleName, string $email): User
     return $user;
 }
 
-it('shows the investor dashboard with the KYC status and risk profile of the investor', function (): void {
+it('shows the investor dashboard with the risk profile of the investor', function (): void {
     $user = createUserWithRole('investor', 'investor@example.test');
     InvestorProfile::query()->create([
         'user_id' => $user->getKey(),
@@ -51,12 +51,11 @@ it('shows the investor dashboard with the KYC status and risk profile of the inv
         ->get(route('investor.dashboard'))
         ->assertOk()
         ->assertSee('Dashboard Investor')
-        ->assertSee('KYC Terverifikasi')
         ->assertSee('Profil Risiko: Moderat')
         ->assertDontSee('Total Investasi')
         ->assertDontSee('Alokasi Investasi')
         ->assertSeeInOrder(['Tawaran Investasi Terbaru', 'Menu'])
-        ->assertSeeInOrder(['Jelajahi UMKM', 'Portofolio', 'Tawaran Saya', 'Verifikasi KYC', 'Bantuan']);
+        ->assertSeeInOrder(['Jelajahi UMKM', 'Portofolio', 'Tawaran Saya', 'Bantuan']);
 });
 
 it('searches UMKM from the header search box', function (): void {
@@ -100,7 +99,7 @@ it('tells the investor when a UMKM has no transaction data', function (): void {
         ->assertSee('Belum ada data transaksi');
 });
 
-it('shows a pending KYC status when the investor is not verified yet', function (): void {
+it('does not show any KYC status on the dashboard', function (): void {
     $user = createUserWithRole('investor', 'pending-investor@example.test');
     InvestorProfile::query()->create([
         'user_id' => $user->getKey(),
@@ -116,7 +115,7 @@ it('shows a pending KYC status when the investor is not verified yet', function 
     $this->actingAs($user)
         ->get(route('investor.dashboard'))
         ->assertOk()
-        ->assertSee('KYC Menunggu Verifikasi');
+        ->assertDontSee('KYC');
 });
 
 it('forbids users without the investor role from the investor dashboard', function (): void {

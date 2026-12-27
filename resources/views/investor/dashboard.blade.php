@@ -3,11 +3,6 @@
 @section('title', 'Dashboard Investor — UMatch')
 
 @php
-    $kycBadge = match ($kycStatus) {
-        'verified' => ['label' => 'KYC Terverifikasi', 'class' => 'border-[#BFD3EC] bg-[#EAF1FA] text-[#1E4E8C]'],
-        'rejected' => ['label' => 'KYC Ditolak', 'class' => 'border-[#FECACA] bg-[#FEF2F2] text-[#EF4444]'],
-        default => ['label' => 'KYC Menunggu Verifikasi', 'class' => 'border-[#FDE68A] bg-[#FFFBEB] text-[#D97706]'],
-    };
     $cardClass = 'rounded-2xl border border-[#F1F5F9] bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] sm:p-6';
     $menuClass = 'flex min-h-28 flex-col items-center justify-center gap-3 rounded-2xl border border-gray-100 p-4 text-center transition hover:-translate-y-0.5 hover:border-blue-200 hover:bg-blue-50/40 hover:shadow-sm';
 @endphp
@@ -23,7 +18,6 @@
             @if ($riskProfile)
                 <span class="rounded-xl border border-gray-200 bg-white px-4 py-2 text-xs font-semibold text-gray-600">Profil Risiko: {{ $riskProfile }}</span>
             @endif
-            <span class="inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold {{ $kycBadge['class'] }}"><x-icon name="shield" size="15" />{{ $kycBadge['label'] }}</span>
         </div>
     </section>
 

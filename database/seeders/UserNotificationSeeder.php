@@ -9,8 +9,8 @@ use Illuminate\Database\Seeder;
 class UserNotificationSeeder extends Seeder
 {
     /**
-     * Notifikasi contoh untuk pengembangan lokal, disesuaikan dengan status KYC
-     * tiap investor. Aman dijalankan berulang.
+     * Notifikasi sambutan contoh untuk pengembangan lokal, satu per investor.
+     * Aman dijalankan berulang.
      */
     public function run(): void
     {
@@ -23,15 +23,9 @@ class UserNotificationSeeder extends Seeder
         }
 
         foreach ($investors as $investor) {
-            [$title, $body] = match ($investor->status_verifikasi) {
-                'verified' => ['KYC terverifikasi', 'Identitasmu sudah diverifikasi Admin.'],
-                'rejected' => ['KYC ditolak', 'Periksa kembali data dan dokumenmu, lalu kirim ulang.'],
-                default => ['Pengajuan KYC diterima', 'Data KYC kamu sedang menunggu pemeriksaan Admin.'],
-            };
-
             UserNotification::query()->firstOrCreate(
-                ['user_id' => $investor->user_id, 'judul' => $title],
-                ['jenis' => 'kyc', 'isi' => $body, 'status_baca' => false, 'waktu' => now()],
+                ['user_id' => $investor->user_id, 'judul' => 'Selamat datang di UMatch'],
+                ['jenis' => 'info', 'isi' => 'Jelajahi UMKM terverifikasi dan kirim tawaran investasi pertamamu.', 'status_baca' => false, 'waktu' => now()],
             );
         }
     }

@@ -21,13 +21,13 @@
     @if ($notifications->isEmpty())
         <section class="rounded-2xl border border-[#F1F5F9] bg-white p-10 text-center shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
             <p class="text-sm font-semibold text-gray-900">Belum ada notifikasi</p>
-            <p class="mt-1 text-xs text-gray-400">Kabar tentang verifikasi KYC dan investasimu akan tampil di sini.</p>
+            <p class="mt-1 text-xs text-gray-400">Kabar tentang tawaran dan investasimu akan tampil di sini.</p>
         </section>
     @else
         <section class="space-y-3" aria-label="Daftar notifikasi">
             @foreach ($notifications as $notification)
                 <article class="flex items-start gap-3 rounded-2xl border p-5 {{ $notification->status_baca ? 'border-[#F1F5F9] bg-white' : 'border-[#BFD3EC] bg-[#EAF1FA]' }}">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#1E4E8C]"><x-icon name="{{ $notification->jenis === 'kyc' ? 'shield' : 'bell' }}" size="18" /></span>
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#1E4E8C]"><x-icon name="bell" size="18" /></span>
                     <div class="min-w-0 flex-1">
                         <h2 class="text-sm font-bold text-gray-900">{{ $notification->judul }}</h2>
                         <p class="mt-1 break-words text-sm text-gray-600">{{ $notification->isi }}</p>
