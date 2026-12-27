@@ -14,7 +14,7 @@ use Tests\TestCase;
 uses(TestCase::class, RefreshDatabase::class);
 
 beforeEach(function (): void {
-    config(['app.key' => 'base64:'.base64_encode(str_repeat('a', 32))]);
+    config(['app.key' => 'base64:'.base64_encode(str_repeat('a', 32)), 'services.midtrans.server_key' => null]);
     $this->withoutVite();
 });
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Faq;
 use App\Models\InvestmentOffer;
 use App\Models\UmkmProfile;
+use App\Services\InvestmentPaymentService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -82,7 +83,7 @@ class InvestorDashboardController extends Controller
     /**
      * Daftar tawaran investasi milik investor yang sedang login, dengan filter status.
      */
-    public function offers(Request $request): View
+    public function offers(Request $request, InvestmentPaymentService $payments): View
     {
         $validated = $request->validate([
             'status' => ['nullable', 'string', Rule::in(['menunggu', 'diterima', 'ditolak'])],
@@ -91,7 +92,7 @@ class InvestorDashboardController extends Controller
         $status = $validated['status'] ?? null;
 
         $allOffers = InvestmentOffer::query()
-            ->with('umkmProfile', 'investment')
+            ->with('umkmProfile', 'investment', 'payments')
             ->whereRelation('investorProfile', 'user_id', $request->user()->getKey())
             ->latest('tanggal_pengajuan')
             ->get();
@@ -101,6 +102,7 @@ class InvestorDashboardController extends Controller
             'totalOffers' => $allOffers->count(),
             'statusCounts' => $allOffers->countBy('status_penawaran'),
             'status' => $status,
+            'paymentMode' => $payments->mode(),
         ]);
     }
 

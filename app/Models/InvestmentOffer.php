@@ -6,6 +6,7 @@ use Database\Factories\InvestmentOfferFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class InvestmentOffer extends Model
@@ -42,6 +43,11 @@ class InvestmentOffer extends Model
     public function umkmProfile(): BelongsTo
     {
         return $this->belongsTo(UmkmProfile::class, 'umkm_profile_id', 'umkm_profile_id');
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(InvestmentPayment::class, 'offer_id', 'offer_id');
     }
 
     public function investment(): HasOne

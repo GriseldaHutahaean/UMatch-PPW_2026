@@ -25,6 +25,7 @@ use App\Http\Controllers\DirectChatController;
 use App\Http\Controllers\InvestorDashboardController;
 use App\Http\Controllers\InvestorNotificationController;
 use App\Http\Controllers\InvestorOfferController;
+use App\Http\Controllers\InvestorPaymentController;
 use App\Http\Controllers\InvestorPortfolioController;
 use App\Http\Controllers\InvestorProfileController;
 use App\Http\Controllers\InvestorUmkmController;
@@ -177,7 +178,9 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/umkms/{umkm}', [InvestorUmkmController::class, 'show'])->name('umkms.show');
         Route::post('/umkms/{umkm}/offers', [InvestorOfferController::class, 'store'])->name('umkms.offers.store');
         Route::get('/offers', [InvestorDashboardController::class, 'offers'])->name('offers');
-        Route::post('/offers/{offer}/invest', [InvestorPortfolioController::class, 'store'])->name('offers.invest');
+        Route::post('/offers/{offer}/invest', [InvestorPaymentController::class, 'store'])->name('offers.invest');
+        Route::get('/payments/finish', [InvestorPaymentController::class, 'finish'])->name('payments.finish');
+        Route::post('/payments/{payment}/check', [InvestorPaymentController::class, 'check'])->name('payments.check');
         Route::get('/portfolio', [InvestorPortfolioController::class, 'index'])->name('portfolio');
         Route::patch('/portfolio/{investment}/return', [InvestorPortfolioController::class, 'updateReturn'])->name('portfolio.return');
         Route::get('/help', [InvestorDashboardController::class, 'help'])->name('help');

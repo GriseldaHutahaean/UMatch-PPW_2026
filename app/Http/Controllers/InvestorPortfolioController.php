@@ -4,17 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateInvestmentReturnRequest;
 use App\Models\Investment;
-use App\Models\InvestmentOffer;
-use App\Models\UserNotification;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /**
- * Portofolio dan return investasi, serta pencatatan investasi setelah tawaran
- * diterima UMKM (BPMN Gambar 3.8). Pembayaran hanya disimulasikan.
+ * Portofolio dan return investasi. Pembayaran dan pencatatan investasi ada di
+ * InvestorPaymentController.
  */
 class InvestorPortfolioController extends Controller
 {
@@ -80,47 +77,5 @@ class InvestorPortfolioController extends Controller
             : "Return investasi di {$investment->offer->umkmProfile->nama_usaha} berhasil dicatat.";
 
         return redirect()->route('investor.portfolio')->with('status', $message);
-    }
-
-    /**
-     * Mencatat investasi dari tawaran yang sudah diterima UMKM.
-     */
-    public function store(Request $request, InvestmentOffer $offer): RedirectResponse
-    {
-        $offer->loadMissing('investorProfile', 'umkmProfile');
-
-        abort_unless((int) $offer->investorProfile->user_id === (int) $request->user()->getKey(), 404);
-
-        $recorded = DB::transaction(function () use ($offer): bool {
-            $lockedOffer = InvestmentOffer::query()->whereKey($offer->getKey())->lockForUpdate()->firstOrFail();
-
-            if ($lockedOffer->status_penawaran !== 'diterima' || $lockedOffer->investment()->exists()) {
-                return false;
-            }
-
-            Investment::query()->create([
-                'offer_id' => $lockedOffer->getKey(),
-                'nominal' => $lockedOffer->jumlah_penawaran,
-                'tanggal_investasi' => now(),
-                'status_investasi' => 'aktif',
-            ]);
-
-            UserNotification::query()->create([
-                'user_id' => $offer->investorProfile->user_id,
-                'jenis' => 'investasi',
-                'judul' => 'Investasi berhasil',
-                'isi' => 'Investasi Rp '.number_format((float) $lockedOffer->jumlah_penawaran, 0, ',', '.')." di {$offer->umkmProfile->nama_usaha} berhasil dicatat ke portofoliomu.",
-                'status_baca' => false,
-                'waktu' => now(),
-            ]);
-
-            return true;
-        });
-
-        if (! $recorded) {
-            return redirect()->route('investor.offers')->with('error', 'Tawaran ini tidak dapat diinvestasikan. Pastikan tawaran sudah diterima dan belum diinvestasikan.');
-        }
-
-        return redirect()->route('investor.portfolio')->with('status', 'Investasi berhasil dicatat ke portofoliomu.');
     }
 }
