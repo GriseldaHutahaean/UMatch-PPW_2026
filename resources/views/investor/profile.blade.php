@@ -45,10 +45,8 @@
     </form>
 
     <section class="{{ $cardClass }}">
-        <div class="flex items-center justify-between gap-3">
-            <h2 class="text-base font-bold text-gray-900">Profil Investor</h2>
-        </div>
-        <dl class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <h2 class="text-base font-bold text-gray-900">Profil Investor</h2>
+        <dl class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div><dt class="text-xs text-gray-400">Jenis Investor</dt><dd class="mt-1 text-sm font-semibold text-gray-900">{{ $profile?->jenis_investor ?? '-' }}</dd></div>
             <div><dt class="text-xs text-gray-400">Profil Risiko</dt><dd class="mt-1 text-sm font-semibold text-gray-900">{{ $profile?->tingkat_risiko ?? '-' }}</dd></div>
         </dl>

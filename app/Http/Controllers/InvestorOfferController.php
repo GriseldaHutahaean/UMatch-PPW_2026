@@ -23,7 +23,7 @@ class InvestorOfferController extends Controller
         $investorProfile = $investor->investorProfile;
 
         if (! $investorProfile) {
-            return redirect($detailUrl)->with('error', 'Profil investor belum tersedia.');
+            return redirect($detailUrl)->with('error', 'Profil investor belum tersedia, jadi kamu belum bisa mengirim tawaran.');
         }
 
         if (! $umkm->terima_investasi) {

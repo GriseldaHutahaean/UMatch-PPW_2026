@@ -21,7 +21,7 @@
     @if ($notifications->isEmpty())
         <section class="rounded-2xl border border-[#F1F5F9] bg-white p-10 text-center shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
             <p class="text-sm font-semibold text-gray-900">Belum ada notifikasi</p>
-            <p class="mt-1 text-xs text-gray-400">Kabar tentang investasimu akan tampil di sini.</p>
+            <p class="mt-1 text-xs text-gray-400">Kabar tentang tawaran dan investasimu akan tampil di sini.</p>
         </section>
     @else
         <section class="space-y-3" aria-label="Daftar notifikasi">

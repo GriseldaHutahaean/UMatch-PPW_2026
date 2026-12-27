@@ -13,8 +13,8 @@ use Illuminate\Validation\Rule;
 class InvestorDashboardController extends Controller
 {
     /**
-     * Dashboard Investor. Status KYC dan profil risiko diambil dari profil investor,
-     * sedangkan daftar tawaran masih berupa data contoh seperti dashboard UMKM.
+     * Dashboard Investor: profil risiko dan tiga tawaran investasi terbaru
+     * milik investor yang sedang login.
      */
     public function index(Request $request): View
     {
@@ -25,11 +25,13 @@ class InvestorDashboardController extends Controller
             'user' => $user,
             'riskProfile' => $profile?->tingkat_risiko,
             'today' => now()->locale('id')->translatedFormat('l, d M Y'),
-            'offers' => [
-                ['name' => 'Dapur Batak', 'detail' => 'Rp 50 juta • 15% ekuitas • 20 Nov 2026', 'status' => 'Menunggu', 'statusClass' => 'bg-[#FFFBEB] text-[#D97706]'],
-                ['name' => 'Batik Toba', 'detail' => 'Rp 30 juta • 10% ekuitas • 10 Nov 2026', 'status' => 'Diterima', 'statusClass' => 'bg-[#ECFDF5] text-[#10B981]'],
-                ['name' => 'Kerajinan Nusantara', 'detail' => 'Rp 15 juta • 5% ekuitas • 02 Nov 2026', 'status' => 'Ditolak', 'statusClass' => 'bg-[#FEF2F2] text-[#EF4444]'],
-            ],
+            'offers' => InvestmentOffer::query()
+                ->with('umkmProfile')
+                ->whereRelation('investorProfile', 'user_id', $user->getKey())
+                ->latest('tanggal_pengajuan')
+                ->latest('offer_id')
+                ->limit(3)
+                ->get(),
             'menus' => [
                 ['label' => 'Jelajahi UMKM', 'icon' => 'search', 'iconClass' => 'bg-[#EAF1FA] text-[#1E4E8C]', 'route' => 'investor.explore'],
                 ['label' => 'Portofolio', 'icon' => 'briefcase', 'iconClass' => 'bg-[#E6F7F4] text-[#00A88F]', 'route' => 'investor.portfolio'],

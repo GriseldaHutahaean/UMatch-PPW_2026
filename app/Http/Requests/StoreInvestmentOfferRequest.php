@@ -6,8 +6,8 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Isian form "Kirim Tawaran" di halaman Detail UMKM. Syarat bisnis (KYC,
- * pendanaan terbuka, tawaran ganda) diperiksa di InvestorOfferController.
+ * Isian form "Kirim Tawaran" di halaman Detail UMKM. Syarat bisnis
+ * (pendanaan terbuka, tawaran ganda) diperiksa di InvestorOfferController.
  */
 class StoreInvestmentOfferRequest extends FormRequest
 {

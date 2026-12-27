@@ -17,7 +17,7 @@ beforeEach(function (): void {
     $this->withoutVite();
 });
 
-function offerInvestor(string $kycStatus = 'verified', string $email = 'investor-offer@example.test'): User
+function offerInvestor(string $verificationStatus = 'verified', string $email = 'investor-offer@example.test'): User
 {
     $user = User::query()->create(['nama' => 'Budi Investor', 'email' => $email, 'password' => 'secret-password', 'status_akun' => 'aktif']);
     $user->roles()->attach(Role::query()->firstOrCreate(['nama_role' => 'investor'])->getKey(), ['tanggal_aktif' => now()]);
@@ -29,7 +29,7 @@ function offerInvestor(string $kycStatus = 'verified', string $email = 'investor
         'jenis_investor' => 'Individu',
         'tingkat_risiko' => 'Moderat',
         'tujuan_investasi' => 'Pertumbuhan modal',
-        'status_verifikasi' => $kycStatus,
+        'status_verifikasi' => $verificationStatus,
     ]);
 
     return $user;
@@ -102,19 +102,34 @@ it('shows the offer form to a verified investor on an UMKM open for funding', fu
         ->assertSee('Kirim Tawaran');
 });
 
-it('blocks investors whose KYC is not verified yet', function (string $kycStatus): void {
+it('does not require KYC verification to send an offer', function (string $status): void {
     $umkm = offerUmkm();
-    $investor = offerInvestor($kycStatus);
+    $investor = offerInvestor($status);
 
     test()->actingAs($investor)->get(route('investor.umkms.show', $umkm))
         ->assertOk()
-        ->assertSee('verifikasi KYC kamu disetujui')
+        ->assertSee('action="'.route('investor.umkms.offers.store', $umkm).'"', false)
+        ->assertDontSee('KYC');
+
+    sendOffer($investor, $umkm)->assertSessionHas('status');
+
+    expect(InvestmentOffer::query()->count())->toBe(1);
+})->with(['pending', 'rejected', 'verified']);
+
+it('blocks users that have no investor profile', function (): void {
+    $umkm = offerUmkm();
+    $user = User::query()->create(['nama' => 'Tanpa Profil', 'email' => 'no-profile@example.test', 'password' => 'secret-password', 'status_akun' => 'aktif']);
+    $user->roles()->attach(Role::query()->firstOrCreate(['nama_role' => 'investor'])->getKey(), ['tanggal_aktif' => now()]);
+
+    test()->actingAs($user)->get(route('investor.umkms.show', $umkm))
+        ->assertOk()
+        ->assertSee('Profil investor belum tersedia')
         ->assertDontSee('action="'.route('investor.umkms.offers.store', $umkm).'"', false);
 
-    sendOffer($investor, $umkm)->assertRedirect(route('investor.umkms.show', $umkm).'#tawaran')->assertSessionHas('error');
+    sendOffer($user, $umkm)->assertSessionHas('error');
 
     expect(InvestmentOffer::query()->count())->toBe(0);
-})->with(['pending', 'rejected']);
+});
 
 it('does not accept offers for an UMKM that closed its funding', function (): void {
     $umkm = offerUmkm('Batik Toba', acceptsFunding: false);
@@ -197,12 +212,12 @@ it('accepts the boundary values of the offer form', function (int $amount, int $
     'highest' => [10_000_000_000, 99],
 ]);
 
-it('hides unverified UMKM from offers', function (): void {
+it('allows offers regardless of legacy UMKM verification status', function (): void {
     $umkm = offerUmkm('Usaha Baru', status: 'pending');
 
-    sendOffer(offerInvestor(), $umkm)->assertNotFound();
+    sendOffer(offerInvestor(), $umkm)->assertRedirect(route('investor.offers'));
 
-    expect(InvestmentOffer::query()->count())->toBe(0);
+    expect(InvestmentOffer::query()->sole()->umkm_profile_id)->toEqual($umkm->getKey());
 });
 
 it('only lets users with the investor role send offers', function (): void {

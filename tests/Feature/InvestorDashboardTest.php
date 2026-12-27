@@ -34,7 +34,7 @@ function createUserWithRole(string $roleName, string $email): User
     return $user;
 }
 
-it('shows the investor dashboard with the KYC status and risk profile of the investor', function (): void {
+it('shows the investor dashboard with the risk profile of the investor', function (): void {
     $user = createUserWithRole('investor', 'investor@example.test');
     InvestorProfile::query()->create([
         'user_id' => $user->getKey(),
@@ -51,12 +51,11 @@ it('shows the investor dashboard with the KYC status and risk profile of the inv
         ->get(route('investor.dashboard'))
         ->assertOk()
         ->assertSee('Dashboard Investor')
-        ->assertSee('KYC Terverifikasi')
         ->assertSee('Profil Risiko: Moderat')
         ->assertDontSee('Total Investasi')
         ->assertDontSee('Alokasi Investasi')
         ->assertSeeInOrder(['Tawaran Investasi Terbaru', 'Menu'])
-        ->assertSeeInOrder(['Jelajahi UMKM', 'Portofolio', 'Tawaran Saya', 'Verifikasi KYC', 'Bantuan']);
+        ->assertSeeInOrder(['Jelajahi UMKM', 'Portofolio', 'Tawaran Saya', 'Bantuan']);
 });
 
 it('searches UMKM from the header search box', function (): void {
@@ -100,7 +99,7 @@ it('tells the investor when a UMKM has no transaction data', function (): void {
         ->assertSee('Belum ada data transaksi');
 });
 
-it('shows a pending KYC status when the investor is not verified yet', function (): void {
+it('does not show any KYC status on the dashboard', function (): void {
     $user = createUserWithRole('investor', 'pending-investor@example.test');
     InvestorProfile::query()->create([
         'user_id' => $user->getKey(),
@@ -116,7 +115,7 @@ it('shows a pending KYC status when the investor is not verified yet', function 
     $this->actingAs($user)
         ->get(route('investor.dashboard'))
         ->assertOk()
-        ->assertSee('KYC Menunggu Verifikasi');
+        ->assertDontSee('KYC');
 });
 
 it('forbids users without the investor role from the investor dashboard', function (): void {
@@ -163,7 +162,7 @@ it('links the Jelajah UMKM quick action on the dashboard to the explore page', f
         ->assertSee('href="'.route('investor.explore').'"', false);
 });
 
-it('lists only verified UMKM on the explore page', function (): void {
+it('lists UMKM regardless of legacy verification status on the explore page', function (): void {
     $user = createUserWithRole('investor', 'explorer@example.test');
     createUmkmProfile('Dapur Batak', 'Makanan', 'verified');
     createUmkmProfile('Toko Pending', 'Makanan', 'pending');
@@ -173,9 +172,9 @@ it('lists only verified UMKM on the explore page', function (): void {
         ->get(route('investor.explore'))
         ->assertOk()
         ->assertSee('Dapur Batak')
-        ->assertDontSee('Toko Pending')
-        ->assertDontSee('Toko Ditolak')
-        ->assertSee('1 UMKM terverifikasi ditemukan');
+        ->assertSee('Toko Pending')
+        ->assertSee('Toko Ditolak')
+        ->assertSee('3 UMKM ditemukan');
 });
 
 it('shows whether a verified UMKM is open for funding', function (): void {
@@ -394,4 +393,53 @@ it('does not seed the FAQ when there is no admin account', function (): void {
     $this->seed(FaqSeeder::class);
 
     expect(Faq::query()->count())->toBe(0);
+});
+
+it('shows the three latest real offers of the investor on the dashboard', function (): void {
+    $user = createUserWithRole('investor', 'dash-offers@example.test');
+    $other = createUserWithRole('investor', 'dash-other@example.test');
+    $profileId = createInvestorProfile($user)->getKey();
+
+    foreach ([
+        ['Usaha Terlama', 'menunggu', '-4 days', 10000000, '5% ekuitas'],
+        ['Dapur Batak', 'menunggu', '-3 days', 50000000, '15% ekuitas'],
+        ['Batik Toba', 'diterima', '-2 days', 30000000, '10% ekuitas'],
+        ['Kerajinan Nusantara', 'ditolak', '-1 day', 15000000, '8% ekuitas'],
+    ] as [$name, $status, $when, $amount, $scheme]) {
+        InvestmentOffer::factory()->create([
+            'investor_profile_id' => $profileId,
+            'umkm_profile_id' => createUmkmProfile($name, 'Makanan', 'verified')->getKey(),
+            'status_penawaran' => $status,
+            'tanggal_pengajuan' => now()->modify($when),
+            'jumlah_penawaran' => $amount,
+            'skema_investasi' => $scheme,
+        ]);
+    }
+    InvestmentOffer::factory()->create([
+        'investor_profile_id' => createInvestorProfile($other)->getKey(),
+        'umkm_profile_id' => createUmkmProfile('Toko Orang Lain', 'Makanan', 'verified')->getKey(),
+        'tanggal_pengajuan' => now(),
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('investor.dashboard'))
+        ->assertOk()
+        ->assertSeeInOrder(['Kerajinan Nusantara', 'Rp 15.000.000', '8% ekuitas', 'Ditolak', 'Batik Toba', 'Rp 30.000.000', '10% ekuitas', 'Diterima', 'Dapur Batak', 'Rp 50.000.000', '15% ekuitas', 'Menunggu'])
+        ->assertDontSee('Usaha Terlama')
+        ->assertDontSee('Toko Orang Lain')
+        ->assertDontSee('Belum ada tawaran investasi');
+});
+
+it('shows an empty state instead of sample offers when the investor has no offers', function (): void {
+    $user = createUserWithRole('investor', 'dash-empty@example.test');
+    createInvestorProfile($user);
+
+    $this->actingAs($user)
+        ->get(route('investor.dashboard'))
+        ->assertOk()
+        ->assertSee('Belum ada tawaran investasi')
+        ->assertSee('href="'.route('investor.explore').'"', false)
+        ->assertDontSee('Dapur Batak')
+        ->assertDontSee('Batik Toba')
+        ->assertDontSee('Kerajinan Nusantara');
 });

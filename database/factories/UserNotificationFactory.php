@@ -20,7 +20,7 @@ class UserNotificationFactory extends Factory
     public function definition(): array
     {
         return [
-            'jenis' => fake()->randomElement(['kyc', 'investasi']),
+            'jenis' => fake()->randomElement(['info', 'investasi']),
             'judul' => fake()->sentence(4),
             'isi' => fake()->sentence(12),
             'status_baca' => false,
