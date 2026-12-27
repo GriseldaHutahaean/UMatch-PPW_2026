@@ -86,7 +86,7 @@ class InvestorDashboardController extends Controller
     public function offers(Request $request, InvestmentPaymentService $payments): View
     {
         $validated = $request->validate([
-            'status' => ['nullable', 'string', Rule::in(['menunggu', 'diterima', 'ditolak'])],
+            'status' => ['nullable', 'string', Rule::in(['menunggu', 'diterima', 'ditolak', 'dibatalkan'])],
         ]);
 
         $status = $validated['status'] ?? null;

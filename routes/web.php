@@ -181,6 +181,8 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/umkms/{umkm}', [InvestorUmkmController::class, 'show'])->name('umkms.show');
         Route::post('/umkms/{umkm}/offers', [InvestorOfferController::class, 'store'])->name('umkms.offers.store');
         Route::get('/offers', [InvestorDashboardController::class, 'offers'])->name('offers');
+        Route::patch('/offers/{offer}', [InvestorOfferController::class, 'update'])->name('offers.update');
+        Route::patch('/offers/{offer}/cancel', [InvestorOfferController::class, 'cancel'])->name('offers.cancel');
         Route::post('/offers/{offer}/invest', [InvestorPaymentController::class, 'store'])->name('offers.invest');
         Route::get('/payments/finish', [InvestorPaymentController::class, 'finish'])->name('payments.finish');
         Route::post('/payments/{payment}/check', [InvestorPaymentController::class, 'check'])->name('payments.check');

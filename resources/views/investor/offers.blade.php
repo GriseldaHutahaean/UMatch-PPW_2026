@@ -7,6 +7,7 @@
         'menunggu' => ['label' => 'Menunggu', 'class' => 'bg-[#FFFBEB] text-[#D97706]'],
         'diterima' => ['label' => 'Diterima', 'class' => 'bg-[#ECFDF5] text-[#10B981]'],
         'ditolak' => ['label' => 'Ditolak', 'class' => 'bg-[#FEF2F2] text-[#EF4444]'],
+        'dibatalkan' => ['label' => 'Dibatalkan', 'class' => 'bg-gray-100 text-gray-500'],
     ];
 @endphp
 
@@ -52,6 +53,36 @@
                     </dl>
                     @if ($offer->umkmProfile->user)
                         <a href="{{ route('chat.start', $offer->umkmProfile->user) }}" class="mt-3 inline-block text-xs font-semibold text-emerald-800 hover:underline">Kirim Pesan ke UMKM</a>
+                    @endif
+                    @if ($offer->status_penawaran === 'menunggu')
+                        @php($formFailed = $errors->hasAny(['jumlah_penawaran', 'persentase_ekuitas']) && (int) old('offer') === $offer->getKey())
+                        <details class="mt-4 rounded-xl border border-gray-200 bg-gray-50 p-4" @if ($formFailed) open @endif>
+                            <summary class="cursor-pointer text-sm font-semibold text-[#1E4E8C]">Ubah atau batalkan tawaran</summary>
+                            <p class="mt-3 text-xs text-gray-500">Tawaran masih bisa diubah atau dibatalkan selama UMKM belum menanggapinya. UMKM akan diberi tahu.</p>
+                            <form method="POST" action="{{ route('investor.offers.update', $offer) }}" class="mt-3 space-y-3">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="offer" value="{{ $offer->getKey() }}">
+                                <div class="grid gap-3 sm:grid-cols-2">
+                                    <div>
+                                        <label for="jumlah-{{ $offer->getKey() }}" class="text-xs font-semibold text-gray-600">Jumlah tawaran (Rp)</label>
+                                        <input id="jumlah-{{ $offer->getKey() }}" name="jumlah_penawaran" type="number" inputmode="numeric" min="{{ \App\Http\Requests\StoreInvestmentOfferRequest::MIN_AMOUNT }}" step="1" required value="{{ $formFailed ? old('jumlah_penawaran') : (int) $offer->jumlah_penawaran }}" class="mt-1.5 w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm focus:border-[#1E4E8C] focus:outline-none focus:ring-2 focus:ring-blue-100">
+                                        @if ($formFailed && $errors->has('jumlah_penawaran'))<p class="mt-1.5 text-xs font-semibold text-red-600">{{ $errors->first('jumlah_penawaran') }}</p>@endif
+                                    </div>
+                                    <div>
+                                        <label for="ekuitas-{{ $offer->getKey() }}" class="text-xs font-semibold text-gray-600">Ekuitas yang diminta (%)</label>
+                                        <input id="ekuitas-{{ $offer->getKey() }}" name="persentase_ekuitas" type="number" inputmode="numeric" min="1" max="99" step="1" required value="{{ $formFailed ? old('persentase_ekuitas') : (int) $offer->skema_investasi }}" class="mt-1.5 w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm focus:border-[#1E4E8C] focus:outline-none focus:ring-2 focus:ring-blue-100">
+                                        @if ($formFailed && $errors->has('persentase_ekuitas'))<p class="mt-1.5 text-xs font-semibold text-red-600">{{ $errors->first('persentase_ekuitas') }}</p>@endif
+                                    </div>
+                                </div>
+                                <button type="submit" class="rounded-xl bg-[#1E4E8C] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#173F73]">Simpan Perubahan</button>
+                            </form>
+                            <form method="POST" action="{{ route('investor.offers.cancel', $offer) }}" onsubmit="return confirm('Batalkan tawaran ke {{ addslashes($offer->umkmProfile->nama_usaha) }}?')" class="mt-3 border-t border-gray-200 pt-3">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit" class="rounded-xl border border-red-200 bg-white px-4 py-2 text-xs font-bold text-red-600 transition hover:bg-red-50">Batalkan Tawaran</button>
+                            </form>
+                        </details>
                     @endif
                     @if ($offer->investment)
                         <p class="mt-4 flex items-center justify-between gap-3 rounded-xl bg-[#ECFDF5] px-4 py-3 text-xs font-semibold text-[#047857]"><span>Sudah diinvestasikan</span><a href="{{ route('investor.portfolio') }}" class="hover:underline">Lihat di Portofolio</a></p>

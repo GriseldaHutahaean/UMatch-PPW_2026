@@ -7,6 +7,7 @@
         'menunggu' => ['label' => 'Menunggu', 'class' => 'bg-[#FFFBEB] text-[#D97706]'],
         'diterima' => ['label' => 'Diterima', 'class' => 'bg-[#ECFDF5] text-[#10B981]'],
         'ditolak' => ['label' => 'Ditolak', 'class' => 'bg-[#FEF2F2] text-[#EF4444]'],
+        'dibatalkan' => ['label' => 'Dibatalkan', 'class' => 'bg-gray-100 text-gray-500'],
     ];
     $cardClass = 'rounded-2xl border border-[#F1F5F9] bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] sm:p-6';
     $menuClass = 'flex min-h-28 flex-col items-center justify-center gap-3 rounded-2xl border border-gray-100 p-4 text-center transition hover:-translate-y-0.5 hover:border-blue-200 hover:bg-blue-50/40 hover:shadow-sm';
