@@ -1,6 +1,6 @@
 <?php
 
-use App\Services\ProductPricingCalculator;
+use App\Services\Umkm\ProductPricingCalculator;
 
 it('calculates sambal andaliman simple pricing results', function (): void {
     $result = app(ProductPricingCalculator::class)->calculate([

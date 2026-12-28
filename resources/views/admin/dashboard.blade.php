@@ -201,8 +201,8 @@
                 @foreach ([
                     ['label' => 'Total Pengguna', 'value_key' => 'total_users_formatted',     'value' => $metrics['total_users_formatted'],     'sub_key' => 'users_growth_text',     'sub' => $metrics['users_growth_text'],     'color' => 'text-emerald-700', 'bg' => 'bg-emerald-50'],
                     ['label' => 'Customer',       'value_key' => 'total_customers_formatted', 'value' => $metrics['total_customers_formatted'], 'sub_key' => 'customer_share_text',   'sub' => $metrics['customer_share_text'],   'color' => 'text-emerald-700', 'bg' => 'bg-emerald-50'],
-                    ['label' => 'UMKM',           'value_key' => 'total_umkm_formatted',      'value' => $metrics['total_umkm_formatted'],      'sub_key' => 'verified_umkm_text',    'sub' => '',    'color' => 'text-emerald-700', 'bg' => 'bg-emerald-50'],
-                    ['label' => 'Investor',       'value_key' => 'total_investor_formatted',  'value' => $metrics['total_investor_formatted'],  'sub_key' => 'verified_investor_text','sub' => '','color' => 'text-[#2563eb]',   'bg' => 'bg-blue-50'],
+                    ['label' => 'UMKM',           'value_key' => 'total_umkm_formatted',      'value' => $metrics['total_umkm_formatted'],      'sub_key' => null,    'sub' => '',    'color' => 'text-emerald-700', 'bg' => 'bg-emerald-50'],
+                    ['label' => 'Investor',       'value_key' => 'total_investor_formatted',  'value' => $metrics['total_investor_formatted'],  'sub_key' => null,'sub' => '','color' => 'text-[#2563eb]',   'bg' => 'bg-blue-50'],
                 ] as $kpi)
                     <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
                         <div class="flex items-start justify-between">
@@ -212,7 +212,7 @@
                             </span>
                         </div>
                         <p class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900" data-metric="{{ $kpi['value_key'] }}">{{ $kpi['value'] }}</p>
-                        <p class="mt-1 text-xs font-medium {{ $kpi['color'] }}" data-metric="{{ $kpi['sub_key'] }}">{{ $kpi['sub'] }}</p>
+                        @if($kpi['sub_key'])<p class="mt-1 text-xs font-medium {{ $kpi['color'] }}" data-metric="{{ $kpi['sub_key'] }}">{{ $kpi['sub'] }}</p>@endif
                     </div>
                 @endforeach
             </div>

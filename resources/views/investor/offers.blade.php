@@ -3,16 +3,12 @@
 @section('title', 'Tawaran Saya — UMatch')
 
 @php
-    $statuses = [
-        'menunggu' => ['label' => 'Menunggu', 'class' => 'bg-[#FFFBEB] text-[#D97706]'],
-        'diterima' => ['label' => 'Diterima', 'class' => 'bg-[#ECFDF5] text-[#10B981]'],
-        'ditolak' => ['label' => 'Ditolak', 'class' => 'bg-[#FEF2F2] text-[#EF4444]'],
-        'dibatalkan' => ['label' => 'Dibatalkan', 'class' => 'bg-gray-100 text-gray-500'],
-    ];
+    $statuses = \App\Models\InvestmentOffer::STATUSES;
 @endphp
 
 @section('content')
 <div class="mx-auto max-w-7xl space-y-7">
+    @if($errors->any())<p role="alert" class="rounded-xl bg-red-50 p-3 text-red-800">{{ $errors->first() }}</p>@endif
     <section>
         <h1 class="text-2xl font-bold tracking-tight text-gray-900">Tawaran Saya</h1>
         <p class="mt-0.5 text-sm text-gray-400">{{ $totalOffers }} tawaran investasi dikirim ke UMKM</p>
@@ -34,6 +30,7 @@
     @else
         <section class="space-y-4" aria-label="Daftar tawaran investasi">
             @foreach ($offers as $offer)
+                @php($capacity = $offer->umkmProfile->fundingCapacity())
                 @php($badge = $statuses[$offer->status_penawaran] ?? ['label' => ucfirst($offer->status_penawaran), 'class' => 'bg-gray-100 text-gray-500'])
                 <article class="rounded-2xl border border-[#F1F5F9] bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
                     <div class="flex items-start justify-between gap-3">
@@ -66,15 +63,16 @@
                                 <div class="grid gap-3 sm:grid-cols-2">
                                     <div>
                                         <label for="jumlah-{{ $offer->getKey() }}" class="text-xs font-semibold text-gray-600">Jumlah tawaran (Rp)</label>
-                                        <input id="jumlah-{{ $offer->getKey() }}" name="jumlah_penawaran" type="number" inputmode="numeric" min="{{ \App\Http\Requests\StoreInvestmentOfferRequest::MIN_AMOUNT }}" step="1" required value="{{ $formFailed ? old('jumlah_penawaran') : (int) $offer->jumlah_penawaran }}" class="mt-1.5 w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm focus:border-[#1E4E8C] focus:outline-none focus:ring-2 focus:ring-blue-100">
+                                        <input id="jumlah-{{ $offer->getKey() }}" name="jumlah_penawaran" type="number" inputmode="numeric" min="{{ \App\Http\Requests\Investor\StoreInvestmentOfferRequest::MIN_AMOUNT }}" max="{{ $capacity['amount'] }}" step="1" required value="{{ $formFailed ? old('jumlah_penawaran') : (int) $offer->jumlah_penawaran }}" class="mt-1.5 w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm focus:border-[#1E4E8C] focus:outline-none focus:ring-2 focus:ring-blue-100">
                                         @if ($formFailed && $errors->has('jumlah_penawaran'))<p class="mt-1.5 text-xs font-semibold text-red-600">{{ $errors->first('jumlah_penawaran') }}</p>@endif
                                     </div>
                                     <div>
                                         <label for="ekuitas-{{ $offer->getKey() }}" class="text-xs font-semibold text-gray-600">Ekuitas yang diminta (%)</label>
-                                        <input id="ekuitas-{{ $offer->getKey() }}" name="persentase_ekuitas" type="number" inputmode="numeric" min="1" max="99" step="1" required value="{{ $formFailed ? old('persentase_ekuitas') : (int) $offer->skema_investasi }}" class="mt-1.5 w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm focus:border-[#1E4E8C] focus:outline-none focus:ring-2 focus:ring-blue-100">
+                                        <input id="ekuitas-{{ $offer->getKey() }}" name="persentase_ekuitas" type="number" inputmode="numeric" min="1" max="{{ floor($capacity['equity']) }}" step="1" required value="{{ $formFailed ? old('persentase_ekuitas') : (int) $offer->skema_investasi }}" class="mt-1.5 w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm focus:border-[#1E4E8C] focus:outline-none focus:ring-2 focus:ring-blue-100">
                                         @if ($formFailed && $errors->has('persentase_ekuitas'))<p class="mt-1.5 text-xs font-semibold text-red-600">{{ $errors->first('persentase_ekuitas') }}</p>@endif
                                     </div>
                                 </div>
+                                <label class="block text-sm">Return yang diharapkan (%) &mdash; bukan keuntungan yang dijamin<input class="block rounded-xl border p-2" name="expected_return" type="number" min="0" max="999999.99" step=".01" value="{{ old('expected_return', $offer->expected_return) }}"></label>
                                 <button type="submit" class="rounded-xl bg-[#1E4E8C] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#173F73]">Simpan Perubahan</button>
                             </form>
                             <form method="POST" action="{{ route('investor.offers.cancel', $offer) }}" onsubmit="return confirm('Batalkan tawaran ke {{ addslashes($offer->umkmProfile->nama_usaha) }}?')" class="mt-3 border-t border-gray-200 pt-3">
@@ -83,6 +81,16 @@
                                 <button type="submit" class="rounded-xl border border-red-200 bg-white px-4 py-2 text-xs font-bold text-red-600 transition hover:bg-red-50">Batalkan Tawaran</button>
                             </form>
                         </details>
+                    @endif
+                    @if ($offer->expected_return !== null)<p>Ekspektasi return: {{ $offer->expected_return }}% (tidak dijamin)</p>@endif
+                    @if ($offer->status_penawaran === 'negosiasi' && $offer->proposed_by === 'umkm')
+                        <x-offer-response :capacity="$capacity" :offer="$offer" :action="route('investor.offers.respond', $offer)" />
+                    @endif
+                    @if ($offer->status_penawaran === 'negosiasi')
+                        <form method="POST" action="{{ route('investor.offers.cancel', $offer) }}" class="mt-3">
+                            @csrf @method('PATCH')
+                            <button class="rounded-lg border px-3 py-2 text-red-700">Batalkan Tawaran</button>
+                        </form>
                     @endif
                     @if ($offer->investment)
                         <p class="mt-4 flex items-center justify-between gap-3 rounded-xl bg-[#ECFDF5] px-4 py-3 text-xs font-semibold text-[#047857]"><span>Sudah diinvestasikan</span><a href="{{ route('investor.portfolio') }}" class="hover:underline">Lihat di Portofolio</a></p>

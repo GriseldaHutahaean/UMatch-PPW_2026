@@ -1,109 +1,12 @@
 <?php
 
-use App\Http\Controllers\Admin\AdminAuthController;
-use App\Http\Controllers\Admin\AdminDashboardController;
-use App\Http\Controllers\Admin\AdminNotificationController;
-use App\Http\Controllers\Admin\AdminProfilePhotoController;
-use App\Http\Controllers\Admin\AnnouncementController;
-use App\Http\Controllers\Admin\CategoryManagementController;
-use App\Http\Controllers\Admin\ContentModerationController;
-use App\Http\Controllers\Admin\PlatformReportController;
-use App\Http\Controllers\Admin\PromotionManagementController;
-use App\Http\Controllers\Admin\TransactionMonitoringController;
-use App\Http\Controllers\Admin\UserManagementController;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\CustomerCartController;
-use App\Http\Controllers\CustomerCheckoutController;
-use App\Http\Controllers\CustomerDashboardController;
-use App\Http\Controllers\CustomerFavoriteController;
-use App\Http\Controllers\CustomerNotificationController;
-use App\Http\Controllers\CustomerOrderController;
-use App\Http\Controllers\CustomerProductController;
-use App\Http\Controllers\CustomerProfileController;
-use App\Http\Controllers\CustomerStoreController;
-use App\Http\Controllers\DirectChatController;
-use App\Http\Controllers\InvestorDashboardController;
-use App\Http\Controllers\InvestorNotificationController;
-use App\Http\Controllers\InvestorOfferController;
-use App\Http\Controllers\InvestorPaymentController;
-use App\Http\Controllers\InvestorPortfolioController;
-use App\Http\Controllers\InvestorProfileController;
-use App\Http\Controllers\InvestorUmkmController;
-use App\Http\Controllers\MidtransController;
-use App\Http\Controllers\OrderChatController;
-use App\Http\Controllers\PublicHelpController;
-use App\Http\Controllers\SocialAuthController;
-use App\Http\Controllers\StoreSettingsController;
-use App\Http\Controllers\UmkmDashboardController;
-use App\Http\Controllers\UmkmNotificationController;
-use App\Http\Controllers\UmkmSearchController;
+use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Auth\SocialAuthController;
+use App\Http\Controllers\Shared\DirectChatController;
+use App\Http\Controllers\Shared\PublicHelpController;
 use Illuminate\Support\Facades\Route;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Admin-only routes — completely separate from public authentication
-// ─────────────────────────────────────────────────────────────────────────────
-
-// Admin guest routes (redirect to dashboard if already authenticated as admin)
-Route::prefix('admin')->name('admin.')->middleware('admin.guest')->group(function (): void {
-    Route::get('/login', [AdminAuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AdminAuthController::class, 'login'])->name('login.store');
-});
-
-// Admin protected routes
-Route::prefix('admin')->name('admin.')->middleware('admin.auth')->group(function (): void {
-    Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
-    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
-    Route::get('/dashboard/metrics', [AdminDashboardController::class, 'metrics'])->name('dashboard.metrics');
-
-    // Pengelolaan Foto Profil Admin
-    Route::post('/profile/photo', [AdminProfilePhotoController::class, 'update'])->name('profile.photo.update');
-    Route::get('/profile/photo/{user}', [AdminProfilePhotoController::class, 'show'])->name('profile.photo.show');
-    Route::get('/profile/google/connect', [AdminProfilePhotoController::class, 'connectGoogle'])->name('profile.google.connect');
-
-    // Notification Center Admin
-    Route::get('/notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
-    Route::patch('/notifications/read-all', [AdminNotificationController::class, 'markAllRead'])->name('notifications.read-all');
-    Route::patch('/notifications/{notification}/read', [AdminNotificationController::class, 'markRead'])->name('notifications.read');
-
-    // Manajemen Pengguna (ADM-05)
-    Route::get('/users', [UserManagementController::class, 'index'])->name('users');
-    Route::get('/users/{user}', [UserManagementController::class, 'show'])->name('users.show');
-    Route::post('/users/{user}/status', [UserManagementController::class, 'updateStatus'])->name('users.status');
-
-    // Manajemen Kategori (ADM-06)
-    Route::get('/categories', [CategoryManagementController::class, 'index'])->name('categories');
-    Route::post('/categories', [CategoryManagementController::class, 'store'])->name('categories.store');
-    Route::put('/categories/{category}', [CategoryManagementController::class, 'update'])->name('categories.update');
-    Route::delete('/categories/{category}', [CategoryManagementController::class, 'destroy'])->name('categories.destroy');
-
-    // Moderasi Konten (ADM-07)
-    Route::get('/content-moderation', [ContentModerationController::class, 'index'])->name('content-moderation');
-    Route::get('/content-moderation/{type}/{id}', [ContentModerationController::class, 'show'])->name('content-moderation.show');
-    Route::post('/content-moderation/{type}/{id}/decide', [ContentModerationController::class, 'decide'])->name('content-moderation.decide');
-
-    // Transaksi & Investasi (ADM-08 — Read-Only + Activity Flagging)
-    Route::get('/transactions', [TransactionMonitoringController::class, 'index'])->name('transactions');
-    Route::get('/transactions/{type}/{id}', [TransactionMonitoringController::class, 'show'])->name('transactions.show');
-    Route::post('/transactions/{type}/{id}/flag', [TransactionMonitoringController::class, 'toggleFlag'])->name('transactions.flag');
-
-    // Promosi & Flash Sale (ADM-09)
-    Route::get('/promotions', [PromotionManagementController::class, 'index'])->name('promotions');
-    Route::post('/promotions', [PromotionManagementController::class, 'store'])->name('promotions.store');
-    Route::put('/promotions/{promotion}', [PromotionManagementController::class, 'update'])->name('promotions.update');
-    Route::patch('/promotions/{promotion}/toggle', [PromotionManagementController::class, 'toggle'])->name('promotions.toggle');
-
-    // Pengumuman (ADM-10)
-    Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements');
-    Route::post('/announcements', [AnnouncementController::class, 'store'])->name('announcements.store');
-
-    // Laporan Platform (ADM-11)
-    Route::get('/reports', [PlatformReportController::class, 'index'])->name('reports');
-    Route::get('/reports/export', [PlatformReportController::class, 'export'])->name('reports.export');
-});
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Public routes — Customer, UMKM, and Investor (unchanged)
-// ─────────────────────────────────────────────────────────────────────────────
+require __DIR__.'/roles/admin.php';
 
 Route::get('/', function () {
     return view('splash');
@@ -144,84 +47,9 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/chat/{conversation}', [DirectChatController::class, 'store'])->middleware('throttle:30,1')->name('chat.store');
     });
 
-    Route::middleware('role:customer')->prefix('customer')->name('customer.')->group(function (): void {
-        Route::get('/dashboard', [CustomerDashboardController::class, 'index'])->name('dashboard');
-        Route::get('/products', [CustomerProductController::class, 'index'])->name('products.index');
-        Route::get('/products/{product}', [CustomerProductController::class, 'show'])->name('products.show');
-        Route::get('/stores/{umkm}', [CustomerStoreController::class, 'show'])->name('stores.show');
-        Route::get('/favorites', [CustomerFavoriteController::class, 'index'])->name('favorites.index');
-        Route::post('/favorites/{product}/toggle', [CustomerFavoriteController::class, 'toggle'])->name('favorites.toggle');
-        Route::get('/cart', [CustomerCartController::class, 'index'])->name('cart.index');
-        Route::post('/cart/{product}', [CustomerCartController::class, 'store'])->name('cart.store');
-        Route::patch('/cart/{product}', [CustomerCartController::class, 'update'])->name('cart.update');
-        Route::delete('/cart/{product}', [CustomerCartController::class, 'destroy'])->name('cart.destroy');
-        Route::get('/checkout', [CustomerCheckoutController::class, 'create'])->name('checkout.create');
-        Route::post('/checkout', [CustomerCheckoutController::class, 'store'])->name('checkout.store');
-        Route::get('/notifications', [CustomerNotificationController::class, 'index'])->name('notifications.index');
-        Route::patch('/notifications/{notificationId}/read', [CustomerNotificationController::class, 'markRead'])->name('notifications.read');
-        Route::get('/orders', [CustomerOrderController::class, 'index'])->name('orders.index');
-        Route::get('/orders/{order}', [CustomerOrderController::class, 'show'])->name('orders.show');
-        Route::get('/orders/{order}/chat', [OrderChatController::class, 'customerShow'])->name('orders.chat');
-        Route::post('/orders/{order}/chat', [OrderChatController::class, 'customerStore'])->name('orders.chat.store');
-        Route::get('/profile', [CustomerProfileController::class, 'edit'])->name('profile.edit');
-        Route::put('/profile', [CustomerProfileController::class, 'update'])->name('profile.update');
-    });
-
-    // Public role dashboards (admin excluded — admin uses its own /admin/dashboard)
-    Route::get('/umkm/dashboard', [UmkmDashboardController::class, 'dashboard'])
-        ->middleware('role:umkm')
-        ->name('umkm.dashboard');
-    Route::get('/umkm/dashboard/metrics', [UmkmDashboardController::class, 'dashboardMetrics'])
-        ->middleware('role:umkm')
-        ->name('umkm.dashboard.metrics');
-
-    Route::middleware('role:investor')->prefix('investor')->name('investor.')->group(function (): void {
-        Route::get('/dashboard', [InvestorDashboardController::class, 'index'])->name('dashboard');
-        Route::get('/explore', [InvestorDashboardController::class, 'explore'])->name('explore');
-        Route::get('/umkms/{umkm}', [InvestorUmkmController::class, 'show'])->name('umkms.show');
-        Route::post('/umkms/{umkm}/offers', [InvestorOfferController::class, 'store'])->name('umkms.offers.store');
-        Route::get('/offers', [InvestorDashboardController::class, 'offers'])->name('offers');
-        Route::patch('/offers/{offer}', [InvestorOfferController::class, 'update'])->name('offers.update');
-        Route::patch('/offers/{offer}/cancel', [InvestorOfferController::class, 'cancel'])->name('offers.cancel');
-        Route::post('/offers/{offer}/invest', [InvestorPaymentController::class, 'store'])->name('offers.invest');
-        Route::get('/payments/finish', [InvestorPaymentController::class, 'finish'])->name('payments.finish');
-        Route::post('/payments/{payment}/check', [InvestorPaymentController::class, 'check'])->name('payments.check');
-        Route::get('/portfolio', [InvestorPortfolioController::class, 'index'])->name('portfolio');
-        Route::patch('/portfolio/{investment}/return', [InvestorPortfolioController::class, 'updateReturn'])->name('portfolio.return');
-        Route::get('/help', [InvestorDashboardController::class, 'help'])->name('help');
-        Route::get('/notifications', [InvestorNotificationController::class, 'index'])->name('notifications');
-        Route::patch('/notifications/read-all', [InvestorNotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
-        Route::patch('/notifications/{notification}/read', [InvestorNotificationController::class, 'markAsRead'])->name('notifications.read');
-        Route::get('/profile', [InvestorProfileController::class, 'edit'])->name('profile');
-        Route::put('/profile', [InvestorProfileController::class, 'update'])->name('profile.update');
-    });
-
-    Route::middleware('role:umkm')->prefix('umkm')->name('umkm.')->group(function (): void {
-        Route::get('/search', [UmkmSearchController::class, 'index'])->name('search');
-        Route::get('/notifications', [UmkmNotificationController::class, 'index'])->name('notifications');
-        Route::patch('/notifications/{notification}/read', [UmkmNotificationController::class, 'markRead'])->name('notifications.read');
-        Route::get('/order-chats', [OrderChatController::class, 'umkmIndex'])->name('order-chats.index');
-        Route::get('/orders/{order}/chat', [OrderChatController::class, 'umkmShow'])->name('orders.chat');
-        Route::post('/orders/{order}/chat', [OrderChatController::class, 'umkmStore'])->name('orders.chat.store');
-        Route::get('/products', [UmkmDashboardController::class, 'products'])->name('products');
-        Route::get('/products/create', [UmkmDashboardController::class, 'createProduct'])->name('products.create');
-        Route::post('/products', [UmkmDashboardController::class, 'storeProduct'])->name('products.store');
-        Route::get('/products/{product}/edit', [UmkmDashboardController::class, 'editProduct'])->name('products.edit');
-        Route::put('/products/{product}', [UmkmDashboardController::class, 'updateProduct'])->name('products.update');
-        Route::delete('/products/{product}', [UmkmDashboardController::class, 'destroyProduct'])->name('products.destroy');
-        Route::get('/orders', [UmkmDashboardController::class, 'orders'])->name('orders');
-        Route::patch('/orders/{order}/status', [UmkmDashboardController::class, 'updateOrderStatus'])->name('orders.status');
-        Route::get('/stock', [UmkmDashboardController::class, 'stock'])->name('stock');
-        Route::get('/finance', [UmkmDashboardController::class, 'finance'])->name('finance');
-        Route::post('/finance/transactions', [UmkmDashboardController::class, 'storeTransaction'])->name('finance.transactions.store');
-        Route::get('/investors', [UmkmDashboardController::class, 'investors'])->name('investors');
-        Route::patch('/investors/{offer}', [UmkmDashboardController::class, 'updateInvestmentOffer'])->name('investors.update');
-        Route::get('/reports', [UmkmDashboardController::class, 'reports'])->name('reports');
-        Route::get('/store', [StoreSettingsController::class, 'show'])->name('store');
-        Route::put('/store/settings/{section}', [StoreSettingsController::class, 'update'])->name('store.settings');
-        Route::get('/store/preview', [CustomerStoreController::class, 'preview'])->name('store.preview');
-        Route::put('/store', [UmkmDashboardController::class, 'updateStore'])->name('store.update');
-    });
+    require __DIR__.'/roles/customer.php';
+    require __DIR__.'/roles/investor.php';
+    require __DIR__.'/roles/umkm.php';
 });
 
-Route::post('/payments/midtrans/notification', MidtransController::class)->name('midtrans.notification');
+require __DIR__.'/api.php';

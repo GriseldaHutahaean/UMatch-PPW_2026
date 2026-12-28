@@ -6,7 +6,7 @@
 <div class="mx-auto max-w-7xl space-y-7">
     <section>
         <h1 class="text-2xl font-bold tracking-tight text-gray-900">Jelajahi UMKM</h1>
-        <p class="mt-0.5 text-sm text-gray-400">{{ $umkms->count() }} UMKM ditemukan</p>
+        <p data-funding-count class="mt-0.5 text-sm text-gray-400">{{ $umkms->count() }} UMKM ditemukan</p>
     </section>
 
     <form method="GET" action="{{ route('investor.explore') }}" class="flex flex-col gap-3 sm:flex-row">
@@ -23,6 +23,7 @@
         <button type="submit" class="rounded-xl bg-[#1E4E8C] px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-[#173F73]">Cari</button>
     </form>
 
+    <div data-funding-results>
     @if ($umkms->isEmpty())
         <section class="rounded-2xl border border-[#F1F5F9] bg-white p-10 text-center shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
             <p class="text-sm font-semibold text-gray-900">Belum ada UMKM yang cocok</p>
@@ -57,5 +58,36 @@
             @endforeach
         </section>
     @endif
+    </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+(() => {
+    let updating = false;
+    async function refreshListings() {
+        if (document.hidden || updating) return;
+        updating = true;
+        try {
+            const response = await fetch(location.href, { cache: 'no-store' });
+            if (!response.ok || response.redirected) return;
+            const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+            for (const selector of ['[data-funding-results]', '[data-funding-count]']) {
+                const fresh = page.querySelector(selector);
+                const current = document.querySelector(selector);
+                if (fresh && current && fresh.innerHTML !== current.innerHTML) {
+                    current.replaceChildren(...fresh.childNodes);
+                }
+            }
+        } catch {
+            // Retry on the next refresh without clearing the current search.
+        } finally {
+            updating = false;
+        }
+    }
+    setInterval(refreshListings, 15000);
+    document.addEventListener('visibilitychange', refreshListings);
+})();
+</script>
+@endpush

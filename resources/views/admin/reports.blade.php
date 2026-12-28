@@ -115,6 +115,14 @@
 
     </div>
 </div>
+<section class="mt-6 rounded-2xl border border-emerald-100 bg-white p-5">
+<h2 class="font-bold">Riwayat tawaran investasi</h2>
+@forelse($offerHistory as $entry)
+<p class="border-b py-2 text-sm">#{{ $entry->offer_id }} &middot; {{ $entry->created_at }} &middot; {{ $entry->nama_usaha }} &middot; {{ $entry->nama ?? 'Status awal saat migrasi' }} &middot; {{ \App\Models\InvestmentOffer::STATUSES[$entry->status_penawaran]['label'] ?? $entry->status_penawaran }} &middot; Rp {{ number_format($entry->jumlah_penawaran, 0, ',', '.') }} &middot; {{ $entry->skema_investasi }}
+@if($entry->expected_return !== null) &middot; Ekspektasi {{ $entry->expected_return }}% (tidak dijamin) @endif</p>
+@empty<p>Belum ada perubahan tawaran.</p>@endforelse
+{{ $offerHistory->links() }}
+</section>
 @endsection
 
 @push('scripts')

@@ -7,8 +7,8 @@ use App\Models\AdminTransactionFlag;
 use App\Models\Investment;
 use App\Models\Order;
 use App\Models\User;
-use App\Services\AdminNotificationService;
-use App\Services\AdminVerificationService;
+use App\Services\Admin\AdminConsoleService;
+use App\Services\Admin\AdminNotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -20,7 +20,7 @@ use Illuminate\View\View;
 
 class TransactionMonitoringController extends Controller
 {
-    public function __construct(private readonly AdminVerificationService $verificationService) {}
+    public function __construct(private readonly AdminConsoleService $consoleService) {}
 
     public function index(Request $request): View|JsonResponse
     {
@@ -100,7 +100,7 @@ class TransactionMonitoringController extends Controller
         );
 
         $stats = $this->computeSummaryStats();
-        $sidebarCounts = $this->verificationService->sidebarCounts();
+        $sidebarCounts = $this->consoleService->sidebarCounts();
 
         if ($request->expectsJson() || $request->boolean('partial')) {
             return response()->json([

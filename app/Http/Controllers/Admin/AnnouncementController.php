@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AdminAnnouncement;
 use App\Models\User;
 use App\Models\UserNotification;
-use App\Services\AdminVerificationService;
+use App\Services\Admin\AdminConsoleService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +17,7 @@ use Throwable;
 
 class AnnouncementController extends Controller
 {
-    public function __construct(private readonly AdminVerificationService $verificationService) {}
+    public function __construct(private readonly AdminConsoleService $consoleService) {}
 
     public function index(Request $request): View|JsonResponse
     {
@@ -30,7 +30,7 @@ class AnnouncementController extends Controller
             ->values()
             ->all();
 
-        $sidebarCounts = $this->verificationService->sidebarCounts();
+        $sidebarCounts = $this->consoleService->sidebarCounts();
 
         if ($request->expectsJson() || $request->boolean('partial')) {
             return response()->json([

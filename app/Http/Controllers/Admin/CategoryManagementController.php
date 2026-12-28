@@ -7,7 +7,7 @@ use App\Models\ProductCategory;
 use App\Models\UmkmProfile;
 use App\Models\User;
 use App\Models\VerificationLog;
-use App\Services\AdminVerificationService;
+use App\Services\Admin\AdminConsoleService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,7 +17,7 @@ use Illuminate\View\View;
 
 class CategoryManagementController extends Controller
 {
-    public function __construct(private readonly AdminVerificationService $verificationService) {}
+    public function __construct(private readonly AdminConsoleService $consoleService) {}
 
     public function index(Request $request): View|JsonResponse
     {
@@ -52,7 +52,7 @@ class CategoryManagementController extends Controller
 
         $categories = $query->paginate(12)->withQueryString();
         $stats = $this->computeStats();
-        $sidebarCounts = $this->verificationService->sidebarCounts();
+        $sidebarCounts = $this->consoleService->sidebarCounts();
         $umkmCountsByCategory = $this->umkmUsageMap();
 
         $formattedRows = collect($categories->items())
@@ -355,7 +355,7 @@ class CategoryManagementController extends Controller
             'status_label' => $category->status === 'nonaktif' ? 'Nonaktif' : 'Aktif',
             'usage_count' => $usageCount,
             'usage_label' => $usageLabel,
-            'updated_at_label' => $this->verificationService->formatDate($category->updated_at ?? $category->created_at),
+            'updated_at_label' => $this->consoleService->formatDate($category->updated_at ?? $category->created_at),
         ];
     }
 }

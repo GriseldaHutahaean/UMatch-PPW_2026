@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\UserNotification;
 use App\Models\VerificationLog;
-use App\Services\AdminVerificationService;
+use App\Services\Admin\AdminConsoleService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,7 +17,7 @@ use Illuminate\View\View;
 
 class UserManagementController extends Controller
 {
-    public function __construct(private readonly AdminVerificationService $verificationService) {}
+    public function __construct(private readonly AdminConsoleService $consoleService) {}
 
     public function index(Request $request): View|JsonResponse
     {
@@ -75,7 +75,7 @@ class UserManagementController extends Controller
 
         $users = $query->paginate(10)->withQueryString();
         $stats = $this->computeStats();
-        $sidebarCounts = $this->verificationService->sidebarCounts();
+        $sidebarCounts = $this->consoleService->sidebarCounts();
         $formattedRows = collect($users->items())->map(fn (User $user): array => $this->formatTableRow($user))->values()->all();
 
         if ($request->expectsJson() || $request->boolean('partial')) {
@@ -131,9 +131,9 @@ class UserManagementController extends Controller
             'status_raw' => $user->status_akun,
             'status' => $statusMeta,
             'catatan_status' => $user->catatan_status,
-            'status_updated_at_label' => $this->verificationService->formatDateTime($user->status_updated_at),
+            'status_updated_at_label' => $this->consoleService->formatDateTime($user->status_updated_at),
             'status_updated_by_name' => $user->statusUpdatedBy?->getAdminDisplayName(),
-            'joined_at_label' => $this->verificationService->formatDateTime($user->created_at),
+            'joined_at_label' => $this->consoleService->formatDateTime($user->created_at),
             'umkm_profile' => $user->umkmProfile ? [
                 'nama_usaha' => $user->umkmProfile->nama_usaha,
                 'kategori_usaha' => $user->umkmProfile->kategori_usaha,
@@ -152,7 +152,7 @@ class UserManagementController extends Controller
                 'new_status' => $this->statusMeta($log->new_status)['label'],
                 'admin_name' => $log->admin_name,
                 'reason' => $log->reason,
-                'decided_at_label' => $this->verificationService->formatDateTime($log->decided_at),
+                'decided_at_label' => $this->consoleService->formatDateTime($log->decided_at),
             ])->values()->all(),
         ]);
     }
@@ -250,7 +250,7 @@ class UserManagementController extends Controller
             'message' => "Status akun {$user->nama} berhasil diperbarui.",
             'status' => $this->statusMeta($result['user']->status_akun),
             'stats' => $this->computeStats(),
-            'sidebar_counts' => $this->verificationService->sidebarCounts(),
+            'sidebar_counts' => $this->consoleService->sidebarCounts(),
         ]);
     }
 
@@ -286,7 +286,7 @@ class UserManagementController extends Controller
             'email' => $user->email,
             'initials' => $this->userInitials($user->nama),
             'roles' => $this->resolveUserRoles($user),
-            'joined_at_label' => $this->verificationService->formatDate($user->created_at),
+            'joined_at_label' => $this->consoleService->formatDate($user->created_at),
             'status_raw' => $user->status_akun,
             'status' => $this->statusMeta($user->status_akun),
         ];

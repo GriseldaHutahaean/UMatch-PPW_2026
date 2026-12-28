@@ -6,22 +6,23 @@ use App\Http\Controllers\Controller;
 use App\Models\Investment;
 use App\Models\Order;
 use App\Models\User;
-use App\Services\AdminVerificationService;
+use App\Services\Admin\AdminConsoleService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PlatformReportController extends Controller
 {
-    public function __construct(private readonly AdminVerificationService $verificationService) {}
+    public function __construct(private readonly AdminConsoleService $consoleService) {}
 
     public function index(Request $request): View|JsonResponse
     {
         [$start, $end] = $this->resolvePeriod($request);
         $report = $this->buildReportData($start, $end);
-        $sidebarCounts = $this->verificationService->sidebarCounts();
+        $sidebarCounts = $this->consoleService->sidebarCounts();
 
         if ($request->expectsJson() || $request->boolean('partial')) {
             return response()->json([
@@ -36,6 +37,12 @@ class PlatformReportController extends Controller
 
         return view('admin.reports', [
             'admin' => $admin,
+            'offerHistory' => DB::table('investment_offer_history as history')
+                ->join('investment_offers as offers', 'offers.offer_id', '=', 'history.offer_id')
+                ->join('umkm_profiles as shops', 'shops.umkm_profile_id', '=', 'offers.umkm_profile_id')
+                ->leftJoin('users as actors', 'actors.user_id', '=', 'history.user_id')
+                ->select('history.*', 'shops.nama_usaha', 'actors.nama')
+                ->orderByDesc('history.id')->paginate(20, ['*'], 'riwayat')->withQueryString(),
             'sidebarCounts' => $sidebarCounts,
             'report' => $report,
             'filters' => [

@@ -159,18 +159,14 @@ const openFinanceModal=()=>{financeModal?.classList.remove('hidden');financeModa
             <h2 class="border-b border-slate-100 p-5 text-base font-extrabold">Penawaran Investasi Masuk</h2>
             @forelse($offers as $offer)
                 @php($investorName = $offer->investorProfile?->user?->nama ?? 'Investor')
-                @php($offerStatus = ['menunggu' => 'Menunggu', 'diterima' => 'Diterima', 'ditolak' => 'Ditolak'][$offer->status_penawaran] ?? ucfirst($offer->status_penawaran))
+                @php($offerStatus = \App\Models\InvestmentOffer::STATUSES[$offer->status_penawaran] ?? ['class' => '', 'label' => $offer->status_penawaran])
                 <article class="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center">
                     <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-50 font-bold text-emerald-700">{{ mb_strtoupper(mb_substr($investorName, 0, 1)) }}</span>
                     <div class="min-w-0 flex-1"><p class="text-sm font-bold">{{ $investorName }}</p><p class="text-[11px] text-slate-400">{{ $offer->tanggal_pengajuan?->format('d M Y, H:i') }} · {{ $offer->skema_investasi }}</p></div>
-                    <div class="text-left sm:text-right"><p class="text-sm font-extrabold">Rp {{ number_format((float) $offer->jumlah_penawaran, 0, ',', '.') }}</p><p class="text-[11px] text-slate-500">{{ $offerStatus }} · {{ $offer->investment ? 'Investasi tercatat' : 'Belum ada investasi' }}</p></div>
-                    @if($offer->status_penawaran === 'menunggu')
-                        <form method="POST" action="{{ route('umkm.investors.update', $offer) }}" class="flex gap-2">
-                            @csrf
-                            @method('PATCH')
-                            <button name="status_penawaran" value="diterima" class="rounded-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-800">Terima</button>
-                            <button name="status_penawaran" value="ditolak" class="rounded-xl border border-rose-200 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50">Tolak</button>
-                        </form>
+                    <div class="text-left sm:text-right"><p class="text-sm font-extrabold">Rp {{ number_format((float) $offer->jumlah_penawaran, 0, ',', '.') }}</p><p class="text-[11px] text-slate-500"><span class="rounded-full px-2 py-1 {{ $offerStatus['class'] }}">{{ $offerStatus['label'] }}</span> · {{ $offer->investment ? 'Investasi tercatat' : 'Belum ada investasi' }}</p></div>
+                    @if ($offer->expected_return !== null)<p>Ekspektasi return: {{ $offer->expected_return }}% (tidak dijamin)</p>@endif
+                    @if(in_array($offer->status_penawaran, ['menunggu','negosiasi']) && $offer->proposed_by !== 'umkm')
+                        <x-offer-response :capacity="$capacity" :offer="$offer" :action="route('umkm.investors.update', $offer)" />
                     @endif
                 </article>
             @empty

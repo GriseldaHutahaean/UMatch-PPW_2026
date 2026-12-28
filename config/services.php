@@ -1,5 +1,10 @@
 <?php
 
+$googleRedirect = env('GOOGLE_REDIRECT_URI');
+if (blank($googleRedirect) || $googleRedirect === '${APP_URL}/auth/google/callback') {
+    $googleRedirect = rtrim((string) env('APP_URL', 'http://localhost'), '/').'/auth/google/callback';
+}
+
 return [
 
     /*
@@ -47,7 +52,7 @@ return [
         'guzzle' => ['connect_timeout' => 5, 'timeout' => 10],
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
-        'redirect' => env('GOOGLE_REDIRECT_URI'),
+        'redirect' => $googleRedirect,
     ],
 
 ];

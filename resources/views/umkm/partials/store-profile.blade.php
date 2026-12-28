@@ -162,3 +162,13 @@ document.querySelectorAll('[data-image-limit]').forEach(input => {
 @if(session('success') || $errors->any())
 <script>document.addEventListener('DOMContentLoaded',()=>showToast(@js(session('success') ?: $errors->first())))</script>
 @endif
+
+<form method="POST" action="{{ route('umkm.store.funding') }}" class="store-fields space-y-3 rounded-2xl border border-emerald-100 bg-white/95 p-5">
+    @csrf @method('PATCH')
+    <h2 class="font-bold">Status Pendanaan</h2>
+    <input type="hidden" name="terima_investasi" value="0">
+    <label><input type="checkbox" name="terima_investasi" value="1" @checked($profile->terima_investasi)> Terima tawaran baru</label>
+    <label>Target pendanaan total (Rp)<input type="number" name="target_pendanaan" min="1000000" value="{{ old('target_pendanaan', $profile->target_pendanaan) }}"></label>
+    @error('target_pendanaan')<p class="text-red-700">{{ $message }}</p>@enderror
+    <button class="rounded-xl bg-emerald-700 px-4 py-2 text-white">Simpan pendanaan</button>
+</form>

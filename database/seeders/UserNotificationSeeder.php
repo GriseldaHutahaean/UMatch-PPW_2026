@@ -25,7 +25,7 @@ class UserNotificationSeeder extends Seeder
         foreach ($investors as $investor) {
             UserNotification::query()->firstOrCreate(
                 ['user_id' => $investor->user_id, 'judul' => 'Selamat datang di UMatch'],
-                ['jenis' => 'info', 'isi' => 'Jelajahi UMKM terverifikasi dan kirim tawaran investasi pertamamu.', 'status_baca' => false, 'waktu' => now()],
+                ['jenis' => 'info', 'isi' => 'Jelajahi UMKM yang membuka pendanaan dan kirim tawaran investasi pertamamu.', 'status_baca' => false, 'waktu' => now()],
             );
         }
     }

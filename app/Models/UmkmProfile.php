@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
 
 class UmkmProfile extends Model
 {
@@ -22,6 +23,7 @@ class UmkmProfile extends Model
         'kontak_usaha',
         'status_verifikasi',
         'terima_investasi',
+        'target_pendanaan',
         'submitted_at',
         'reviewed_at',
         'reviewed_by',
@@ -57,12 +59,32 @@ class UmkmProfile extends Model
         return ! empty($hours['aktif']) && $local->format('H:i') >= $hours['buka'] && $local->format('H:i') < $hours['tutup'];
     }
 
-    /**
-     * Usaha yang sudah lolos verifikasi admin dan boleh tampil ke investor.
-     */
-    public function isVerified(): bool
+    public function acceptedOffers(): HasMany
     {
-        return in_array(mb_strtolower((string) $this->status_verifikasi), ['verified', 'disetujui'], true);
+        return $this->investmentOffers()->where('status_penawaran', 'diterima');
+    }
+
+    /** @return array{amount: int, equity: float} */
+    public function fundingCapacity(): array
+    {
+        $accepted = $this->acceptedOffers;
+        $equity = $accepted->sum(function (InvestmentOffer $offer): float {
+            return preg_match('/([0-9]+(?:[.,][0-9]+)?)\s*%/u', $offer->skema_investasi, $matches)
+                ? (float) str_replace(',', '.', $matches[1]) : 49;
+        });
+
+        return ['amount' => max(0, (int) $this->target_pendanaan - (int) ceil($accepted->sum('jumlah_penawaran'))), 'equity' => max(0, 49 - $equity)];
+    }
+
+    public function validateTerms(int $amount, float $equity): void
+    {
+        $capacity = $this->fundingCapacity();
+        if ($amount < 1000000 || $amount > $capacity['amount']) {
+            throw ValidationException::withMessages(['jumlah_penawaran' => 'Nominal harus minimal Rp1.000.000 dan tidak melebihi sisa kebutuhan pendanaan.']);
+        }
+        if ($equity <= 0 || $equity > $capacity['equity']) {
+            throw ValidationException::withMessages(['persentase_ekuitas' => 'Total ekuitas investor tidak boleh melebihi 49%.']);
+        }
     }
 
     public function user(): BelongsTo

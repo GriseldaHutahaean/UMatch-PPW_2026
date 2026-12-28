@@ -40,10 +40,11 @@
 
     <section id="tawaran" class="{{ $cardClass }}" aria-label="Kirim tawaran investasi">
         <p class="text-xs font-bold uppercase tracking-[.16em] text-emerald-700">Tawaran investasi</p>
+        @error('expected_return')<p role="alert" class="text-red-700">{{ $message }}</p>@enderror
         <h2 class="mt-1 text-xl font-extrabold">Ajukan tawaran ke {{ $umkm->nama_usaha }}</h2>
 
         @if (! $investorProfile)
-            <p class="mt-3 rounded-xl bg-gray-50 p-4 text-sm text-gray-600">Profil investor belum tersedia, jadi kamu belum bisa mengirim tawaran.</p>
+            <p class="mt-3 rounded-xl bg-gray-50 p-4 text-sm text-gray-600">Profil investor belum tersedia.</p>
         @elseif (! $umkm->terima_investasi)
             <p class="mt-3 rounded-xl bg-gray-50 p-4 text-sm text-gray-600">UMKM ini sedang tidak membuka pendanaan, jadi belum bisa menerima tawaran baru.</p>
         @elseif ($pendingOffer)
@@ -51,21 +52,24 @@
                 <p class="text-sm text-emerald-800">Tawaranmu sebesar <strong>{{ $rupiah((float) $pendingOffer->jumlah_penawaran) }}</strong> untuk <strong>{{ $pendingOffer->skema_investasi }}</strong> masih menunggu tanggapan UMKM.</p>
                 <a href="{{ route('investor.offers') }}" class="inline-flex shrink-0 items-center justify-center rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-800">Lihat Tawaran Saya</a>
             </div>
+        @elseif ($capacity['amount'] < 1000000 || $capacity['equity'] < 1)
+            <p>Sisa kapasitas pendanaan belum mencukupi.</p>
         @else
             <form method="POST" action="{{ route('investor.umkms.offers.store', $umkm) }}" class="mt-4 space-y-4">
                 @csrf
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div>
                         <label for="jumlah_penawaran" class="text-sm font-semibold text-gray-700">Jumlah tawaran (Rp)</label>
-                        <input id="jumlah_penawaran" name="jumlah_penawaran" type="number" inputmode="numeric" min="{{ \App\Http\Requests\StoreInvestmentOfferRequest::MIN_AMOUNT }}" step="1" value="{{ old('jumlah_penawaran') }}" required placeholder="Contoh: 50000000" class="mt-1.5 w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 @error('jumlah_penawaran') border-red-300 @enderror">
+                        <input id="jumlah_penawaran" name="jumlah_penawaran" type="number" inputmode="numeric" min="{{ \App\Http\Requests\Investor\StoreInvestmentOfferRequest::MIN_AMOUNT }}" max="{{ $capacity['amount'] }}" step="1" value="{{ old('jumlah_penawaran') }}" required placeholder="Contoh: 50000000" class="mt-1.5 w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 @error('jumlah_penawaran') border-red-300 @enderror">
                         @error('jumlah_penawaran')<p class="mt-1.5 text-xs font-semibold text-red-600">{{ $message }}</p>@enderror
                     </div>
                     <div>
                         <label for="persentase_ekuitas" class="text-sm font-semibold text-gray-700">Ekuitas yang diminta (%)</label>
-                        <input id="persentase_ekuitas" name="persentase_ekuitas" type="number" inputmode="numeric" min="1" max="99" step="1" value="{{ old('persentase_ekuitas') }}" required placeholder="Contoh: 15" class="mt-1.5 w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 @error('persentase_ekuitas') border-red-300 @enderror">
+                        <input id="persentase_ekuitas" name="persentase_ekuitas" type="number" inputmode="numeric" min="1" max="{{ floor($capacity['equity']) }}" step="1" value="{{ old('persentase_ekuitas') }}" required placeholder="Contoh: 15" class="mt-1.5 w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 @error('persentase_ekuitas') border-red-300 @enderror">
                         @error('persentase_ekuitas')<p class="mt-1.5 text-xs font-semibold text-red-600">{{ $message }}</p>@enderror
                     </div>
                 </div>
+                <label class="block text-sm">Return yang diharapkan (%) &mdash; bukan keuntungan yang dijamin<input class="block rounded-xl border p-2" name="expected_return" type="number" min="0" max="999999.99" step=".01" value="{{ old('expected_return') }}"></label>
                 <p class="text-xs leading-5 text-gray-500">Tawaran akan dikirim ke UMKM untuk ditinjau. Setelah UMKM menerima, kamu bisa melanjutkan ke pembayaran dari halaman Tawaran Saya. Pastikan kamu sudah mempelajari keuangan dan stok usaha di bawah.</p>
                 <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-800"><x-icon name="send" size="17" /> Kirim Tawaran</button>
             </form>
@@ -173,3 +177,35 @@
     </section>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+(() => {
+    const amount = document.querySelector('#jumlah_penawaran');
+    const equity = document.querySelector('#persentase_ekuitas');
+    let updating = false;
+    async function refreshFunding() {
+        if (document.hidden || updating) return;
+        updating = true;
+        try {
+            const response = await fetch(@js(route('investor.umkms.show', $umkm)), {
+                headers: { Accept: 'application/json' }, cache: 'no-store'
+            });
+            if (response.status === 404) {
+                location.replace(@js(route('investor.explore')));
+            } else if (response.ok && amount && equity) {
+                const capacity = await response.json();
+                amount.max = capacity.amount;
+                equity.max = Math.floor(capacity.equity);
+            }
+        } catch {
+            // Keep the form intact; submitting always rechecks capacity on the server.
+        } finally {
+            updating = false;
+        }
+    }
+    setInterval(refreshFunding, 15000);
+    document.addEventListener('visibilitychange', refreshFunding);
+})();
+</script>
+@endpush

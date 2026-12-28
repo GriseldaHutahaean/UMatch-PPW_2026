@@ -42,7 +42,7 @@ class FaqSeeder extends Seeder
         return [
             ['Akun', null, 'Apakah satu akun bisa memiliki lebih dari satu peran?', 'Bisa. Satu akun dapat menjadi Customer, UMKM, dan Investor. Kamu dapat berpindah peran melalui Role Switcher tanpa login ulang.'],
             ['Akun', null, 'Bagaimana jika akun saya terkunci dan email tidak bisa diakses?', 'Hubungi kontak resmi UMatch di halaman Pusat Bantuan. Admin akan memeriksa riwayat login dan identitasmu sebelum membuka kunci akun atau mengganti email terdaftar.'],
-            ['Investasi', 'investor', 'Apa syarat mengirim tawaran investasi?', 'UMKM tujuan harus terverifikasi, sedang membuka ketersediaan pendanaan, dan kamu belum punya tawaran yang masih menunggu tanggapan UMKM tersebut.'],
+            ['Investasi', 'investor', 'Apa syarat mengirim tawaran investasi?', 'UMKM tujuan harus membuka pendanaan dan kamu belum memiliki tawaran yang menunggu atau sedang dinegosiasikan dengan UMKM tersebut.'],
             ['Investasi', 'investor', 'Apa arti status pada tawaran investasi?', 'Menunggu berarti UMKM belum memberi keputusan. Diterima berarti UMKM menyetujui tawaran. Ditolak berarti UMKM tidak menerima tawaran.'],
             ['Investasi', 'investor', 'Apa yang terjadi setelah tawaran diterima?', 'Investor mengonfirmasi dan membayar investasi. Setelah itu investasi dicatat dan portofolio investor diperbarui.'],
             ['Investasi', 'investor', 'Apakah pembayaran investasi menggunakan uang sungguhan?', 'Tidak. Pembayaran memakai Midtrans Sandbox, yaitu lingkungan uji coba tanpa rekening nyata dan tanpa pencairan dana sungguhan. UMatch adalah prototipe akademik dan tidak memproses transaksi keuangan nyata. Investasi baru tercatat di portofolio setelah pembayaran berhasil.'],

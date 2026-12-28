@@ -10,7 +10,7 @@ use App\Models\UmkmProfile;
 use App\Models\User;
 use App\Models\UserNotification;
 use App\Models\VerificationLog;
-use App\Services\AdminVerificationService;
+use App\Services\Admin\AdminConsoleService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,7 +22,7 @@ use Illuminate\View\View;
 
 class ContentModerationController extends Controller
 {
-    public function __construct(private readonly AdminVerificationService $verificationService) {}
+    public function __construct(private readonly AdminConsoleService $consoleService) {}
 
     public function index(Request $request): View|JsonResponse
     {
@@ -46,7 +46,7 @@ class ContentModerationController extends Controller
         $sort = $validated['sort'] ?? 'latest';
 
         $stats = $this->computeStats();
-        $sidebarCounts = $this->verificationService->sidebarCounts();
+        $sidebarCounts = $this->consoleService->sidebarCounts();
 
         $payload = match ($tab) {
             'products' => $this->buildProductsTab($request, $search, $validated['category_id'] ?? null, $validated['umkm_id'] ?? null, $status, $sort),
@@ -117,8 +117,8 @@ class ContentModerationController extends Controller
                 'umkm_name' => $item->umkmProfile?->nama_usaha ?? '—',
                 'owner_name' => $item->umkmProfile?->user?->nama ?? '—',
                 'owner_email' => $item->umkmProfile?->user?->email ?? '—',
-                'created_at_label' => $this->verificationService->formatDateTime($item->created_at),
-                'published_at_label' => $this->verificationService->formatDateTime($item->moderated_at ?? $item->created_at),
+                'created_at_label' => $this->consoleService->formatDateTime($item->created_at),
+                'published_at_label' => $this->consoleService->formatDateTime($item->moderated_at ?? $item->created_at),
                 'status_raw' => $item->trashed() ? 'dihapus' : $item->status_moderasi,
                 'status' => $statusMeta,
                 'is_deleted' => $item->trashed(),
@@ -147,8 +147,8 @@ class ContentModerationController extends Controller
             'umkm_name' => $post->umkmProfile?->nama_usaha ?? '—',
             'owner_name' => $post->umkmProfile?->user?->nama ?? '—',
             'owner_email' => $post->umkmProfile?->user?->email ?? '—',
-            'created_at_label' => $this->verificationService->formatDateTime($post->created_at ?? $post->tanggal_publish),
-            'published_at_label' => $this->verificationService->formatDateTime($post->tanggal_publish),
+            'created_at_label' => $this->consoleService->formatDateTime($post->created_at ?? $post->tanggal_publish),
+            'published_at_label' => $this->consoleService->formatDateTime($post->tanggal_publish),
             'status_raw' => $post->trashed() ? 'dihapus' : $post->status_moderasi,
             'status' => $statusMeta,
             'is_deleted' => $post->trashed(),
@@ -227,7 +227,7 @@ class ContentModerationController extends Controller
             };
 
             if ($targetUserId > 0) {
-                $this->verificationService->recordDecisionAudit(
+                $this->consoleService->recordDecisionAudit(
                     verifiableType: $type,
                     verifiableId: (int) $locked->getKey(),
                     targetUserId: $targetUserId,
@@ -257,7 +257,7 @@ class ContentModerationController extends Controller
             'message' => "Tindakan moderasi untuk \"{$result['title']}\" berhasil disimpan.",
             'status' => $result['status'],
             'stats' => $this->computeStats(),
-            'sidebar_counts' => $this->verificationService->sidebarCounts(),
+            'sidebar_counts' => $this->consoleService->sidebarCounts(),
         ]);
     }
 
@@ -391,7 +391,7 @@ class ContentModerationController extends Controller
                 'category_name' => $p->category?->nama_kategori ?? '—',
                 'price_formatted' => 'Rp '.number_format((float) $p->harga, 0, ',', '.'),
                 'image_url' => $this->resolveMediaUrl($p->foto),
-                'published_at_label' => $this->verificationService->formatDate($p->moderated_at ?? $p->created_at),
+                'published_at_label' => $this->consoleService->formatDate($p->moderated_at ?? $p->created_at),
                 'status' => $this->statusMeta($p->status_moderasi),
             ])->values()->all(),
             'pagination' => [
@@ -440,7 +440,7 @@ class ContentModerationController extends Controller
                 'caption' => str($post->caption)->limit(90)->toString(),
                 'umkm_name' => $post->umkmProfile?->nama_usaha ?? '—',
                 'image_url' => $this->resolveMediaUrl($post->media),
-                'published_at_label' => $this->verificationService->formatDate($post->tanggal_publish),
+                'published_at_label' => $this->consoleService->formatDate($post->tanggal_publish),
                 'status' => $this->statusMeta($post->status_moderasi),
             ])->values()->all(),
             'pagination' => [
@@ -476,7 +476,7 @@ class ContentModerationController extends Controller
                     'umkm_name' => $p->umkmProfile?->nama_usaha ?? '—',
                     'category' => $p->category?->nama_kategori ?? '—',
                     'image_url' => $this->resolveMediaUrl($p->foto),
-                    'submitted_at_label' => $this->verificationService->formatDateTime($p->created_at),
+                    'submitted_at_label' => $this->consoleService->formatDateTime($p->created_at),
                     'status' => $this->statusMeta($p->status_moderasi),
                 ]);
             $items = $items->concat($products);
@@ -498,7 +498,7 @@ class ContentModerationController extends Controller
                     'umkm_name' => $post->umkmProfile?->nama_usaha ?? '—',
                     'category' => 'Promotional Post',
                     'image_url' => $this->resolveMediaUrl($post->media),
-                    'submitted_at_label' => $this->verificationService->formatDateTime($post->tanggal_publish),
+                    'submitted_at_label' => $this->consoleService->formatDateTime($post->tanggal_publish),
                     'status' => $this->statusMeta($post->status_moderasi),
                 ]);
             $items = $items->concat($posts);
@@ -580,7 +580,7 @@ class ContentModerationController extends Controller
                 'isi' => $n->isi,
                 'umkm_name' => $n->user?->umkmProfile?->nama_usaha ?? $n->user?->nama ?? '—',
                 'status_baca' => $n->status_baca ? 'Dibaca' : 'Belum Dibaca',
-                'waktu_label' => $this->verificationService->formatDateTime($n->waktu),
+                'waktu_label' => $this->consoleService->formatDateTime($n->waktu),
             ])->values()->all(),
             'pagination' => [
                 'current_page' => $notifications->currentPage(),
@@ -651,7 +651,7 @@ class ContentModerationController extends Controller
             'action_badge_class' => $actionMeta['badgeClass'],
             'admin_name' => $log->admin_name,
             'reason' => $log->reason,
-            'decided_at_label' => $this->verificationService->formatDateTime($log->decided_at),
+            'decided_at_label' => $this->consoleService->formatDateTime($log->decided_at),
         ];
     }
 

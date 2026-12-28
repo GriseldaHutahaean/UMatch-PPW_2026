@@ -11,15 +11,15 @@ class InvestmentOfferSeeder extends Seeder
 {
     /**
      * Data contoh tawaran untuk pengembangan lokal. Setiap investor mendapat satu
-     * tawaran ke maksimal tiga UMKM terverifikasi. Aman dijalankan berulang.
+     * tawaran ke maksimal tiga UMKM yang membuka pendanaan. Aman dijalankan berulang.
      */
     public function run(): void
     {
         $investors = InvestorProfile::query()->get();
-        $umkms = UmkmProfile::query()->where('status_verifikasi', 'verified')->limit(3)->get();
+        $umkms = UmkmProfile::query()->where('terima_investasi', true)->limit(3)->get();
 
         if ($investors->isEmpty() || $umkms->isEmpty()) {
-            $this->command?->warn('Butuh minimal satu profil investor dan satu UMKM berstatus verified.');
+            $this->command?->warn('Butuh minimal satu profil investor dan satu UMKM yang membuka pendanaan.');
 
             return;
         }

@@ -103,7 +103,8 @@ class AdminNotificationController extends Controller
             default => 'Sistem',
         };
 
-        $targetUrl = $n->target_url ?: $this->inferTargetUrl($n->jenis);
+        $targetUrl = in_array($n->jenis, ['kyc', 'umkm_kyb'], true)
+            ? null : ($n->target_url ?: $this->inferTargetUrl($n->jenis));
         $dt = $n->waktu ? Carbon::parse($n->waktu)->timezone('Asia/Jakarta') : now('Asia/Jakarta');
 
         return [

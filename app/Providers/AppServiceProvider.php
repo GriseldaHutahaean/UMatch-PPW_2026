@@ -32,12 +32,8 @@ class AppServiceProvider extends ServiceProvider
             $user = auth()->user();
             $profile = $user?->customerProfile;
 
-            if (! array_key_exists('cartCount', $view->getData())) {
-                $view->with('cartCount', $profile?->cart?->items()->sum('jumlah') ?? 0);
-            }
-            if (! array_key_exists('unreadNotifications', $view->getData())) {
-                $view->with('unreadNotifications', $user?->customerNotifications()->where('status_baca', false)->count() ?? 0);
-            }
+            $view->with('cartCount', $profile?->cart?->items()->sum('jumlah') ?? 0);
+            $view->with('unreadNotifications', $user?->customerNotifications()->where('status_baca', false)->count() ?? 0);
         });
 
         View::composer(['layouts.investor', 'investor.notifications'], function (ViewContract $view): void {
