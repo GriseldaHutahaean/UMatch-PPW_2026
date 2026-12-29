@@ -30,4 +30,9 @@ Route::middleware('role:investor')->prefix('investor')->name('investor.')->group
     Route::patch('/notifications/{notification}/read', [InvestorNotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::get('/profile', [InvestorProfileController::class, 'edit'])->name('profile');
     Route::put('/profile', [InvestorProfileController::class, 'update'])->name('profile.update');
+    Route::patch('/profile/investment', [InvestorProfileController::class, 'updateInvestment'])->name('profile.investment');
+    Route::put('/profile/password', [InvestorProfileController::class, 'updatePassword'])->middleware('throttle:6,1')->name('profile.password');
+    Route::get('/profile/photo', [InvestorProfileController::class, 'photo'])->name('profile.photo');
+    Route::post('/profile/photo', [InvestorProfileController::class, 'updatePhoto'])->name('profile.photo.update');
+    Route::delete('/profile/photo', [InvestorProfileController::class, 'destroyPhoto'])->name('profile.photo.destroy');
 });

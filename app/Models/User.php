@@ -98,6 +98,30 @@ class User extends Authenticatable
     }
 
     /**
+     * URL foto profil akun untuk halaman Investor. Foto Google dipakai langsung;
+     * foto unggahan dilayani lewat rute investor.profile.photo sehingga tidak
+     * bergantung pada symlink public/storage. Null berarti tampilkan inisial.
+     */
+    public function investorPhotoUrl(): ?string
+    {
+        $path = (string) $this->foto_profil;
+
+        if ($path === '' || in_array($this->foto_profil_source, ['default', 'none'], true)) {
+            return null;
+        }
+
+        if (str_starts_with($path, 'https://') || str_starts_with($path, 'http://')) {
+            return $path;
+        }
+
+        if ($this->foto_profil_source === 'uploaded' && str_starts_with($path, 'investor-avatars/')) {
+            return route('investor.profile.photo', ['v' => substr(md5($path), 0, 8)]);
+        }
+
+        return null;
+    }
+
+    /**
      * Return up to two uppercase initials for the administrator's avatar.
      */
     public function getAdminInitials(): string

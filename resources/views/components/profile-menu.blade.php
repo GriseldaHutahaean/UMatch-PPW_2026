@@ -15,6 +15,8 @@
         <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-emerald-700 text-sm font-extrabold text-white">
             @if ($role === 'umkm' && $profileUser?->umkmProfile)
                 <x-store-logo :store="$profileUser->umkmProfile" class="size-full"/>
+            @elseif ($role === 'investor')
+                <span class="relative grid size-full place-items-center">{{ mb_strtoupper(mb_substr($profileUser?->nama ?? 'U', 0, 1)) }}@if ($investorPhoto = $profileUser?->investorPhotoUrl())<img src="{{ $investorPhoto }}" alt="Foto profil {{ $profileUser->nama }}" class="absolute inset-0 size-full object-cover" referrerpolicy="no-referrer" onerror="this.hidden=true">@endif</span>
             @elseif ($profileUser?->foto_profil)
                 <img src="{{ asset('storage/'.$profileUser->foto_profil) }}" alt="Foto profil {{ $profileUser->nama }}" class="h-full w-full object-cover">
             @else
