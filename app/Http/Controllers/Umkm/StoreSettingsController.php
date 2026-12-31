@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Umkm;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Umkm\UpdateStoreSettingsRequest;
+use App\Models\UmkmDocument;
+use App\Services\Admin\AdminNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -108,5 +110,47 @@ class StoreSettingsController extends Controller
         });
 
         return redirect()->route('umkm.store', ['tab' => $section])->with('success', 'Perubahan toko berhasil disimpan.');
+    }
+
+    public function resubmitVerification(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'jenis_dokumen' => ['required', 'string', 'max:100'],
+            'dokumen_usaha' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+        ]);
+
+        $user = $request->user();
+        $profile = $user->umkmProfile()->firstOrFail();
+
+        abort_unless(in_array(strtolower((string) $profile->status_verifikasi), ['revision_required', 'perlu_perbaikan'], true), 403);
+
+        $path = $validated['dokumen_usaha']->store("documents/umkm/{$user->getKey()}", 'local');
+        abort_unless(is_string($path), 503, 'Dokumen usaha gagal disimpan.');
+
+        DB::transaction(function () use ($profile, $validated, $path, $user): void {
+            UmkmDocument::query()->create([
+                'umkm_profile_id' => $profile->getKey(),
+                'jenis_dokumen' => $validated['jenis_dokumen'],
+                'file_dokumen' => $path,
+                'tanggal_unggah' => now(),
+            ]);
+
+            $profile->forceFill([
+                'status_verifikasi' => 'pending',
+                'submitted_at' => now(),
+                'catatan_verifikasi' => null,
+            ])->save();
+
+            app(AdminNotificationService::class)->notifyAdmins(
+                jenis: 'umkm_kyb',
+                judul: 'Pengajuan ulang verifikasi UMKM',
+                isi: "{$profile->nama_usaha} ({$user->nama}) mengirimkan perbaikan dokumen verifikasi.",
+                senderRole: 'umkm',
+                targetUrl: route('admin.umkm-verification'),
+                dedupeKey: 'umkm_kyb_resubmit:'.$profile->getKey(),
+            );
+        });
+
+        return back()->with('success', 'Dokumen perbaikan berhasil dikirim ulang untuk diverifikasi Admin.');
     }
 }

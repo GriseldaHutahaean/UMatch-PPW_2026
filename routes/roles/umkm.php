@@ -40,5 +40,6 @@ Route::middleware('role:umkm')->prefix('umkm')->name('umkm.')->group(function ()
     Route::put('/store/settings/{section}', [StoreSettingsController::class, 'update'])->name('store.settings');
     Route::patch('/store/funding', [StoreSettingsController::class, 'funding'])->name('store.funding');
     Route::get('/store/preview', [CustomerStoreController::class, 'preview'])->name('store.preview');
+    Route::post('/store/verification/resubmit', [StoreSettingsController::class, 'resubmitVerification'])->name('store.verification.resubmit');
     Route::put('/store', [UmkmDashboardController::class, 'updateStore'])->name('store.update');
 });

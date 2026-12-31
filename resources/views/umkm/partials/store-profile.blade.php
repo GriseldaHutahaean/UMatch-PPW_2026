@@ -21,6 +21,32 @@
         <p class="text-sm">{{ $activeProducts }} produk aktif · {{ $sold }} terjual<br>Rating: belum ada · 0 ulasan</p>
     </div>
 </section>
+@php
+    $verifStatus = strtolower((string) $profile->status_verifikasi);
+    $verifMeta = match ($verifStatus) {
+        'verified', 'terverifikasi', 'approved', 'disetujui' => ['Approved (Terverifikasi)', 'border-emerald-200 bg-emerald-50 text-emerald-800'],
+        'rejected', 'ditolak' => ['Rejected (Ditolak)', 'border-rose-200 bg-rose-50 text-rose-800'],
+        'revision_required', 'perlu_perbaikan' => ['Revision Required (Perlu Perbaikan)', 'border-amber-200 bg-amber-50 text-amber-800'],
+        'under_review', 'sedang_ditinjau' => ['Under Review (Sedang Ditinjau)', 'border-blue-200 bg-blue-50 text-blue-800'],
+        default => ['Pending (Menunggu Verifikasi)', 'border-slate-200 bg-slate-50 text-slate-700'],
+    };
+@endphp
+<section class="rounded-2xl border p-4 {{ $verifMeta[1] }}">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="text-sm font-bold">Status Verifikasi Bisnis: {{ $verifMeta[0] }}</p>
+    </div>
+    @if (filled($profile->catatan_verifikasi))
+        <p class="mt-1.5 text-sm">Catatan Admin: {{ $profile->catatan_verifikasi }}</p>
+    @endif
+    @if (in_array($verifStatus, ['revision_required', 'perlu_perbaikan'], true))
+        <form method="POST" action="{{ route('umkm.store.verification.resubmit') }}" enctype="multipart/form-data" class="mt-3 flex flex-col gap-3 border-t border-amber-200/70 pt-3 sm:flex-row sm:items-end">
+            @csrf
+            <label class="flex-1 text-xs font-semibold">Jenis Dokumen<input type="text" name="jenis_dokumen" required value="NIB / Dokumen Legalitas" class="mt-1 w-full rounded-xl border border-amber-200 bg-white px-3 py-2 text-sm text-slate-900"></label>
+            <label class="flex-1 text-xs font-semibold">Unggah Dokumen Perbaikan (PDF/JPG/PNG)<input type="file" name="dokumen_usaha" accept=".pdf,.jpg,.jpeg,.png" required class="mt-1 w-full rounded-xl border border-amber-200 bg-white px-3 py-1.5 text-xs text-slate-900"></label>
+            <button type="submit" class="rounded-xl bg-amber-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-amber-700">Kirim Ulang Verifikasi</button>
+        </form>
+    @endif
+</section>
 <nav class="flex flex-wrap gap-2" aria-label="Pengaturan toko">@foreach ($tabs as $key=>$label)
 <a href="{{ route('umkm.store',['tab'=>$key]) }}" @if($key===$tab) aria-current="page" @endif class="rounded-xl px-4 py-2 text-sm font-bold {{ $key===$tab?'bg-emerald-700 text-white':'bg-white text-slate-700' }}">{{ $label }}</a>@endforeach</nav>
 <form id="store-form" method="POST" action="{{ route('umkm.store.settings',$tab) }}" enctype="multipart/form-data" class="store-fields rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm" onsubmit="if(this.dataset.confirm && !confirm(this.dataset.confirm))return false;const btn=this.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Menyimpan…'" @if($tab==='pembayaran') data-confirm="Simpan perubahan {{ $tabs[$tab] }}?" @endif>
