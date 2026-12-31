@@ -18,12 +18,18 @@
 
         body#adm-dash-body aside.adm-sidebar {
             background-color: #0b2427 !important;
-            background-image: none !important;
-            border-color: rgba(255, 255, 255, 0.08) !important;
+            background-image: linear-gradient(180deg, #0b2427 0%, #091d20 100%) !important;
+            border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
             border-top: 0 !important;
             top: 0 !important;
             bottom: 0 !important;
             color: #ffffff !important;
+            box-shadow: 4px 0 24px rgba(11, 36, 39, 0.12);
+        }
+
+        body#adm-dash-body .adm-nav-link {
+            cursor: pointer;
+            transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
         }
 
         body#adm-dash-body header.adm-topbar {
@@ -36,6 +42,7 @@
         body#adm-dash-body .adm-nav-active {
             background-color: #009e91 !important;
             color: #ffffff !important;
+            box-shadow: 0 4px 12px rgba(0, 158, 145, 0.28);
         }
 
         body#adm-dash-body .adm-nav-badge {
@@ -63,24 +70,24 @@
         </div>
 
         {{-- Navigation --}}
-        <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-5 text-xs font-semibold">
-            <p class="px-3 pb-1 pt-3 text-[9px] font-bold uppercase tracking-widest text-slate-400">Workspace</p>
-            <a href="{{ route('admin.dashboard') }}" class="adm-nav-active flex items-center gap-3 rounded-lg px-3 py-2.5 text-white">
+        <nav class="flex-1 space-y-1 overflow-y-auto px-3.5 py-5 text-[12.5px] font-semibold">
+            <p class="px-3 pb-1.5 pt-2 text-[9.5px] font-bold uppercase tracking-widest text-slate-400/90">Workspace</p>
+            <a href="{{ route('admin.dashboard') }}" class="adm-nav-link adm-nav-active flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-white">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg>
                 Dashboard
             </a>
 
 
-            <p class="px-3 pb-1 pt-4 text-[9px] font-bold uppercase tracking-widest text-slate-400">Verifikasi</p>
+            <p class="px-3 pb-1.5 pt-5 text-[9.5px] font-bold uppercase tracking-widest text-slate-400/90">Verifikasi</p>
             @foreach ([
                 ['label' => 'Verifikasi UMKM',   'icon' => 'store', 'route' => route('admin.umkm-verification'), 'metric' => 'pending_umkm_kyb_formatted', 'count' => $metrics['pending_umkm_kyb'], 'formatted' => $metrics['pending_umkm_kyb_formatted']],
                 ['label' => 'Manajemen Pengguna','icon' => 'user',  'route' => route('admin.users'),             'metric' => null, 'count' => null, 'formatted' => null],
                 ['label' => 'Manajemen Kategori','icon' => 'tag',   'route' => route('admin.categories'),        'metric' => null, 'count' => null, 'formatted' => null],
             ] as $item)
                 @if ($item['route'] !== null)
-                    <a href="{{ $item['route'] }}" class="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-slate-300 transition hover:bg-white/10 hover:text-white">
+                    <a href="{{ $item['route'] }}" class="adm-nav-link flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-slate-300 hover:bg-white/10 hover:text-white">
                 @else
-                    <button type="button" class="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-slate-300 transition hover:bg-white/10 hover:text-white">
+                    <button type="button" class="adm-nav-link flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-slate-300 hover:bg-white/10 hover:text-white">
                 @endif
                     <span class="flex items-center gap-3">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -110,7 +117,7 @@
                 @endif
             @endforeach
 
-            <p class="px-3 pb-1 pt-4 text-[9px] font-bold uppercase tracking-widest text-slate-400">Platform</p>
+            <p class="px-3 pb-1.5 pt-5 text-[9.5px] font-bold uppercase tracking-widest text-slate-400/90">Platform</p>
             @foreach ([
                 ['label' => 'Moderasi Konten',       'route' => route('admin.content-moderation'), 'metric' => 'pending_content_moderation_formatted', 'count' => $metrics['pending_content_moderation'], 'formatted' => $metrics['pending_content_moderation_formatted']],
                 ['label' => 'Transaksi & Investasi', 'route' => route('admin.transactions'),       'metric' => null, 'count' => null, 'formatted' => null],
@@ -119,9 +126,9 @@
                 ['label' => 'Laporan Platform',      'route' => route('admin.reports'),            'metric' => null, 'count' => null, 'formatted' => null],
             ] as $item)
                 @if ($item['route'] !== null)
-                    <a href="{{ $item['route'] }}" class="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-slate-300 transition hover:bg-white/10 hover:text-white">
+                    <a href="{{ $item['route'] }}" class="adm-nav-link flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-slate-300 hover:bg-white/10 hover:text-white">
                 @else
-                    <button type="button" class="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-slate-300 transition hover:bg-white/10 hover:text-white">
+                    <button type="button" class="adm-nav-link flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-slate-300 hover:bg-white/10 hover:text-white">
                 @endif
                     <span>{{ $item['label'] }}</span>
                     @if ($item['metric'] !== null)
