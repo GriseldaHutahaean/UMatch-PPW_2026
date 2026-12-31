@@ -180,7 +180,7 @@
                 type="button"
                 id="adm-nc-mark-all"
                 @disabled($initialUnread === 0)
-                class="text-[11px] font-bold text-[#009e91] transition hover:text-[#065f46] disabled:cursor-not-allowed disabled:text-slate-300"
+                class="cursor-pointer text-[11px] font-bold text-[#009e91] transition hover:text-[#065f46] disabled:cursor-not-allowed disabled:text-slate-300"
             >
                 Tandai semua dibaca
             </button>

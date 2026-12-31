@@ -57,18 +57,26 @@
 
 <div class="flex min-h-screen">
 
+    {{-- Mobile sidebar backdrop --}}
+    <div id="adm-mobile-backdrop" class="fixed inset-0 z-30 hidden bg-slate-900/40 lg:hidden"></div>
+
     {{-- ===== Sidebar ===== --}}
-    <aside class="adm-sidebar fixed inset-y-0 left-0 z-30 flex w-[220px] flex-col">
+    <aside id="adm-sidebar" class="adm-sidebar fixed inset-y-0 left-0 z-40 flex w-[220px] -translate-x-full flex-col transition-transform duration-200 lg:translate-x-0">
 
         {{-- Logo --}}
-        <div class="flex items-center gap-3 border-b border-white/10 px-5 py-5">
-            <span class="flex h-8 w-8 items-center justify-center rounded-md bg-white">
-                <x-logo size="22" />
-            </span>
-            <div>
-                <span class="block text-sm font-extrabold leading-tight tracking-tight text-white">UMatch</span>
-                <span class="block text-[10px] font-semibold uppercase tracking-widest text-[#7ee8e2]">Admin Console</span>
+        <div class="flex items-center justify-between border-b border-white/10 px-5 py-5">
+            <div class="flex items-center gap-3">
+                <span class="flex h-8 w-8 items-center justify-center rounded-md bg-white">
+                    <x-logo size="22" />
+                </span>
+                <div>
+                    <span class="block text-sm font-extrabold leading-tight tracking-tight text-white">UMatch</span>
+                    <span class="block text-[10px] font-semibold uppercase tracking-widest text-[#7ee8e2]">Admin Console</span>
+                </div>
             </div>
+            <button type="button" id="adm-mobile-close" class="cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white lg:hidden" aria-label="Tutup menu">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
         </div>
 
         {{-- Navigation --}}
@@ -166,13 +174,18 @@
     </aside>
 
     {{-- ===== Main content ===== --}}
-    <div class="ml-[220px] flex min-h-screen flex-1 flex-col">
+    <div class="flex min-h-screen flex-1 flex-col lg:ml-[220px]">
 
         {{-- Top bar --}}
         <header class="adm-topbar sticky top-0 z-20 flex h-16 items-center justify-between border-b px-4 shadow-[0_1px_4px_rgba(15,23,42,0.03)] sm:px-6">
-            <div>
-                <span class="block text-[10px] font-bold uppercase tracking-widest text-[#009e91]">ADM-02 · PUSAT KENDALI</span>
-                <h1 class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">Dashboard</h1>
+            <div class="flex items-center gap-3">
+                <button type="button" id="adm-mobile-open" class="cursor-pointer rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden" aria-label="Buka navigasi">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+                <div>
+                    <span class="block text-[10px] font-bold uppercase tracking-widest text-[#009e91]">ADM-02 · PUSAT KENDALI</span>
+                    <h1 class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">Dashboard</h1>
+                </div>
             </div>
             <div class="flex items-center gap-3">
                 @include('admin.partials.notification-center', ['admin' => $admin])
@@ -318,6 +331,22 @@
 <script>
 (function () {
     'use strict';
+
+    // Mobile sidebar drawer
+    const sidebar = document.getElementById('adm-sidebar');
+    const backdrop = document.getElementById('adm-mobile-backdrop');
+    const openSidebarBtn = document.getElementById('adm-mobile-open');
+    const closeSidebarBtn = document.getElementById('adm-mobile-close');
+
+    function setSidebarOpen(open) {
+        if (!sidebar || !backdrop) { return; }
+        sidebar.classList.toggle('-translate-x-full', !open);
+        backdrop.classList.toggle('hidden', !open);
+    }
+
+    openSidebarBtn?.addEventListener('click', () => setSidebarOpen(true));
+    closeSidebarBtn?.addEventListener('click', () => setSidebarOpen(false));
+    backdrop?.addEventListener('click', () => setSidebarOpen(false));
 
     // Logout modal
     const modal = document.getElementById('logout-modal');
