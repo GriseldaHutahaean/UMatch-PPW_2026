@@ -187,7 +187,7 @@ it('does not expose /admin/users to guests', function (): void {
 });
 
 it('does not expose /admin/umkm-verification to guests', function (): void {
-    $this->get('/admin/umkm-verification')->assertNotFound();
+    $this->get(route('admin.umkm-verification'))->assertRedirect(route('admin.login'));
 });
 
 it('does not expose /admin/investor-kyc to guests', function (): void {
