@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\ContentModerationController;
 use App\Http\Controllers\Admin\PlatformReportController;
 use App\Http\Controllers\Admin\PromotionManagementController;
 use App\Http\Controllers\Admin\TransactionMonitoringController;
+use App\Http\Controllers\Admin\UmkmVerificationController;
 use App\Http\Controllers\Admin\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +35,12 @@ Route::prefix('admin')->name('admin.')->middleware('admin.auth')->group(function
     Route::get('/notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
     Route::patch('/notifications/read-all', [AdminNotificationController::class, 'markAllRead'])->name('notifications.read-all');
     Route::patch('/notifications/{notification}/read', [AdminNotificationController::class, 'markRead'])->name('notifications.read');
+
+    // Verifikasi Bisnis UMKM (ADM-03)
+    Route::get('/umkm-verification', [UmkmVerificationController::class, 'index'])->name('umkm-verification');
+    Route::get('/umkm-verification/documents/{document}', [UmkmVerificationController::class, 'document'])->name('umkm-verification.document');
+    Route::get('/umkm-verification/{umkmProfile}', [UmkmVerificationController::class, 'show'])->name('umkm-verification.show');
+    Route::post('/umkm-verification/{umkmProfile}/decide', [UmkmVerificationController::class, 'decide'])->name('umkm-verification.decide');
 
     // Manajemen Pengguna (ADM-05)
     Route::get('/users', [UserManagementController::class, 'index'])->name('users');
