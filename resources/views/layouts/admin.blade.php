@@ -187,7 +187,7 @@
     <div class="flex min-h-screen flex-1 flex-col lg:ml-[220px]">
 
         {{-- Top bar --}}
-        <header class="adm-topbar sticky top-0 z-20 flex h-16 items-center justify-between border-b px-4 shadow-sm sm:px-6">
+        <header class="adm-topbar sticky top-0 z-20 flex h-16 items-center justify-between border-b px-4 shadow-[0_1px_4px_rgba(15,23,42,0.03)] sm:px-6">
             <div class="flex items-center gap-3">
                 <button type="button" id="adm-mobile-open" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden" aria-label="Buka navigasi">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>

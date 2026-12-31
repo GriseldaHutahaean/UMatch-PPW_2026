@@ -13,6 +13,23 @@
         align-items: center;
     }
 
+    .notification-button {
+        cursor: pointer;
+        transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .notification-button:hover {
+        background-color: #f0fdfa !important;
+        border-color: #99f6e4 !important;
+        color: #009e91 !important;
+        box-shadow: 0 2px 8px rgba(0, 158, 145, 0.10);
+    }
+
+    .notification-button:focus-visible {
+        outline: 2px solid #009e91;
+        outline-offset: 2px;
+    }
+
     #adm-notif-badge {
         position: absolute;
         top: -3px;
@@ -138,7 +155,7 @@
     <button
         type="button"
         id="adm-notif-trigger"
-        class="relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:bg-slate-50"
+        class="notification-button relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500"
         aria-label="Notifikasi"
         aria-haspopup="true"
         aria-expanded="false"

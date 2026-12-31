@@ -167,10 +167,10 @@
     <div class="ml-[220px] flex min-h-screen flex-1 flex-col">
 
         {{-- Top bar --}}
-        <header class="adm-topbar sticky top-0 z-20 flex h-14 items-center justify-between border-b px-6 shadow-sm">
+        <header class="adm-topbar sticky top-0 z-20 flex h-16 items-center justify-between border-b px-4 shadow-[0_1px_4px_rgba(15,23,42,0.03)] sm:px-6">
             <div>
-                <span class="text-[10px] font-bold uppercase tracking-widest text-[#009e91]">ADM-02 · PUSAT KENDALI</span>
-                <h1 class="text-xl font-extrabold text-slate-900">Dashboard</h1>
+                <span class="block text-[10px] font-bold uppercase tracking-widest text-[#009e91]">ADM-02 · PUSAT KENDALI</span>
+                <h1 class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">Dashboard</h1>
             </div>
             <div class="flex items-center gap-3">
                 @include('admin.partials.notification-center', ['admin' => $admin])
