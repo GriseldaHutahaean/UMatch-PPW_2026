@@ -192,17 +192,27 @@
             <p class="mb-6 text-sm text-slate-500">Ringkasan aktivitas dan kesehatan ekosistem UMatch secara real-time.</p>
 
             {{-- Welcome banner --}}
-            <div class="mb-6 flex items-center gap-3 rounded-xl border border-emerald-200 bg-white px-5 py-4 shadow-sm">
-                @include('admin.partials.admin-avatar', [
-                    'admin' => $admin,
-                    'sizeClass' => 'h-10 w-10',
-                    'textClass' => 'text-sm',
-                    'ringClass' => 'ring-emerald-500/20',
-                ])
-                <div>
-                    <p class="text-sm font-bold text-slate-900">Welcome back, {{ $admin->getAdminDisplayName() }}.</p>
-                    <p class="text-xs text-slate-500">Role: <span class="font-semibold text-[#009e91]">Administrator</span> · {{ '@' . $admin->username_admin }}</p>
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-200/80 bg-white px-5 py-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
+                <div class="flex items-center gap-3.5">
+                    @include('admin.partials.admin-avatar', [
+                        'admin' => $admin,
+                        'sizeClass' => 'h-11 w-11',
+                        'textClass' => 'text-sm',
+                        'ringClass' => 'ring-emerald-500/20',
+                    ])
+                    <div>
+                        <p class="text-base font-extrabold tracking-tight text-slate-900">Welcome back, {{ $admin->getAdminDisplayName() }}.</p>
+                        <p class="mt-0.5 text-xs text-slate-500">
+                            Role: <span class="font-bold text-[#009e91]">Administrator</span>
+                            <span class="mx-1 text-slate-300">•</span>
+                            <span class="font-medium text-slate-500">{{ '@' . $admin->username_admin }}</span>
+                        </p>
+                    </div>
                 </div>
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                    Sistem Aktif
+                </span>
             </div>
 
             {{-- KPI cards --}}
