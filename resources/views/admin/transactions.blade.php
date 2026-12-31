@@ -410,7 +410,7 @@
 
     setInterval(function () {
         if (!document.hidden) { fetchTransactions(false); }
-    }, 5000);
+}, 15000);
 }());
 </script>
 @endpush

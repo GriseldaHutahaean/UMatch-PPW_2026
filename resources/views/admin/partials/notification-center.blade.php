@@ -435,6 +435,6 @@
         if (!document.hidden) {
             loadNotifications(false);
         }
-    }, 5000);
+}, 15000);
 }());
 </script>

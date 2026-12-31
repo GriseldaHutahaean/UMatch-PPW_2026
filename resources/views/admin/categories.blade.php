@@ -420,7 +420,7 @@
     });
     [jenisSelect, sortSelect].forEach(el => el.addEventListener('change', () => fetchCategories(1, true)));
 
-    setInterval(() => fetchCategories(currentPage, false), 5000);
+setInterval(() => fetchCategories(currentPage, false), 15000);
 }());
 </script>
 @endpush

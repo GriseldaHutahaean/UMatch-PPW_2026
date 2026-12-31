@@ -564,7 +564,7 @@
     modalCancel.addEventListener('click', closeModal);
     modalConfirm.addEventListener('click', submitAction);
 
-    setInterval(() => fetchTable(currentPage, false), 5000);
+setInterval(() => fetchTable(currentPage, false), 15000);
 }());
 </script>
 @endpush

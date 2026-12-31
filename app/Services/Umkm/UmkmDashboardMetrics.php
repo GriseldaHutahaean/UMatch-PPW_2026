@@ -38,16 +38,14 @@ class UmkmDashboardMetrics
 
         $monthStart = $now->copy()->startOfMonth()->utc();
         $monthEnd = $now->copy()->endOfMonth()->utc();
-        $month = (clone $paidOrders)
-            ->whereBetween('payments.tanggal_bayar', [$monthStart, $monthEnd])
-            ->selectRaw('COUNT(DISTINCT payments.payment_id) as transactions, COALESCE(SUM(payments.jumlah_bayar), 0) as revenue')
-            ->first();
-
         $previousMonthStart = $now->copy()->subMonthNoOverflow()->startOfMonth()->utc();
         $previousMonthEnd = $now->copy()->subMonthNoOverflow()->endOfMonth()->utc();
-        $previousMonthRevenue = (float) (clone $paidOrders)
-            ->whereBetween('payments.tanggal_bayar', [$previousMonthStart, $previousMonthEnd])
-            ->sum('payments.jumlah_bayar');
+        $month = (clone $paidOrders)
+            ->selectRaw('COUNT(DISTINCT CASE WHEN payments.tanggal_bayar BETWEEN ? AND ? THEN payments.payment_id END) as transactions', [$monthStart, $monthEnd])
+            ->selectRaw('COALESCE(SUM(CASE WHEN payments.tanggal_bayar BETWEEN ? AND ? THEN payments.jumlah_bayar ELSE 0 END), 0) as revenue', [$monthStart, $monthEnd])
+            ->selectRaw('COALESCE(SUM(CASE WHEN payments.tanggal_bayar BETWEEN ? AND ? THEN payments.jumlah_bayar ELSE 0 END), 0) as previous_revenue', [$previousMonthStart, $previousMonthEnd])
+            ->selectRaw('COUNT(DISTINCT orders.customer_profile_id) as customers')
+            ->first();
 
         $stock = $profile->products()
             ->selectRaw('
@@ -55,10 +53,6 @@ class UmkmDashboardMetrics
                 SUM(CASE WHEN jumlah_stok > 0 AND jumlah_stok <= batas_minimum THEN 1 ELSE 0 END) as low_stock
             ')
             ->first();
-
-        $totalCustomers = (clone $paidOrders)
-            ->distinct()
-            ->count('orders.customer_profile_id');
 
         $today = $now->copy()->startOfDay();
         $weekStart = $today->copy()->subDays(6);
@@ -123,6 +117,7 @@ class UmkmDashboardMetrics
             ->limit(5)
             ->get();
         $topProductQuantity = (int) ($bestSellingProducts->first()->quantity ?? 0);
+        $previousMonthRevenue = (float) ($month->previous_revenue ?? 0);
         $recentActivity = DB::table('notifications')
             ->where('user_id', $profile->user_id)
             ->latest('waktu')
@@ -146,7 +141,7 @@ class UmkmDashboardMetrics
                 ? (((float) ($month->revenue ?? 0) - $previousMonthRevenue) / $previousMonthRevenue) * 100
                 : null,
             'totalOrders' => $orderCounts->sum(),
-            'totalCustomers' => $totalCustomers,
+            'totalCustomers' => (int) ($month->customers ?? 0),
             'lowStockProducts' => (int) ($stock->low_stock ?? 0),
             'outOfStockProducts' => (int) ($stock->out_of_stock ?? 0),
             'periodSales' => $periodSales,

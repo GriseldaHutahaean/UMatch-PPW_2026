@@ -31,24 +31,37 @@ class AppServiceProvider extends ServiceProvider
         View::composer('layouts.customer', function (ViewInstance $view): void {
             $user = auth()->user();
             $profile = $user?->customerProfile;
+            $data = $view->getData();
 
-            $view->with('cartCount', $profile?->cart?->items()->sum('jumlah') ?? 0);
-            $view->with('unreadNotifications', $user?->customerNotifications()->where('status_baca', false)->count() ?? 0);
+            if (! array_key_exists('cartCount', $data)) {
+                $view->with('cartCount', $profile?->cart?->items()->sum('jumlah') ?? 0);
+            }
+
+            if (! array_key_exists('unreadNotifications', $data)) {
+                $view->with('unreadNotifications', $user?->customerNotifications()->where('status_baca', false)->count() ?? 0);
+            }
         });
 
         View::composer(['layouts.investor', 'investor.notifications'], function (ViewContract $view): void {
-            $view->with('unreadNotificationCount', UserNotification::query()
-                ->where('user_id', auth()->id())
-                ->where('status_baca', false)
-                ->count());
-            $view->with('unreadMessageCount', ConversationMessage::query()
-                ->whereNull('read_at')
-                ->where('sender_id', '<>', auth()->id())
-                ->whereHas('conversation', fn ($query) => $query->where(function ($query): void {
-                    $query->where(fn ($query) => $query->where('participant_one_id', auth()->id())->where('participant_one_role', 'investor'))
-                        ->orWhere(fn ($query) => $query->where('participant_two_id', auth()->id())->where('participant_two_role', 'investor'));
-                }))
-                ->count());
+            $data = $view->getData();
+
+            if (! array_key_exists('unreadNotificationCount', $data)) {
+                $view->with('unreadNotificationCount', UserNotification::query()
+                    ->where('user_id', auth()->id())
+                    ->where('status_baca', false)
+                    ->count());
+            }
+
+            if (! array_key_exists('unreadMessageCount', $data)) {
+                $view->with('unreadMessageCount', ConversationMessage::query()
+                    ->whereNull('read_at')
+                    ->where('sender_id', '<>', auth()->id())
+                    ->whereHas('conversation', fn ($query) => $query->where(function ($query): void {
+                        $query->where(fn ($query) => $query->where('participant_one_id', auth()->id())->where('participant_one_role', 'investor'))
+                            ->orWhere(fn ($query) => $query->where('participant_two_id', auth()->id())->where('participant_two_role', 'investor'));
+                    }))
+                    ->count());
+            }
         });
     }
 }

@@ -266,7 +266,7 @@
 
     setInterval(function () {
         if (!document.hidden) { refreshHistory(); }
-    }, 5000);
+}, 15000);
 }());
 </script>
 @endpush

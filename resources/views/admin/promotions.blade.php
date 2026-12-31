@@ -359,7 +359,7 @@
 
     setInterval(function () {
         if (!document.hidden) { refreshPromotions(); }
-    }, 5000);
+}, 15000);
 }());
 </script>
 @endpush

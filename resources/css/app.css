@@ -1,5 +1,43 @@
 @import 'tailwindcss';
 
+#umatch-navigation-loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 0 0 10px 0;
+    background: #047857;
+    color: #fff;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-100%);
+    transition: opacity 150ms ease, transform 150ms ease;
+}
+
+#umatch-navigation-loader.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.umatch-navigation-spinner {
+    width: 13px;
+    height: 13px;
+    border: 2px solid rgb(255 255 255 / 35%);
+    border-top-color: #fff;
+    border-radius: 9999px;
+    animation: umatch-navigation-spin 700ms linear infinite;
+}
+
+@keyframes umatch-navigation-spin {
+    to { transform: rotate(360deg); }
+}
+
 @source '../../app/Models/InvestmentOffer.php';
 @source '../../resources/views/**/*.blade.php';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';

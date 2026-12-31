@@ -212,7 +212,7 @@
 
     setInterval(function () {
         if (!document.hidden) { refreshReport(); }
-    }, 5000);
+}, 15000);
 }());
 </script>
 @endpush

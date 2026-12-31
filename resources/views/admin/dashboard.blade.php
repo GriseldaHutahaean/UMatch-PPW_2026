@@ -344,7 +344,7 @@
         }
     }
 
-    setInterval(refreshMetrics, 5000);
+setInterval(refreshMetrics, 15000);
     document.addEventListener('visibilitychange', function () {
         if (!document.hidden) {
             refreshMetrics();

@@ -716,7 +716,7 @@
     document.getElementById('mod-drawer-close').addEventListener('click', () => { drawer.classList.add('hidden'); drawer.classList.remove('flex'); });
     document.getElementById('mod-modal-cancel').addEventListener('click', () => { modal.classList.add('hidden'); modal.classList.remove('flex'); });
 
-    setInterval(() => fetchTab(currentPage), 5000);
+setInterval(() => fetchTab(currentPage), 15000);
 }());
 </script>
 @endpush
