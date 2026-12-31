@@ -216,48 +216,78 @@
             </div>
 
             {{-- KPI cards --}}
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
                 @foreach ([
-                    ['label' => 'Total Pengguna', 'value_key' => 'total_users_formatted',     'value' => $metrics['total_users_formatted'],     'sub_key' => 'users_growth_text',     'sub' => $metrics['users_growth_text'],     'color' => 'text-emerald-700', 'bg' => 'bg-emerald-50'],
-                    ['label' => 'Customer',       'value_key' => 'total_customers_formatted', 'value' => $metrics['total_customers_formatted'], 'sub_key' => 'customer_share_text',   'sub' => $metrics['customer_share_text'],   'color' => 'text-emerald-700', 'bg' => 'bg-emerald-50'],
-                    ['label' => 'UMKM',           'value_key' => 'total_umkm_formatted',      'value' => $metrics['total_umkm_formatted'],      'sub_key' => null,    'sub' => '',    'color' => 'text-emerald-700', 'bg' => 'bg-emerald-50'],
-                    ['label' => 'Investor',       'value_key' => 'total_investor_formatted',  'value' => $metrics['total_investor_formatted'],  'sub_key' => null,'sub' => '','color' => 'text-[#2563eb]',   'bg' => 'bg-blue-50'],
+                    ['label' => 'Total Pengguna', 'value_key' => 'total_users_formatted',     'value' => $metrics['total_users_formatted'],     'sub_key' => 'users_growth_text',     'sub' => $metrics['users_growth_text'],     'color' => 'text-[#009e91]',   'bg' => 'bg-teal-50',    'icon' => 'users'],
+                    ['label' => 'Customer',       'value_key' => 'total_customers_formatted', 'value' => $metrics['total_customers_formatted'], 'sub_key' => 'customer_share_text',   'sub' => $metrics['customer_share_text'],   'color' => 'text-emerald-700', 'bg' => 'bg-emerald-50', 'icon' => 'user'],
+                    ['label' => 'UMKM',           'value_key' => 'total_umkm_formatted',      'value' => $metrics['total_umkm_formatted'],      'sub_key' => null,                    'sub' => '',                              'color' => 'text-teal-700',    'bg' => 'bg-teal-50',    'icon' => 'store'],
+                    ['label' => 'Investor',       'value_key' => 'total_investor_formatted',  'value' => $metrics['total_investor_formatted'],  'sub_key' => null,                    'sub' => '',                              'color' => 'text-blue-600',    'bg' => 'bg-blue-50',    'icon' => 'trend'],
                 ] as $kpi)
-                    <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-                        <div class="flex items-start justify-between">
-                            <p class="text-xs font-semibold text-slate-500">{{ $kpi['label'] }}</p>
-                            <span class="flex h-8 w-8 items-center justify-center rounded-xl {{ $kpi['bg'] }}">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" class="{{ $kpi['color'] }}" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                    <div class="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition duration-150 hover:border-slate-300/80 hover:shadow-[0_6px_18px_rgba(15,23,42,0.05)]">
+                        <div class="flex items-start justify-between gap-3">
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">{{ $kpi['label'] }}</p>
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl {{ $kpi['bg'] }}">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" class="{{ $kpi['color'] }}" aria-hidden="true">
+                                    @if ($kpi['icon'] === 'store')
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+                                    @elseif ($kpi['icon'] === 'trend')
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                                    @elseif ($kpi['icon'] === 'user')
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                    @else
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                                    @endif
+                                </svg>
                             </span>
                         </div>
-                        <p class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900" data-metric="{{ $kpi['value_key'] }}">{{ $kpi['value'] }}</p>
-                        @if($kpi['sub_key'])<p class="mt-1 text-xs font-medium {{ $kpi['color'] }}" data-metric="{{ $kpi['sub_key'] }}">{{ $kpi['sub'] }}</p>@endif
+                        <p class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums" data-metric="{{ $kpi['value_key'] }}">{{ $kpi['value'] }}</p>
+                        @if($kpi['sub_key'])
+                            <p class="mt-1.5 text-xs font-semibold {{ $kpi['color'] }}" data-metric="{{ $kpi['sub_key'] }}">{{ $kpi['sub'] }}</p>
+                        @else
+                            <p class="mt-1.5 text-xs font-medium text-slate-400">Akun terdaftar</p>
+                        @endif
                     </div>
                 @endforeach
             </div>
 
             {{-- Pending action cards --}}
-            <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-3">
                 @foreach ([
-                    ['label' => 'Konten Perlu Review', 'value_key' => 'pending_content_moderation_formatted', 'value' => $metrics['pending_content_moderation_formatted'], 'color' => 'text-rose-600',  'bg' => 'bg-rose-50',  'border' => 'border-rose-200'],
+                    ['label' => 'Konten Perlu Review', 'value_key' => 'pending_content_moderation_formatted', 'value' => $metrics['pending_content_moderation_formatted'], 'color' => 'text-rose-600',  'bg' => 'bg-rose-50/80',  'border' => 'border-rose-200/80'],
                 ] as $item)
-                    <div class="flex items-center gap-4 rounded-2xl border {{ $item['border'] }} {{ $item['bg'] }} p-5">
-                        <p class="text-4xl font-extrabold {{ $item['color'] }}" data-metric="{{ $item['value_key'] }}">{{ $item['value'] }}</p>
-                        <p class="text-sm font-semibold text-slate-700">{{ $item['label'] }}</p>
-                    </div>
+                    <a href="{{ route('admin.content-moderation') }}" class="flex items-center justify-between gap-4 rounded-2xl border {{ $item['border'] }} {{ $item['bg'] }} p-5 shadow-[0_2px_8px_rgba(15,23,42,0.02)] transition duration-150 hover:shadow-md">
+                        <div class="flex items-center gap-4">
+                            <p class="text-4xl font-extrabold tabular-nums {{ $item['color'] }}" data-metric="{{ $item['value_key'] }}">{{ $item['value'] }}</p>
+                            <div>
+                                <p class="text-sm font-bold text-slate-800">{{ $item['label'] }}</p>
+                                <p class="mt-0.5 text-[11px] font-medium text-rose-600/80">Klik untuk meninjau antrean</p>
+                            </div>
+                        </div>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" class="text-rose-500" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </a>
                 @endforeach
             </div>
 
             {{-- Stats row --}}
-            <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-                    <p class="text-xs font-semibold text-slate-500">Total Pesanan</p>
-                    <p class="mt-2 text-3xl font-extrabold text-slate-900" data-metric="total_orders_formatted">{{ $metrics['total_orders_formatted'] }}</p>
-                </div>
-                <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-                    <p class="text-xs font-semibold text-slate-500">Total Investasi</p>
-                    <p class="mt-2 text-3xl font-extrabold text-slate-900" data-metric="total_investment_formatted">{{ $metrics['total_investment_formatted'] }}</p>
-                </div>
+            <div class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <a href="{{ route('admin.transactions') }}" class="flex items-center justify-between rounded-2xl border border-slate-200/70 bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition duration-150 hover:border-slate-300/80 hover:shadow-[0_6px_18px_rgba(15,23,42,0.05)]">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Pesanan</p>
+                        <p class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums" data-metric="total_orders_formatted">{{ $metrics['total_orders_formatted'] }}</p>
+                    </div>
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-[#009e91]">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                    </span>
+                </a>
+                <a href="{{ route('admin.transactions', ['type' => 'investment']) }}" class="flex items-center justify-between rounded-2xl border border-slate-200/70 bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition duration-150 hover:border-slate-300/80 hover:shadow-[0_6px_18px_rgba(15,23,42,0.05)]">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Investasi</p>
+                        <p class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums" data-metric="total_investment_formatted">{{ $metrics['total_investment_formatted'] }}</p>
+                    </div>
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </span>
+                </a>
             </div>
 
         </main>
