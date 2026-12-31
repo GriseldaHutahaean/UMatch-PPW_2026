@@ -71,7 +71,9 @@
             </a>
 
 
+            <p class="px-3 pb-1 pt-4 text-[9px] font-bold uppercase tracking-widest text-slate-400">Verifikasi</p>
             @foreach ([
+                ['label' => 'Verifikasi UMKM',   'icon' => 'store', 'route' => route('admin.umkm-verification'), 'metric' => 'pending_umkm_kyb_formatted', 'count' => $metrics['pending_umkm_kyb'], 'formatted' => $metrics['pending_umkm_kyb_formatted']],
                 ['label' => 'Manajemen Pengguna','icon' => 'user',  'route' => route('admin.users'),             'metric' => null, 'count' => null, 'formatted' => null],
                 ['label' => 'Manajemen Kategori','icon' => 'tag',   'route' => route('admin.categories'),        'metric' => null, 'count' => null, 'formatted' => null],
             ] as $item)

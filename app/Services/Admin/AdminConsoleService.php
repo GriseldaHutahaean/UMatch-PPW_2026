@@ -3,6 +3,7 @@
 namespace App\Services\Admin;
 
 use App\Models\Product;
+use App\Models\UmkmProfile;
 use App\Models\User;
 use App\Models\UserNotification;
 use App\Models\VerificationLog;
@@ -21,7 +22,12 @@ class AdminConsoleService
             ->whereRaw('LOWER(status_moderasi) IN (?, ?)', ['pending', 'menunggu'])
             ->count();
 
+        $pendingUmkmKyb = UmkmProfile::query()
+            ->whereRaw('LOWER(status_verifikasi) IN (?, ?, ?, ?)', ['pending', 'menunggu', 'under_review', 'sedang_ditinjau'])
+            ->count();
+
         return [
+            'pending_umkm_kyb' => $pendingUmkmKyb,
             'pending_content_moderation' => $pendingProducts + $pendingSocialPosts,
         ];
     }

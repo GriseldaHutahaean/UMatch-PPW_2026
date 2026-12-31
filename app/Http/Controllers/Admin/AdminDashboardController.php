@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Investment;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\UmkmProfile;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
@@ -79,6 +80,10 @@ class AdminDashboardController extends Controller
             ->whereRaw('LOWER(status_moderasi) IN (?, ?)', ['pending', 'menunggu'])
             ->count();
 
+        $pendingUmkmKyb = UmkmProfile::query()
+            ->whereRaw('LOWER(status_verifikasi) IN (?, ?, ?, ?)', ['pending', 'menunggu', 'under_review', 'sedang_ditinjau'])
+            ->count();
+
         $pendingContentModeration = $pendingProducts + $pendingSocialPosts;
 
         $totalOrders = Order::query()->count();
@@ -95,6 +100,8 @@ class AdminDashboardController extends Controller
             'total_umkm_formatted' => number_format($totalUmkm, 0, ',', '.'),
             'total_investor' => $totalInvestor,
             'total_investor_formatted' => number_format($totalInvestor, 0, ',', '.'),
+            'pending_umkm_kyb' => $pendingUmkmKyb,
+            'pending_umkm_kyb_formatted' => number_format($pendingUmkmKyb, 0, ',', '.'),
             'pending_content_moderation' => $pendingContentModeration,
             'pending_content_moderation_formatted' => number_format($pendingContentModeration, 0, ',', '.'),
             'total_orders' => $totalOrders,

@@ -91,7 +91,9 @@
             </a>
 
 
+            <p class="px-3 pb-1 pt-4 text-[9px] font-bold uppercase tracking-widest text-slate-400">Verifikasi</p>
             @foreach ([
+                ['key' => 'umkm',       'label' => 'Verifikasi UMKM',    'icon' => 'store', 'route' => route('admin.umkm-verification'), 'badge_key' => 'pending_umkm_kyb', 'count' => $sidebarCounts['pending_umkm_kyb'] ?? 0],
                 ['key' => 'users',      'label' => 'Manajemen Pengguna', 'icon' => 'user',  'route' => route('admin.users'),             'badge_key' => null, 'count' => 0],
                 ['key' => 'categories', 'label' => 'Manajemen Kategori', 'icon' => 'tag',   'route' => route('admin.categories'),        'badge_key' => null, 'count' => 0],
             ] as $item)
