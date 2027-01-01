@@ -245,3 +245,33 @@ it('computes accurate platform report metrics, period comparison, and CSV export
 
     expect($csvResponse->headers->get('content-type'))->toContain('text/csv');
 });
+
+it('renders redesigned admin dashboard with real metrics, role distribution, and neutral zero-queue action center', function (): void {
+    $admin = createModuleAdmin();
+    createRoleUser('customer', 'dash-c@example.test', 'Dash Cust');
+    createRoleUser('umkm', 'dash-u@example.test', 'Dash Umkm');
+
+    $this->actingAs($admin)
+        ->get(route('admin.dashboard'))
+        ->assertOk()
+        ->assertSee('Distribusi Peran Pengguna')
+        ->assertSee('Action Center')
+        ->assertSee('adm-live-pill')
+        ->assertSee('adm-sidebar-collapse')
+        ->assertSee('0 · Bersih');
+
+    $this->actingAs($admin)
+        ->getJson(route('admin.dashboard.metrics'))
+        ->assertOk()
+        ->assertJsonStructure([
+            'total_users_formatted',
+            'total_customers_formatted',
+            'total_umkm_formatted',
+            'total_investor_formatted',
+            'pending_umkm_kyb_formatted',
+            'pending_content_moderation_formatted',
+            'total_orders_formatted',
+            'total_investment_formatted',
+            'updated_at',
+        ]);
+});
