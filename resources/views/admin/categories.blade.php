@@ -11,8 +11,8 @@
 
     {{-- Breadcrumb & Subtitle --}}
     <div>
-        <nav class="mb-2 flex items-center gap-2 text-xs text-slate-400" aria-label="Breadcrumb">
-            <a href="{{ route('admin.dashboard') }}" class="hover:text-slate-600">Admin Panel</a>
+        <nav class="mb-1.5 flex items-center gap-2 text-xs text-slate-400" aria-label="Breadcrumb">
+            <a href="{{ route('admin.dashboard') }}" class="font-medium transition hover:text-slate-600">Admin Panel</a>
             <span aria-hidden="true">›</span>
             <span class="font-semibold text-slate-700">Manajemen Kategori</span>
         </nav>
@@ -26,27 +26,46 @@
 
     {{-- 2 Stat Cards (matching ADM-06 design) --}}
     <div class="grid gap-4 sm:grid-cols-2">
-        <div class="rounded-2xl border border-slate-100 bg-white p-6 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
-            <p class="text-xs font-semibold text-slate-500">Kategori produk</p>
-            <p id="stat-product-categories" class="mt-2 text-3xl font-extrabold text-[#009e91]">{{ number_format($stats['product_categories_count'], 0, ',', '.') }}</p>
+        <div class="adm-card adm-card-hover p-5 sm:p-6">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Kategori produk</p>
+                    <p id="stat-product-categories" class="mt-2.5 text-3xl font-extrabold tracking-tight text-[#009e91] tabular-nums">{{ number_format($stats['product_categories_count'], 0, ',', '.') }}</p>
+                    <p class="mt-1 text-[11px] text-slate-400">Digunakan pada katalog produk UMKM</p>
+                </div>
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-[#009e91]">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"/></svg>
+                </span>
+            </div>
         </div>
-        <div class="rounded-2xl border border-slate-100 bg-white p-6 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
-            <p class="text-xs font-semibold text-slate-500">Kategori bisnis</p>
-            <p id="stat-business-categories" class="mt-2 text-3xl font-extrabold text-[#f97316]">{{ number_format($stats['business_categories_count'], 0, ',', '.') }}</p>
+        <div class="adm-card adm-card-hover p-5 sm:p-6">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Kategori bisnis</p>
+                    <p id="stat-business-categories" class="mt-2.5 text-3xl font-extrabold tracking-tight text-[#f97316] tabular-nums">{{ number_format($stats['business_categories_count'], 0, ',', '.') }}</p>
+                    <p class="mt-1 text-[11px] text-slate-400">Digunakan pada profil usaha UMKM</p>
+                </div>
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#f97316]">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                </span>
+            </div>
         </div>
     </div>
 
     {{-- Daftar Kategori Card --}}
-    <section class="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] sm:p-6">
+    <section class="adm-card p-5 sm:p-6">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h2 class="text-sm font-extrabold text-slate-900">Daftar kategori</h2>
-            <button type="button" id="btn-add-category" class="inline-flex items-center justify-center gap-2 rounded-full bg-[#009e91] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#00857a]">
+            <div>
+                <h2 class="text-sm font-extrabold text-slate-900">Daftar kategori</h2>
+                <p class="mt-0.5 text-xs text-slate-500">Kelola pengelompokan produk dan jenis usaha pada UMatch.</p>
+            </div>
+            <button type="button" id="btn-add-category" class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#009e91] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#00857a]">
                 <span>+</span> Tambah kategori
             </button>
         </div>
 
         {{-- Search & Filter --}}
-        <form method="GET" action="{{ route('admin.categories') }}" class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <form method="GET" action="{{ route('admin.categories') }}" class="mt-4 flex flex-col gap-3 rounded-xl border border-slate-200/70 bg-slate-50/70 p-3 sm:flex-row sm:items-center">
             <div class="relative flex-1 sm:max-w-xs">
                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
                 <input
@@ -59,13 +78,13 @@
                 >
             </div>
 
-            <select id="filter-jenis" name="jenis" class="h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 outline-none focus:border-[#009e91]">
+            <select id="filter-jenis" name="jenis" class="h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 outline-none transition focus:border-[#009e91]">
                 <option value="all" @selected($filters['jenis'] === 'all')>Semua jenis</option>
                 <option value="produk" @selected($filters['jenis'] === 'produk')>Produk</option>
                 <option value="bisnis" @selected($filters['jenis'] === 'bisnis')>Bisnis</option>
             </select>
 
-            <select id="filter-sort" name="sort" class="h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 outline-none focus:border-[#009e91]">
+            <select id="filter-sort" name="sort" class="h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 outline-none transition focus:border-[#009e91]">
                 <option value="latest" @selected($filters['sort'] === 'latest')>Terbaru</option>
                 <option value="name_asc" @selected($filters['sort'] === 'name_asc')>Nama A–Z</option>
                 <option value="name_desc" @selected($filters['sort'] === 'name_desc')>Nama Z–A</option>
