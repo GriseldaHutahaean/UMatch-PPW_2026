@@ -213,17 +213,23 @@
     <div class="adm-main-shell flex min-h-screen flex-1 flex-col transition-[margin] duration-200 lg:ml-[220px]">
 
         {{-- Top bar --}}
-        <header class="adm-topbar sticky top-0 z-20 flex h-16 items-center justify-between border-b px-4 shadow-[0_1px_4px_rgba(15,23,42,0.03)] sm:px-6">
+        <header class="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 shadow-[0_1px_4px_rgba(15,23,42,0.03)] backdrop-blur-xs sm:px-6">
             <div class="flex items-center gap-3">
-                <button type="button" id="adm-mobile-open" class="cursor-pointer rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden" aria-label="Buka navigasi">
+                <button type="button" id="adm-mobile-open" class="cursor-pointer rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 lg:hidden" aria-label="Buka navigasi">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
                 <div>
-                    <span class="block text-[10px] font-bold uppercase tracking-widest text-[#009e91]">ADM-02 · PUSAT KENDALI</span>
+                    <span class="block text-[10px] font-bold uppercase tracking-widest text-[#0d9488]">ADM-02 · PUSAT KENDALI</span>
                     <h1 class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">Dashboard</h1>
                 </div>
             </div>
             <div class="flex items-center gap-3">
+                <div id="adm-live-pill" class="hidden items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700 sm:flex">
+                    <span id="adm-live-dot" class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                    <span id="adm-live-label">Live</span>
+                    <span id="adm-live-time" class="text-emerald-600/80 tabular-nums">{{ $metrics['updated_at'] }}</span>
+                </div>
+
                 @include('admin.partials.notification-center', ['admin' => $admin])
 
                 @include('admin.partials.admin-account-dropdown', ['admin' => $admin, 'subtitle' => 'Admin Internal'])
@@ -450,6 +456,10 @@
             }
 
             const data = await response.json();
+            const liveTime = document.getElementById('adm-live-time');
+            if (liveTime && data.updated_at) {
+                liveTime.textContent = data.updated_at;
+            }
 
             document.querySelectorAll('[data-metric]').forEach(function (el) {
                 const key = el.dataset.metric;

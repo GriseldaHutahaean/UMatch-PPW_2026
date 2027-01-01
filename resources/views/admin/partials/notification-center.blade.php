@@ -149,6 +149,10 @@
         text-align: center;
         background: #f8fafc;
     }
+
+    #adm-nc-load-more {
+        cursor: pointer;
+    }
 </style>
 
 <div id="adm-notif-wrap">

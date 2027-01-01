@@ -21,10 +21,10 @@
         gap: 8px;
         border-radius: 9999px;
         border: 1px solid #e2e8f0;
-        background-color: #f8fafc;
+        background-color: #ffffff;
         padding: 4px 10px 4px 5px;
         cursor: pointer;
-        transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
     }
 
     #adm-account-trigger:hover,
