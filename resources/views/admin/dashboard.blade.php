@@ -349,6 +349,59 @@
                 </a>
             </div>
 
+            {{-- Bento Analytics & Action Center --}}
+            <div class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12">
+                {{-- Left: Distribusi Peran Pengguna (Multi-Role) --}}
+                <section class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] lg:col-span-7">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-slate-900">Distribusi Peran Pengguna</h3>
+                            <p class="mt-0.5 text-xs text-slate-500">Proporsi kepemilikan peran aktif terhadap total pengguna terdaftar (multi-role).</p>
+                        </div>
+                        <a href="{{ route('admin.users') }}" class="text-xs font-bold text-[#0d9488] hover:underline">Kelola pengguna →</a>
+                    </div>
+
+                    @php
+                        $totalUsersBase = max(1, (int) $metrics['total_users']);
+                        $roleBars = [
+                            ['key' => 'total_customers', 'label' => 'Customer', 'count' => (int) $metrics['total_customers'], 'formatted' => $metrics['total_customers_formatted'], 'color' => 'bg-emerald-500'],
+                            ['key' => 'total_umkm',      'label' => 'UMKM',     'count' => (int) $metrics['total_umkm'],      'formatted' => $metrics['total_umkm_formatted'],      'color' => 'bg-[#0d9488]'],
+                            ['key' => 'total_investor',  'label' => 'Investor', 'count' => (int) $metrics['total_investor'],  'formatted' => $metrics['total_investor_formatted'],  'color' => 'bg-blue-600'],
+                        ];
+                    @endphp
+
+                    @if ((int) $metrics['total_users'] === 0)
+                        <div id="adm-role-empty" class="mt-6 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-8 text-center">
+                            <p class="text-xs font-bold text-slate-600">Belum ada pengguna terdaftar</p>
+                            <p class="mt-1 text-[11px] text-slate-400">Distribusi peran akan tampil otomatis setelah pengguna mendaftar.</p>
+                        </div>
+                        <div id="adm-role-bars" class="mt-5 hidden space-y-4"></div>
+                    @else
+                        <div id="adm-role-empty" class="mt-6 hidden rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-8 text-center">
+                            <p class="text-xs font-bold text-slate-600">Belum ada pengguna terdaftar</p>
+                            <p class="mt-1 text-[11px] text-slate-400">Distribusi peran akan tampil otomatis setelah pengguna mendaftar.</p>
+                        </div>
+                        <div id="adm-role-bars" class="mt-5 space-y-4">
+                            @foreach ($roleBars as $bar)
+                                @php($pct = min(100, round(($bar['count'] / $totalUsersBase) * 100, 1)))
+                                <div>
+                                    <div class="mb-1.5 flex items-center justify-between text-xs">
+                                        <span class="font-bold text-slate-700">{{ $bar['label'] }}</span>
+                                        <span class="font-semibold text-slate-600 tabular-nums">
+                                            <strong class="text-slate-900" data-role-count="{{ $bar['key'] }}">{{ $bar['formatted'] }}</strong>
+                                            <span class="text-slate-400" data-role-pct="{{ $bar['key'] }}">({{ number_format($pct, 1, ',', '.') }}%)</span>
+                                        </span>
+                                    </div>
+                                    <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                                        <div data-role-bar="{{ $bar['key'] }}" class="h-full rounded-full transition-all duration-300 {{ $bar['color'] }}" style="width: {{ $pct }}%"></div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </section>
+            </div>
+
         </main>
     </div>
 </div>
@@ -461,6 +514,25 @@
             const liveTime = document.getElementById('adm-live-time');
             if (liveTime && data.updated_at) {
                 liveTime.textContent = data.updated_at;
+            }
+
+            const totalBase = Math.max(1, Number(data.total_users ?? 0));
+            const roleEmpty = document.getElementById('adm-role-empty');
+            const roleBars = document.getElementById('adm-role-bars');
+            if (roleEmpty && roleBars) {
+                const hasUsers = Number(data.total_users ?? 0) > 0;
+                roleEmpty.classList.toggle('hidden', hasUsers);
+                roleBars.classList.toggle('hidden', !hasUsers);
+                ['total_customers', 'total_umkm', 'total_investor'].forEach(function (rk) {
+                    const countVal = Number(data[rk] ?? 0);
+                    const pct = Math.min(100, Math.round((countVal / totalBase) * 1000) / 10);
+                    const cEl = document.querySelector('[data-role-count="' + rk + '"]');
+                    const pEl = document.querySelector('[data-role-pct="' + rk + '"]');
+                    const bEl = document.querySelector('[data-role-bar="' + rk + '"]');
+                    if (cEl) { cEl.textContent = data[rk + '_formatted'] ?? String(countVal); }
+                    if (pEl) { pEl.textContent = '(' + pct.toFixed(1).replace('.', ',') + '%)'; }
+                    if (bEl) { bEl.style.width = pct + '%'; }
+                });
             }
 
             document.querySelectorAll('[data-metric]').forEach(function (el) {
