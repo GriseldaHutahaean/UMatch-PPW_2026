@@ -11,12 +11,12 @@
 
     {{-- Breadcrumb & Subtitle --}}
     <div>
-        <nav class="mb-2 flex items-center gap-2 text-xs text-slate-400" aria-label="Breadcrumb">
-            <a href="{{ route('admin.dashboard') }}" class="hover:text-slate-600">Admin Panel</a>
+        <nav class="mb-1.5 flex items-center gap-2 text-xs text-slate-400" aria-label="Breadcrumb">
+            <a href="{{ route('admin.dashboard') }}" class="font-medium transition hover:text-slate-600">Admin Panel</a>
             <span aria-hidden="true">›</span>
             <span class="font-semibold text-slate-700">Moderasi Konten</span>
         </nav>
-        <p class="text-sm text-slate-500">Jaga kualitas produk dan publikasi UMKM.</p>
+        <p class="text-sm text-slate-500">Jaga kualitas produk dan publikasi UMKM melalui peninjauan terstruktur.</p>
     </div>
 
     {{-- Real-time disconnect alert --}}
@@ -26,40 +26,40 @@
 
     {{-- 6 Stat Cards (matching ADM-07 screenshot) --}}
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-        <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
-            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Published Products</p>
-            <p id="stat-published-products" class="mt-2 text-2xl font-extrabold text-[#009e91]">{{ $stats['published_products_formatted'] }}</p>
+        <div class="adm-card adm-card-hover p-4">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Published Products</p>
+            <p id="stat-published-products" class="mt-2 text-2xl font-extrabold tracking-tight text-[#009e91] tabular-nums">{{ $stats['published_products_formatted'] }}</p>
             <p class="mt-1 text-[11px] text-slate-400">Tampil di katalog</p>
         </div>
-        <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
-            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Promotional Posts</p>
-            <p id="stat-promotional-posts" class="mt-2 text-2xl font-extrabold text-indigo-600">{{ $stats['promotional_posts_formatted'] }}</p>
+        <div class="adm-card adm-card-hover p-4">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Promotional Posts</p>
+            <p id="stat-promotional-posts" class="mt-2 text-2xl font-extrabold tracking-tight text-indigo-600 tabular-nums">{{ $stats['promotional_posts_formatted'] }}</p>
             <p class="mt-1 text-[11px] text-slate-400">Publikasi aktif</p>
         </div>
-        <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
-            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Pending Review</p>
-            <p id="stat-pending-review" class="mt-2 text-2xl font-extrabold text-amber-500">{{ $stats['pending_review_formatted'] }}</p>
+        <div class="adm-card adm-card-hover p-4">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Pending Review</p>
+            <p id="stat-pending-review" class="mt-2 text-2xl font-extrabold tracking-tight text-amber-500 tabular-nums">{{ $stats['pending_review_formatted'] }}</p>
             <p class="mt-1 text-[11px] text-slate-400">Butuh keputusan</p>
         </div>
-        <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
-            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Under Review</p>
-            <p id="stat-under-review" class="mt-2 text-2xl font-extrabold text-orange-500">{{ $stats['under_review_formatted'] }}</p>
+        <div class="adm-card adm-card-hover p-4">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Under Review</p>
+            <p id="stat-under-review" class="mt-2 text-2xl font-extrabold tracking-tight text-orange-500 tabular-nums">{{ $stats['under_review_formatted'] }}</p>
             <p class="mt-1 text-[11px] text-slate-400">Ditinjau admin</p>
         </div>
-        <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
-            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Hidden Content</p>
-            <p id="stat-hidden-content" class="mt-2 text-2xl font-extrabold text-slate-600">{{ $stats['hidden_content_formatted'] }}</p>
+        <div class="adm-card adm-card-hover p-4">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Hidden Content</p>
+            <p id="stat-hidden-content" class="mt-2 text-2xl font-extrabold tracking-tight text-slate-600 tabular-nums">{{ $stats['hidden_content_formatted'] }}</p>
             <p class="mt-1 text-[11px] text-slate-400">Tidak tampil publik</p>
         </div>
-        <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
-            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Deleted Content</p>
-            <p id="stat-deleted-content" class="mt-2 text-2xl font-extrabold text-rose-600">{{ $stats['deleted_content_formatted'] }}</p>
+        <div class="adm-card adm-card-hover p-4">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Deleted Content</p>
+            <p id="stat-deleted-content" class="mt-2 text-2xl font-extrabold tracking-tight text-rose-600 tabular-nums">{{ $stats['deleted_content_formatted'] }}</p>
             <p class="mt-1 text-[11px] text-slate-400">Arsip audit tersimpan</p>
         </div>
     </div>
 
     {{-- Tab Bar --}}
-    <div class="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-100 bg-white p-2 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+    <div class="adm-card flex flex-wrap items-center gap-1.5 p-2">
         @foreach ([
             ['key' => 'overview',      'label' => 'Overview',          'badge' => null],
             ['key' => 'products',      'label' => 'Published Products','badge' => $stats['published_products']],
@@ -86,14 +86,14 @@
         {{-- Initial SSR render for Overview (or active tab) --}}
         @if ($tab === 'overview')
             <div class="grid gap-6 lg:grid-cols-2">
-                <section class="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] sm:p-6">
+                <section class="adm-card p-5 sm:p-6">
                     <div class="flex items-center justify-between">
                         <h2 class="text-sm font-extrabold text-slate-900">Review priority</h2>
                         <button type="button" data-mod-tab="queue" class="text-xs font-bold text-[#009e91] hover:underline">Open full queue</button>
                     </div>
                     <div class="mt-4 space-y-3">
                         @forelse ($payload['review_priority'] as $item)
-                            <button type="button" data-mod-detail-type="{{ $item['type'] }}" data-mod-detail-id="{{ $item['id'] }}" class="flex w-full items-center justify-between gap-3 rounded-2xl border border-slate-100 p-3 text-left transition hover:border-[#009e91]/40 hover:bg-slate-50/70">
+                            <button type="button" data-mod-detail-type="{{ $item['type'] }}" data-mod-detail-id="{{ $item['id'] }}" class="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200/80 p-3 text-left transition hover:border-[#009e91]/40 hover:bg-slate-50/70">
                                 <div class="flex min-w-0 items-center gap-3">
                                     <span class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100 text-xs font-bold text-slate-400">
                                         @if ($item['image_url'])
@@ -118,7 +118,7 @@
                     </div>
                 </section>
 
-                <section class="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] sm:p-6">
+                <section class="adm-card p-5 sm:p-6">
                     <h2 class="text-sm font-extrabold text-slate-900">Recent enforcement</h2>
                     <div class="mt-4 divide-y divide-slate-100">
                         @forelse ($payload['recent_enforcement'] as $log)
