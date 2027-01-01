@@ -12,8 +12,8 @@
     {{-- Breadcrumb & Subtitle --}}
     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <nav class="mb-2 flex items-center gap-2 text-xs text-slate-400" aria-label="Breadcrumb">
-                <a href="{{ route('admin.dashboard') }}" class="hover:text-slate-600">Admin Panel</a>
+            <nav class="mb-1.5 flex items-center gap-2 text-xs text-slate-400" aria-label="Breadcrumb">
+                <a href="{{ route('admin.dashboard') }}" class="font-medium transition hover:text-slate-600">Admin Panel</a>
                 <span aria-hidden="true">›</span>
                 <span class="font-semibold text-slate-700">Transaksi &amp; Investasi</span>
             </nav>
@@ -38,32 +38,56 @@
 
     {{-- 3 Summary Cards --}}
     <div class="grid gap-4 sm:grid-cols-3">
-        <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Nilai Pesanan Bulan Ini</p>
-            <p id="stat-monthly-orders" class="mt-2 text-2xl font-extrabold text-[#009e91] sm:text-3xl">{{ $stats['monthly_order_value_formatted'] }}</p>
-            <p class="mt-1 text-[11px] text-slate-400">Pesanan aktif &amp; selesai periode berjalan</p>
+        <div class="adm-card adm-card-hover p-5">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Nilai Pesanan Bulan Ini</p>
+                    <p id="stat-monthly-orders" class="mt-2.5 text-2xl font-extrabold tracking-tight text-[#009e91] tabular-nums sm:text-3xl">{{ $stats['monthly_order_value_formatted'] }}</p>
+                    <p class="mt-1 text-[11px] text-slate-400">Pesanan aktif &amp; selesai periode berjalan</p>
+                </div>
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-[#009e91]">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                </span>
+            </div>
         </div>
-        <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Investasi Selesai</p>
-            <p id="stat-completed-investments" class="mt-2 text-2xl font-extrabold text-blue-600 sm:text-3xl">{{ $stats['completed_investment_value_formatted'] }}</p>
-            <p class="mt-1 text-[11px] text-slate-400">Akumulasi pendanaan terverifikasi</p>
+        <div class="adm-card adm-card-hover p-5">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Investasi Selesai</p>
+                    <p id="stat-completed-investments" class="mt-2.5 text-2xl font-extrabold tracking-tight text-blue-600 tabular-nums sm:text-3xl">{{ $stats['completed_investment_value_formatted'] }}</p>
+                    <p class="mt-1 text-[11px] text-slate-400">Akumulasi pendanaan terverifikasi</p>
+                </div>
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </span>
+            </div>
         </div>
-        <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Aktivitas Ditandai Sistem</p>
-            <p id="stat-flagged-count" class="mt-2 text-2xl font-extrabold text-amber-500 sm:text-3xl">{{ $stats['flagged_count_formatted'] }}</p>
-            <p class="mt-1 text-[11px] text-slate-400">Memerlukan peninjauan lanjutan</p>
+        <div class="adm-card adm-card-hover p-5">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Aktivitas Ditandai Sistem</p>
+                    <p id="stat-flagged-count" class="mt-2.5 text-2xl font-extrabold tracking-tight text-amber-500 tabular-nums sm:text-3xl">{{ $stats['flagged_count_formatted'] }}</p>
+                    <p class="mt-1 text-[11px] text-slate-400">Memerlukan peninjauan lanjutan</p>
+                </div>
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"/></svg>
+                </span>
+            </div>
         </div>
     </div>
 
     {{-- Main Table Card --}}
-    <section class="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] sm:p-6">
+    <section class="adm-card p-5 sm:p-6">
         <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-            <h2 class="text-sm font-extrabold text-slate-900">Catatan Transaksi &amp; Investasi</h2>
-            <span class="text-[11px] font-medium text-slate-400">Pembaruan otomatis setiap 5 detik dari database</span>
+            <div>
+                <h2 class="text-sm font-extrabold text-slate-900">Catatan Transaksi &amp; Investasi</h2>
+                <p class="mt-0.5 text-xs text-slate-500">Data finansial real-time dengan mode inspeksi aman.</p>
+            </div>
+            <span class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-500">Pembaruan otomatis setiap 5 detik dari database</span>
         </div>
 
         {{-- Filters --}}
-        <form id="tx-filter-form" method="GET" action="{{ route('admin.transactions') }}" class="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center">
+        <form id="tx-filter-form" method="GET" action="{{ route('admin.transactions') }}" class="mt-4 flex flex-col gap-3 rounded-xl border border-slate-200/70 bg-slate-50/70 p-3 lg:flex-row lg:items-center">
             <div class="relative flex-1 lg:max-w-xs">
                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
                 <input
@@ -76,13 +100,13 @@
                 >
             </div>
 
-            <select id="tx-type" name="type" class="h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 outline-none focus:border-[#009e91]">
+            <select id="tx-type" name="type" class="h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 outline-none transition focus:border-[#009e91]">
                 <option value="all" @selected($filters['type'] === 'all')>Semua Jenis</option>
                 <option value="order" @selected($filters['type'] === 'order')>Transaksi Pesanan</option>
                 <option value="investment" @selected($filters['type'] === 'investment')>Transaksi Investasi</option>
             </select>
 
-            <select id="tx-range" name="range" class="h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 outline-none focus:border-[#009e91]">
+            <select id="tx-range" name="range" class="h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 outline-none transition focus:border-[#009e91]">
                 <option value="all" @selected($filters['range'] === 'all')>Semua Waktu</option>
                 <option value="today" @selected($filters['range'] === 'today')>Hari Ini</option>
                 <option value="7d" @selected($filters['range'] === '7d')>7 Hari Terakhir</option>
@@ -101,18 +125,18 @@
         </form>
 
         {{-- Table --}}
-        <div class="mt-5 overflow-x-auto">
-            <table class="w-full min-w-[860px] text-left">
+        <div class="mt-4 overflow-x-auto rounded-xl border border-slate-200/80">
+            <table class="adm-table w-full min-w-[860px] text-left">
                 <thead>
-                    <tr class="border-b border-slate-100 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                        <th class="pb-3 pr-4">ID Transaksi</th>
-                        <th class="px-3 pb-3">Jenis</th>
-                        <th class="px-3 pb-3">Tanggal &amp; Waktu</th>
-                        <th class="px-3 pb-3">Pihak Terlibat</th>
-                        <th class="px-3 pb-3">Nilai</th>
-                        <th class="px-3 pb-3">Metode Pembayaran</th>
-                        <th class="px-3 pb-3">Status</th>
-                        <th class="pb-3 pl-3 text-right">Detail</th>
+                    <tr>
+                        <th class="px-4 py-3">ID Transaksi</th>
+                        <th class="px-3 py-3">Jenis</th>
+                        <th class="px-3 py-3">Tanggal &amp; Waktu</th>
+                        <th class="px-3 py-3">Pihak Terlibat</th>
+                        <th class="px-3 py-3">Nilai</th>
+                        <th class="px-3 py-3">Metode Pembayaran</th>
+                        <th class="px-3 py-3">Status</th>
+                        <th class="px-4 py-3 text-right">Detail</th>
                     </tr>
                 </thead>
                 <tbody id="tx-table-body" class="divide-y divide-slate-100">
