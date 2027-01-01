@@ -10,13 +10,15 @@
 <div class="space-y-6">
 
     {{-- Breadcrumb & Subtitle --}}
-    <div>
-        <nav class="mb-2 flex items-center gap-2 text-xs text-slate-400" aria-label="Breadcrumb">
-            <a href="{{ route('admin.dashboard') }}" class="hover:text-slate-600">Admin Panel</a>
-            <span aria-hidden="true">›</span>
-            <span class="font-semibold text-slate-700">Verifikasi Bisnis UMKM</span>
-        </nav>
-        <p class="text-sm text-slate-500">Tinjau profil, pemilik, dan dokumen legal usaha.</p>
+    <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+            <nav class="mb-1.5 flex items-center gap-2 text-xs text-slate-400" aria-label="Breadcrumb">
+                <a href="{{ route('admin.dashboard') }}" class="font-medium transition hover:text-slate-600">Admin Panel</a>
+                <span aria-hidden="true">›</span>
+                <span class="font-semibold text-slate-700">Verifikasi Bisnis UMKM</span>
+            </nav>
+            <p class="text-sm text-slate-500">Tinjau profil usaha, identitas pemilik, dan dokumen legalitas secara terstruktur.</p>
+        </div>
     </div>
 
     <div id="sync-error-banner" class="hidden items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
@@ -25,29 +27,53 @@
 
     {{-- 3 Stat Cards --}}
     <div class="grid gap-4 sm:grid-cols-3">
-        <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
-            <p class="text-xs font-semibold text-slate-500">Menunggu ditinjau</p>
-            <p id="stat-pending-count" class="mt-2 text-3xl font-extrabold text-amber-500">{{ $stats['pending_count_formatted'] }}</p>
+        <div class="adm-card adm-card-hover p-5">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Menunggu ditinjau</p>
+                    <p id="stat-pending-count" class="mt-2.5 text-3xl font-extrabold tracking-tight text-amber-500 tabular-nums">{{ $stats['pending_count_formatted'] }}</p>
+                </div>
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </span>
+            </div>
         </div>
-        <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
-            <p class="text-xs font-semibold text-slate-500">Disetujui bulan ini</p>
-            <p id="stat-approved-month" class="mt-2 text-3xl font-extrabold text-[#009e91]">{{ $stats['approved_this_month_formatted'] }}</p>
+        <div class="adm-card adm-card-hover p-5">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Disetujui bulan ini</p>
+                    <p id="stat-approved-month" class="mt-2.5 text-3xl font-extrabold tracking-tight text-[#009e91] tabular-nums">{{ $stats['approved_this_month_formatted'] }}</p>
+                </div>
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-[#009e91]">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </span>
+            </div>
         </div>
-        <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
-            <p class="text-xs font-semibold text-slate-500">Rata-rata waktu proses</p>
-            <p id="stat-avg-process" class="mt-2 text-3xl font-extrabold text-blue-700">{{ $stats['avg_process_days_formatted'] }}</p>
+        <div class="adm-card adm-card-hover p-5">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Rata-rata waktu proses</p>
+                    <p id="stat-avg-process" class="mt-2.5 text-3xl font-extrabold tracking-tight text-blue-700 tabular-nums">{{ $stats['avg_process_days_formatted'] }}</p>
+                </div>
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </span>
+            </div>
         </div>
     </div>
 
     {{-- Main Table Card --}}
-    <section class="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] sm:p-6">
+    <section class="adm-card p-5 sm:p-6">
         <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-            <h2 class="text-sm font-extrabold text-slate-900">Pengajuan KYB terbaru</h2>
-            <span class="text-[11px] font-medium text-slate-400">Riwayat keputusan tersimpan otomatis</span>
+            <div>
+                <h2 class="text-sm font-extrabold text-slate-900">Pengajuan KYB terbaru</h2>
+                <p class="mt-0.5 text-xs text-slate-500">Pilih pengajuan untuk memeriksa dokumen legalitas dan menentukan keputusan.</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-500">Riwayat keputusan tersimpan otomatis</span>
         </div>
 
         {{-- Filters --}}
-        <form id="kyb-filter-form" method="GET" action="{{ route('admin.umkm-verification') }}" class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <form id="kyb-filter-form" method="GET" action="{{ route('admin.umkm-verification') }}" class="mt-4 flex flex-col gap-3 rounded-xl border border-slate-200/70 bg-slate-50/70 p-3 sm:flex-row sm:items-center">
             <div class="relative flex-1 sm:max-w-xs">
                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
                 <input
@@ -60,7 +86,7 @@
                 >
             </div>
 
-            <select id="kyb-status" name="status" class="h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 outline-none focus:border-[#009e91]">
+            <select id="kyb-status" name="status" class="h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 outline-none transition focus:border-[#009e91]">
                 <option value="all" @selected($filters['status'] === 'all')>Semua status</option>
                 <option value="pending" @selected($filters['status'] === 'pending')>Pending</option>
                 <option value="under_review" @selected($filters['status'] === 'under_review')>Under Review</option>
@@ -69,7 +95,7 @@
                 <option value="revision_required" @selected($filters['status'] === 'revision_required')>Revision Required</option>
             </select>
 
-            <select id="kyb-sort" name="sort" class="h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 outline-none focus:border-[#009e91]">
+            <select id="kyb-sort" name="sort" class="h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 outline-none transition focus:border-[#009e91]">
                 <option value="latest" @selected($filters['sort'] === 'latest')>Terbaru</option>
                 <option value="oldest" @selected($filters['sort'] === 'oldest')>Terlama</option>
             </select>
@@ -78,16 +104,16 @@
         </form>
 
         {{-- Table --}}
-        <div class="mt-5 overflow-x-auto">
-            <table class="w-full min-w-[780px] text-left">
+        <div class="mt-4 overflow-x-auto rounded-xl border border-slate-200/80">
+            <table class="adm-table w-full min-w-[780px] text-left">
                 <thead>
-                    <tr class="border-b border-slate-100 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                        <th class="pb-3 pr-4">ID / UMKM</th>
-                        <th class="px-4 pb-3">Pemilik &amp; Kategori</th>
-                        <th class="px-4 pb-3">Dokumen</th>
-                        <th class="px-4 pb-3">Diajukan</th>
-                        <th class="px-4 pb-3">Status</th>
-                        <th class="pb-3 pl-4 text-right">Tindakan</th>
+                    <tr>
+                        <th class="px-4 py-3">ID / UMKM</th>
+                        <th class="px-4 py-3">Pemilik &amp; Kategori</th>
+                        <th class="px-4 py-3">Dokumen</th>
+                        <th class="px-4 py-3">Diajukan</th>
+                        <th class="px-4 py-3">Status</th>
+                        <th class="px-4 py-3 text-right">Tindakan</th>
                     </tr>
                 </thead>
                 <tbody id="kyb-table-body" class="divide-y divide-slate-100">
@@ -140,8 +166,11 @@
     </section>
 
     {{-- Riwayat Verifikasi --}}
-    <section class="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] sm:p-6">
-        <h2 class="text-sm font-extrabold text-slate-900">Riwayat verifikasi</h2>
+    <section class="adm-card p-5 sm:p-6">
+        <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-slate-900">Riwayat verifikasi</h2>
+            <span class="text-[11px] font-medium text-slate-400">Log keputusan terbaru</span>
+        </div>
         <div id="kyb-history-list" class="mt-4 space-y-2.5">
             @forelse ($history as $item)
                 <div class="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/70 px-4 py-3">
