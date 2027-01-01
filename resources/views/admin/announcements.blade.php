@@ -11,8 +11,8 @@
 
     {{-- Breadcrumb & Subtitle --}}
     <div>
-        <nav class="mb-2 flex items-center gap-2 text-xs text-slate-400" aria-label="Breadcrumb">
-            <a href="{{ route('admin.dashboard') }}" class="hover:text-slate-600">Admin Panel</a>
+        <nav class="mb-1.5 flex items-center gap-2 text-xs text-slate-400" aria-label="Breadcrumb">
+            <a href="{{ route('admin.dashboard') }}" class="font-medium transition hover:text-slate-600">Admin Panel</a>
             <span aria-hidden="true">›</span>
             <span class="font-semibold text-slate-700">Pengumuman</span>
         </nav>
@@ -27,7 +27,7 @@
     <div class="grid gap-6 lg:grid-cols-2">
 
         {{-- Left Column: Form Buat Pengumuman --}}
-        <section class="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] sm:p-6">
+        <section class="adm-card p-5 sm:p-6">
             <h2 class="text-sm font-extrabold text-slate-900">Buat Pengumuman Baru</h2>
             <p class="mt-1 text-xs text-slate-500">Notifikasi akan langsung masuk ke akun pengguna aktif pada target yang dipilih.</p>
 
@@ -108,10 +108,10 @@
             </section>
 
             {{-- Riwayat Pengiriman Pengumuman --}}
-            <section class="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] sm:p-6">
+            <section class="adm-card p-5 sm:p-6">
                 <div class="flex items-center justify-between gap-2">
                     <h2 class="text-sm font-extrabold text-slate-900">Riwayat Pengiriman</h2>
-                    <span class="text-[11px] font-medium text-slate-400">Tersimpan di database</span>
+                    <span class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-500">Tersimpan di database</span>
                 </div>
 
                 <div id="ann-history-list" class="mt-4 divide-y divide-slate-100">
