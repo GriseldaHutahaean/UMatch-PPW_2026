@@ -12,14 +12,14 @@
     {{-- Breadcrumb & Header --}}
     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <nav class="mb-2 flex items-center gap-2 text-xs text-slate-400" aria-label="Breadcrumb">
-                <a href="{{ route('admin.dashboard') }}" class="hover:text-slate-600">Admin Panel</a>
+            <nav class="mb-1.5 flex items-center gap-2 text-xs text-slate-400" aria-label="Breadcrumb">
+                <a href="{{ route('admin.dashboard') }}" class="font-medium transition hover:text-slate-600">Admin Panel</a>
                 <span aria-hidden="true">›</span>
                 <span class="font-semibold text-slate-700">Promosi &amp; Flash Sale</span>
             </nav>
             <p class="text-sm text-slate-500">Kelola kampanye Flash Sale, Banner Beranda, dan Voucher yang tersinkronisasi langsung dengan halaman Customer.</p>
         </div>
-        <button type="button" id="promo-new-btn" class="inline-flex w-fit items-center gap-2 rounded-full bg-[#009e91] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#00857a]">
+        <button type="button" id="promo-new-btn" class="inline-flex w-fit items-center gap-2 rounded-xl bg-[#009e91] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#00857a]">
             <span>+</span> Promosi baru
         </button>
     </div>
@@ -30,22 +30,25 @@
     </div>
 
     {{-- Campaigns Container --}}
-    <section class="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] sm:p-6">
+    <section class="adm-card p-5 sm:p-6">
         <div class="mb-5 flex items-center justify-between gap-2">
-            <h2 class="text-sm font-extrabold text-slate-900">Daftar Kampanye Promosi</h2>
-            <span id="promo-count-label" class="text-[11px] font-semibold text-slate-400">{{ count($promotions) }} kampanye</span>
+            <div>
+                <h2 class="text-sm font-extrabold text-slate-900">Daftar Kampanye Promosi</h2>
+                <p class="mt-0.5 text-xs text-slate-500">Atur jadwal aktif dan status kampanye secara terpusat.</p>
+            </div>
+            <span id="promo-count-label" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-500">{{ count($promotions) }} kampanye</span>
         </div>
 
         <div id="promo-grid" class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             @forelse ($promotions as $promo)
-                <article class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:shadow-md {{ $promo['card_accent'] }}">
+                <article class="adm-card adm-card-hover flex flex-col justify-between p-5 {{ $promo['card_accent'] }}">
                     <div>
                         <div class="flex items-start justify-between gap-2">
                             <span class="inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider {{ $promo['type_badge'] }}">{{ $promo['type_label'] }}</span>
                             <span class="inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-bold {{ $promo['status_meta']['badgeClass'] }}">{{ $promo['status_meta']['label'] }}</span>
                         </div>
                         <h3 class="mt-3 text-base font-extrabold text-slate-900">{{ $promo['judul'] }}</h3>
-                        <p class="mt-1 text-xl font-extrabold text-[#009e91]">Diskon {{ $promo['diskon_formatted'] }}</p>
+                        <p class="mt-1 text-xl font-extrabold text-[#009e91] tabular-nums">Diskon {{ $promo['diskon_formatted'] }}</p>
 
                         <dl class="mt-4 space-y-1.5 border-t border-slate-100 pt-3 text-xs">
                             <div class="flex justify-between gap-2">
