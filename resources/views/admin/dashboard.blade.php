@@ -9,13 +9,35 @@
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
+        :root {
+            --adm-primary: #0d9488;
+            --adm-primary-dark: #0f766e;
+            --adm-sidebar: #0b2027;
+            --adm-bg: #f5f7fa;
+            --adm-surface: #ffffff;
+            --adm-text: #0f172a;
+            --adm-muted: #64748b;
+            --adm-border: #e2e8f0;
+            --adm-success: #10b981;
+            --adm-warning: #f59e0b;
+            --adm-danger: #ef4444;
+        }
+
         body#adm-dash-body,
         body#adm-dash-body > .min-h-screen {
-            background-color: #f4f7f9 !important;
+            background-color: var(--adm-bg) !important;
             background-image: none !important;
-            color: #0f172a !important;
+            color: var(--adm-text) !important;
             font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
             -webkit-font-smoothing: antialiased;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
         }
 
         body#adm-dash-body aside.adm-sidebar {
