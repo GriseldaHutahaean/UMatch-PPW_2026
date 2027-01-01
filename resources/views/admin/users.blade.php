@@ -11,8 +11,8 @@
 
     {{-- Breadcrumb & Subtitle --}}
     <div>
-        <nav class="mb-2 flex items-center gap-2 text-xs text-slate-400" aria-label="Breadcrumb">
-            <a href="{{ route('admin.dashboard') }}" class="hover:text-slate-600">Admin Panel</a>
+        <nav class="mb-1.5 flex items-center gap-2 text-xs text-slate-400" aria-label="Breadcrumb">
+            <a href="{{ route('admin.dashboard') }}" class="font-medium transition hover:text-slate-600">Admin Panel</a>
             <span aria-hidden="true">›</span>
             <span class="font-semibold text-slate-700">Manajemen Pengguna</span>
         </nav>
@@ -26,37 +26,68 @@
 
     {{-- Platform Account Summary Cards --}}
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Akun Platform</p>
-            <p id="stat-total-accounts" class="mt-2 text-3xl font-extrabold text-[#009e91]">{{ $stats['total_accounts_formatted'] }}</p>
-            <p class="mt-1 text-[11px] text-slate-400">Seluruh pengguna terdaftar</p>
+        <div class="adm-card adm-card-hover p-5">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Akun Platform</p>
+                    <p id="stat-total-accounts" class="mt-2.5 text-3xl font-extrabold tracking-tight text-[#009e91] tabular-nums">{{ $stats['total_accounts_formatted'] }}</p>
+                    <p class="mt-1 text-[11px] text-slate-400">Seluruh pengguna terdaftar</p>
+                </div>
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-[#009e91]">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                </span>
+            </div>
         </div>
-        <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Akun Active</p>
-            <p id="stat-active-accounts" class="mt-2 text-3xl font-extrabold text-emerald-600">{{ number_format($stats['active_accounts'], 0, ',', '.') }}</p>
-            <p class="mt-1 text-[11px] text-slate-400">Dapat mengakses platform</p>
+        <div class="adm-card adm-card-hover p-5">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Akun Active</p>
+                    <p id="stat-active-accounts" class="mt-2.5 text-3xl font-extrabold tracking-tight text-emerald-600 tabular-nums">{{ number_format($stats['active_accounts'], 0, ',', '.') }}</p>
+                    <p class="mt-1 text-[11px] text-slate-400">Dapat mengakses platform</p>
+                </div>
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </span>
+            </div>
         </div>
-        <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Akun Inactive</p>
-            <p id="stat-inactive-accounts" class="mt-2 text-3xl font-extrabold text-amber-500">{{ number_format($stats['inactive_accounts'], 0, ',', '.') }}</p>
-            <p class="mt-1 text-[11px] text-slate-400">Dinonaktifkan sementara</p>
+        <div class="adm-card adm-card-hover p-5">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Akun Inactive</p>
+                    <p id="stat-inactive-accounts" class="mt-2.5 text-3xl font-extrabold tracking-tight text-amber-500 tabular-nums">{{ number_format($stats['inactive_accounts'], 0, ',', '.') }}</p>
+                    <p class="mt-1 text-[11px] text-slate-400">Dinonaktifkan sementara</p>
+                </div>
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+                </span>
+            </div>
         </div>
-        <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Akun Blocked</p>
-            <p id="stat-blocked-accounts" class="mt-2 text-3xl font-extrabold text-rose-600">{{ number_format($stats['blocked_accounts'], 0, ',', '.') }}</p>
-            <p class="mt-1 text-[11px] text-slate-400">Diblokir karena pelanggaran</p>
+        <div class="adm-card adm-card-hover p-5">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Akun Blocked</p>
+                    <p id="stat-blocked-accounts" class="mt-2.5 text-3xl font-extrabold tracking-tight text-rose-600 tabular-nums">{{ number_format($stats['blocked_accounts'], 0, ',', '.') }}</p>
+                    <p class="mt-1 text-[11px] text-slate-400">Diblokir karena pelanggaran</p>
+                </div>
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                </span>
+            </div>
         </div>
     </div>
 
     {{-- Main Table Card --}}
-    <section class="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] sm:p-6">
+    <section class="adm-card p-5 sm:p-6">
         <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-            <h2 class="text-sm font-extrabold text-slate-900">Semua akun platform</h2>
-            <span class="text-[11px] font-medium text-slate-400">Perubahan status tersinkronisasi ke seluruh aplikasi</span>
+            <div>
+                <h2 class="text-sm font-extrabold text-slate-900">Semua akun platform</h2>
+                <p class="mt-0.5 text-xs text-slate-500">Kelola status akses akun dan tinjau detail peran pengguna.</p>
+            </div>
+            <span class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-500">Perubahan status tersinkronisasi ke seluruh aplikasi</span>
         </div>
 
         {{-- Filters --}}
-        <form method="GET" action="{{ route('admin.users') }}" class="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center">
+        <form method="GET" action="{{ route('admin.users') }}" class="mt-4 flex flex-col gap-3 rounded-xl border border-slate-200/70 bg-slate-50/70 p-3 lg:flex-row lg:items-center">
             <div class="relative flex-1 lg:max-w-xs">
                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
                 <input
@@ -69,21 +100,21 @@
                 >
             </div>
 
-            <select id="filter-role" name="role" class="h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 outline-none focus:border-[#009e91]">
+            <select id="filter-role" name="role" class="h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 outline-none transition focus:border-[#009e91]">
                 <option value="all" @selected($filters['role'] === 'all')>Semua peran</option>
                 <option value="customer" @selected($filters['role'] === 'customer')>Customer</option>
                 <option value="umkm" @selected($filters['role'] === 'umkm')>UMKM</option>
                 <option value="investor" @selected($filters['role'] === 'investor')>Investor</option>
             </select>
 
-            <select id="filter-status" name="status" class="h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 outline-none focus:border-[#009e91]">
+            <select id="filter-status" name="status" class="h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 outline-none transition focus:border-[#009e91]">
                 <option value="all" @selected($filters['status'] === 'all')>Semua status</option>
                 <option value="aktif" @selected($filters['status'] === 'aktif')>Active</option>
                 <option value="nonaktif" @selected($filters['status'] === 'nonaktif')>Inactive</option>
                 <option value="diblokir" @selected($filters['status'] === 'diblokir')>Blocked</option>
             </select>
 
-            <select id="filter-sort" name="sort" class="h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 outline-none focus:border-[#009e91]">
+            <select id="filter-sort" name="sort" class="h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 outline-none transition focus:border-[#009e91]">
                 <option value="latest" @selected($filters['sort'] === 'latest')>Bergabung Terbaru</option>
                 <option value="oldest" @selected($filters['sort'] === 'oldest')>Bergabung Terlama</option>
             </select>
@@ -92,15 +123,15 @@
         </form>
 
         {{-- Table --}}
-        <div class="mt-5 overflow-x-auto">
-            <table class="w-full min-w-[820px] text-left">
+        <div class="mt-4 overflow-x-auto rounded-xl border border-slate-200/80">
+            <table class="adm-table w-full min-w-[820px] text-left">
                 <thead>
-                    <tr class="border-b border-slate-100 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                        <th class="pb-3 pr-4">Pengguna</th>
-                        <th class="px-4 pb-3">Peran Aktif</th>
-                        <th class="px-4 pb-3">Bergabung</th>
-                        <th class="px-4 pb-3">Status</th>
-                        <th class="pb-3 pl-4 text-right">Tindakan Akun</th>
+                    <tr>
+                        <th class="px-4 py-3">Pengguna</th>
+                        <th class="px-4 py-3">Peran Aktif</th>
+                        <th class="px-4 py-3">Bergabung</th>
+                        <th class="px-4 py-3">Status</th>
+                        <th class="px-4 py-3 text-right">Tindakan Akun</th>
                     </tr>
                 </thead>
                 <tbody id="users-table-body" class="divide-y divide-slate-100">
