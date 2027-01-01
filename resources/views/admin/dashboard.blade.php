@@ -400,6 +400,52 @@
                         </div>
                     @endif
                 </section>
+
+                {{-- Right: Action Center --}}
+                <section class="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] lg:col-span-5">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-slate-900">Action Center</h3>
+                        <p class="mt-0.5 text-xs text-slate-500">Antrean tugas yang memerlukan tinjauan administrator.</p>
+
+                        <div class="mt-4 space-y-3">
+                            @php
+                                $umkmQueue = (int) $metrics['pending_umkm_kyb'];
+                                $modQueue = (int) $metrics['pending_content_moderation'];
+                            @endphp
+
+                            <a href="{{ route('admin.umkm-verification') }}" class="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 px-4 py-3 transition duration-150 hover:border-teal-300 hover:bg-teal-50/50">
+                                <div class="min-w-0">
+                                    <p class="text-xs font-bold text-slate-900">Verifikasi Bisnis UMKM</p>
+                                    <p class="mt-0.5 text-[11px] text-slate-500">Pengajuan profil &amp; dokumen legalitas</p>
+                                </div>
+                                <span
+                                    data-action-badge="pending_umkm_kyb"
+                                    class="shrink-0 rounded-full border px-2.5 py-1 text-xs font-extrabold tabular-nums {{ $umkmQueue > 0 ? 'border-amber-200 bg-amber-50 text-amber-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700' }}"
+                                >
+                                    {{ $umkmQueue > 0 ? $metrics['pending_umkm_kyb_formatted'].' menunggu' : '0 · Bersih' }}
+                                </span>
+                            </a>
+
+                            <a href="{{ route('admin.content-moderation') }}" class="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 px-4 py-3 transition duration-150 hover:border-teal-300 hover:bg-teal-50/50">
+                                <div class="min-w-0">
+                                    <p class="text-xs font-bold text-slate-900">Konten Perlu Review</p>
+                                    <p class="mt-0.5 text-[11px] text-slate-500">Moderasi produk &amp; publikasi UMKM</p>
+                                </div>
+                                <span
+                                    data-action-badge="pending_content_moderation"
+                                    class="shrink-0 rounded-full border px-2.5 py-1 text-xs font-extrabold tabular-nums {{ $modQueue > 0 ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700' }}"
+                                >
+                                    {{ $modQueue > 0 ? $metrics['pending_content_moderation_formatted'].' menunggu' : '0 · Bersih' }}
+                                </span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-[11px] text-slate-400">
+                        <span>Diperbarui otomatis setiap 15 detik</span>
+                        <a href="{{ route('admin.transactions') }}" class="font-bold text-[#0d9488] hover:underline">Pantau transaksi →</a>
+                    </div>
+                </section>
             </div>
 
         </main>
@@ -548,6 +594,18 @@
                     const count = Number(data[numericKey] ?? 0);
                     el.classList.toggle('hidden', count <= 0);
                 }
+            });
+
+            document.querySelectorAll('[data-action-badge]').forEach(function (el) {
+                const key = el.dataset.actionBadge;
+                const count = Number(data[key] ?? 0);
+                const formatted = data[key + '_formatted'] ?? String(count);
+                el.textContent = count > 0 ? (formatted + ' menunggu') : '0 · Bersih';
+                el.className = count > 0
+                    ? (key === 'pending_content_moderation'
+                        ? 'shrink-0 rounded-full border px-2.5 py-1 text-xs font-extrabold tabular-nums border-rose-200 bg-rose-50 text-rose-700'
+                        : 'shrink-0 rounded-full border px-2.5 py-1 text-xs font-extrabold tabular-nums border-amber-200 bg-amber-50 text-amber-700')
+                    : 'shrink-0 rounded-full border px-2.5 py-1 text-xs font-extrabold tabular-nums border-emerald-200 bg-emerald-50 text-emerald-700';
             });
         } catch (error) {
             // Silently retry on next interval
