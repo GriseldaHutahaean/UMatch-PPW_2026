@@ -383,7 +383,7 @@
                         </div>
                         <div id="adm-role-bars" class="mt-5 space-y-4">
                             @foreach ($roleBars as $bar)
-                                @php($pct = min(100, round(($bar['count'] / $totalUsersBase) * 100, 1)))
+                                @php $pct = min(100, round(($bar['count'] / $totalUsersBase) * 100, 1)); @endphp
                                 <div>
                                     <div class="mb-1.5 flex items-center justify-between text-xs">
                                         <span class="font-bold text-slate-700">{{ $bar['label'] }}</span>
